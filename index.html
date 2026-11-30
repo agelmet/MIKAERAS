@@ -13,7 +13,7 @@
 <meta property="og:description" content="Γυναικεία ρούχα σε περιορισμένα τεμάχια. Νέα κομμάτια κάθε εβδομάδα.">
 <meta property="og:image" content="img/og.jpg">
 <meta property="og:type" content="website">
-<link rel="preload" href="img/hero.webp" as="image">
+<link rel="preload" as="image" href="img/hero-2.webp" imagesrcset="img/hero-2-m.webp 860w, img/hero-2.webp 1400w" imagesizes="(min-width:1024px) 50vw, 100vw" fetchpriority="high">
 <link rel="preload" href="img/wall.webp" as="image">
 <link rel="preload" href="img/frond-1.webp" as="image">
 <script type="application/ld+json">
@@ -92,8 +92,9 @@ input,select,textarea{font:inherit;color:inherit}
 .ann .msgs{position:relative;flex:1;height:36px;max-width:620px}
 .ann .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 44px;opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease),transform .6s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ann .msg.on{opacity:1;transform:none}
+@media (max-width:759px){.ann,.ann .msgs,.ann button{height:42px}.ann .msg{white-space:normal;font-size:10.5px;letter-spacing:.06em;line-height:1.35;padding:0 40px;overflow:hidden}.ann .msg .sep{display:block;height:0;overflow:hidden;font-size:0}}
 .ann .msg.out{opacity:0;transform:translateY(-10px)}
-.ann .msg b{font-weight:600}
+.ann .msg b{font-weight:600}.ann .msg i{font-style:normal}
 .ann .cd{margin-left:8px;font-variant-numeric:tabular-nums;font-weight:600;color:#fff}
 .ann button{position:absolute;top:0;width:40px;height:36px;display:grid;place-items:center;opacity:.6;z-index:2}
 .ann button:hover{opacity:1}.ann .pv{left:4px}.ann .nx{right:4px}
@@ -260,6 +261,27 @@ header.top.sh{box-shadow:0 1px 0 rgba(58,48,41,.09),0 10px 30px -20px rgba(58,48
 .fbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
 .fbtn .n{min-width:16px;height:16px;border-radius:8px;background:var(--cream);color:var(--ink);font-size:9.5px;display:none;place-items:center}
 .fbtn .n.on{display:grid}
+.catsel{display:none}
+@media (max-width:759px){
+ .chips{display:none}
+ .toolbar{justify-content:space-between}
+ .catsel{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;flex:1;min-width:0;height:48px;padding:0 44px 0 16px;border-radius:14px;border:1px solid rgba(58,48,41,.2);background:rgba(255,253,250,.7);text-align:left}
+ .catsel small{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--mocha);font-weight:600;line-height:1.2}
+ .catsel b{font-size:14px;font-weight:500;letter-spacing:.02em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .catsel svg{position:absolute;right:16px;top:50%;width:16px;height:16px;margin-top:-8px;stroke:currentColor;fill:none;stroke-width:1.6}
+ .fbtn{width:48px;height:48px;padding:0;border-radius:14px;justify-content:center}
+ .fbtn svg{width:20px;height:20px}
+ .fbtn .ft{display:none}
+ .fbtn .n{position:absolute;top:-5px;right:-5px;border:2px solid var(--cream);min-width:20px;height:20px;border-radius:10px}
+}
+.cat-list{display:flex;flex-direction:column}
+.cat-list button{display:flex;justify-content:space-between;align-items:center;height:50px;padding:0 4px;border-bottom:1px solid rgba(58,48,41,.08);font-size:15px;text-align:left}
+.cat-list button:last-child{border-bottom:0}
+.cat-list button small{font-size:12px;color:var(--mocha)}
+.cat-list button i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(58,48,41,.35);margin-left:12px;flex:0 0 auto;position:relative}
+.cat-list button.on{font-weight:600}
+.cat-list button.on i{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 4px var(--cream)}
+.cat-list button span{display:flex;align-items:center}
 .rescount{font-size:12px;color:var(--mocha);margin:-10px 0 18px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 12px}
 .grid .card{opacity:0;transform:translateY(46px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -288,11 +310,11 @@ header.top.sh{box-shadow:0 1px 0 rgba(58,48,41,.09),0 10px 30px -20px rgba(58,48
 .bwall .word{width:min(86vw,880px);margin:0 auto}
 .bwall .word use{fill:var(--letter);fill-opacity:0;stroke:var(--letter);stroke-width:7;stroke-dasharray:5700;stroke-dashoffset:5700}
 .bwall.in .word use{animation:drawL 2.2s var(--ease2) forwards,fillL 1s var(--ease) 1.7s forwards}
-.bwall .tagl{width:min(60vw,560px);margin:22px auto 0;opacity:0;transition:opacity 1.2s 1.9s}
+.bwall .tagl{width:min(60vw,560px);margin:22px auto 0;opacity:0;transition:opacity 1.2s 1.2s}
 .bwall.in .tagl{opacity:.9}
-.bwall p{max-width:44ch;margin:40px auto 0;color:rgba(241,231,218,.88);font-size:15px;line-height:1.75;opacity:0;transform:translateY(16px);transition:1s var(--ease) 2.2s}
+.bwall p{max-width:34ch;margin:34px auto 0;color:rgba(241,231,218,.92);font-family:var(--serif);font-weight:300;font-size:clamp(19px,2.3vw,25px);line-height:1.5;letter-spacing:.005em;opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease) .5s,transform .9s var(--ease) .5s}
 .bwall.in p{opacity:1;transform:none}
-.bwall .btn{margin-top:30px;opacity:0;transition:opacity 1s 2.5s,color .5s}
+.bwall .btn{margin-top:30px;opacity:0;transition:opacity .9s .8s,color .5s}
 .bwall.in .btn{opacity:1}
 
 /* LOOKBOOK — shop the look */
@@ -556,9 +578,6 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 /* hero — shop-the-photo glass card + edge label */
 .hero-media .ph-in{position:absolute;inset:0 0 -12% 0;will-change:transform}
 .hero-media .ph-in img{position:absolute;inset:0}
-.hero-media .ph-in img.hsl{opacity:0;transition:opacity 1.1s var(--ease),transform 2.6s var(--ease)}
-.hero-media .ph-in img.hsl.on{opacity:1}
-.hero-media .ph-in img.hslb{object-position:66% 6%!important}
 .hero-tag{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);padding:8px 16px 8px 8px;border-radius:18px;background:rgba(251,248,243,.74);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 20px 40px -18px rgba(23,19,16,.45);text-align:left;opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease) 1.2s,transform 1s var(--ease) 1.2s}
 .ready .hero-tag{opacity:1;transform:none}
 .ready .hero-tag.switch{transition:opacity .7s var(--ease),transform .7s var(--ease)}
@@ -657,7 +676,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
   .hero{grid-template-columns:minmax(0,48fr) minmax(0,52fr);min-height:calc(100vh - 112px)}
   .hero-media{grid-column:2;grid-row:1;height:auto}
   .hero-media .ph-in img{position:absolute;inset:0;object-position:50% 38%}
-  .hero-media .ph-in img.hsl:first-child{object-position:50% 64%}
+  .hero-media .ph-in img{object-position:50% 64%}
   .hero-copy{grid-column:1;grid-row:1;align-self:center;padding:60px var(--pad)}
   .hero h1{font-size:clamp(70px,6.8vw,128px);white-space:nowrap}
   .arrows{display:flex}
@@ -719,9 +738,8 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 
 <main>
 <section class="hero" aria-label="Αρχή">
-  <div class="hero-media"><div class="ph-in" id="heroPh"><img class="hsl on" src="img/hero-2.webp" alt="MIKAERAS — Fashion is a feeling" fetchpriority="high"><img class="hsl hslb" src="img/hero.webp" alt="Μαύρο maxi φόρεμα με διαφάνεια MIKAERAS"></div><button class="hero-tag" id="heroTag" hidden></button><span class="hero-edge">Athens · Winter 2026</span></div>
+  <div class="hero-media"><div class="ph-in" id="heroPh"><img src="img/hero-2.webp" srcset="img/hero-2-m.webp 860w, img/hero-2.webp 1400w" sizes="(min-width:1024px) 50vw, 100vw" alt="MIKAERAS — Fashion is a feeling" fetchpriority="high" decoding="async"></div><span class="hero-edge">Athens · Winter 2026</span></div>
   <div class="hero-copy">
-    <svg class="ghostlogo logo-svg" viewBox="0 0 3158 584" aria-hidden="true"><use href="#lw"/></svg>
     <div class="eyebrow">Νέα συλλογή · Χειμώνας 2026</div>
     <h1><span class="ln"><span>Fashion is</span></span><span class="ln"><span><em>a feeling.</em></span></span></h1>
     <p class="sub">Κομμάτια σε περιορισμένα τεμάχια, που διαλέγουμε ένα ένα. Νέες αφίξεις κάθε εβδομάδα — όταν τελειώσουν, δεν ξαναέρχονται.</p>
@@ -752,7 +770,8 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
   <div class="sec-head"><div><div class="eyebrow">Η συλλογή</div><h2 class="words" data-words>Διαλέξτε το <em>mood</em> σας</h2></div></div>
   <div class="toolbar" id="toolbar">
     <div class="chips" id="chips" role="tablist" aria-label="Κατηγορίες"></div>
-    <button class="fbtn" id="fBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Φίλτρα<span class="n" id="fN">0</span></button>
+    <button class="catsel" id="catSel" aria-label="Κατηγορία"><small>Κατηγορία</small><b id="catSelT">Όλα τα κομμάτια</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="fbtn" id="fBtn" aria-label="Φίλτρα"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="ft">Φίλτρα</span><span class="n" id="fN">0</span></button>
   </div>
   <div class="rescount" id="resCount"></div>
   <div class="grid" id="grid"></div>
@@ -983,9 +1002,7 @@ $$('.wallbg').forEach(dressWall);
 /* ---------- entrance (once per visit, tap to skip) ---------- */
 const intro=$('#intro');
 let seen=false;try{seen=sessionStorage.getItem('mk_in2')}catch(e){}
-function ready(){document.body.classList.add('ready');heroShow()}
-let heroT=0;function heroShow(){if(heroT)return;const ims=$$('#heroPh .hsl'),tag=$('#heroTag');if(ims.length<2)return;let k=0;tag.classList.add('off','switch');
- heroT=setInterval(()=>{if(document.hidden||scrollY>innerHeight*1.2)return;ims[k].classList.remove('on');k=(k+1)%ims.length;ims[k].classList.add('on');tag.classList.toggle('off',!ims[k].classList.contains('hslb'))},2500)}
+function ready(){document.body.classList.add('ready')}
 if(seen||IS_LOCAL_PREVIEW){intro.remove();ready()}else{
   document.body.classList.add('lock');
   let gone=false;const go=()=>{if(gone)return;gone=true;intro.classList.add('open');document.body.classList.remove('lock');setTimeout(ready,280);setTimeout(()=>intro.remove(),1400);try{sessionStorage.setItem('mk_in2',1)}catch(e){}};
@@ -1015,7 +1032,7 @@ function renderAnn(){
   if(sw&&sw.active&&live(sw.ends)&&sw.percent>0)annList.push({html:`<b>${esc(sw.label||'Προσφορά')}: −${sw.percent}% σε όλη τη συλλογή</b>${sw.ends?'<span class="cd" data-cd="'+esc(sw.ends)+'"></span>':''}`,sale:1});
   (s.announcements&&s.announcements.length?s.announcements:['Δωρεάν αποστολή για αγορές άνω των '+eur(s.freeShipping??69)]).forEach(t=>t&&annList.push({html:esc(t)}));
   if(s.qtyDiscount&&s.qtyDiscount.active)annList.push({html:`<b>${s.qtyDiscount.min}+ κομμάτια</b>&nbsp;−${s.qtyDiscount.percent}% αυτόματα στο καλάθι`});
-  $('#annMsgs').innerHTML=annList.map((m,i)=>`<div class="msg${i===0?' on':''}">${m.html}</div>`).join('');
+  $('#annMsgs').innerHTML=annList.map((m,i)=>`<div class="msg${i===0?' on':''}"><span>${m.html.replace(' · ','<i class="sep"> · </i>')}</span></div>`).join('');
   $('#ann').classList.toggle('sale',!!(annList[0]&&annList[0].sale));
   annI=0; const multi=annList.length>1; $('#annPrev').hidden=!multi; $('#annNext').hidden=!multi;
   clearInterval(annT); if(multi)annT=setInterval(()=>annGo(1),4800);
@@ -1060,8 +1077,6 @@ function renderAll(){
   $('#mmCats').innerHTML=`<a href="#new" data-close>Νέες αφίξεις <small>${P.filter(p=>p.isNew).length||''}</small></a>`+['Όλα',...cats].map(c=>`<button data-cat="${esc(c)}">${c==='Όλα'?'Όλη η συλλογή':esc(c)} <small>${c==='Όλα'?P.length:P.filter(p=>p.category===c).length}</small></button>`).join('');
   const news=P.filter(p=>p.isNew); $('#rail').innerHTML=(news.length>=2?news:P.slice(0,6)).map(card).join('');
   $('#chips').innerHTML=['Όλα',...cats].map(c=>`<button class="chip${c===filt.cat?' on':''}" role="tab" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
-  const hp=P.find(p=>p.id==='sheer-maxi-dress')||P[0];
-  if(hp){const t=$('#heroTag');t.hidden=false;t.dataset.pd=hp.id;t.innerHTML=`<img src="${esc(hp.images[0])}" alt=""><span><small>Στη φωτογραφία</small><b>${esc(hp.name)}</b><span class="price">${priceHTML(hp)}</span></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>`}
   const words=['Fashion is a feeling','Περιορισμένα τεμάχια','New every week','Athens'];
   const one=words.map(w=>`<span>${esc(w)}<em>✦</em></span>`).join('');$('#vTrack').innerHTML=one+one+one;
   drawGrid(); renderLook();
@@ -1073,7 +1088,7 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-cat]'); if(c){filt.cat=c.dataset.cat;closeAll();syncChips();drawGrid();$('#shop').scrollIntoView({behavior:'smooth'});return}
   const ch=e.target.closest('[data-chip]'); if(ch){filt.cat=ch.dataset.chip;syncChips();drawGrid();return}
 });
-function syncChips(){$$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.chip===filt.cat))}
+function syncChips(){$$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.chip===filt.cat));const t=$('#catSelT');if(t)t.textContent=filt.cat==='Όλα'?'Όλα τα κομμάτια':filt.cat}
 function filtered(){
   let L=P.filter(p=>filt.cat==='Όλα'||p.category===filt.cat);
   if(filt.sizes.length)L=L.filter(p=>(p.sizes||[]).some(z=>filt.sizes.includes(z.s)&&+z.q>0));
@@ -1097,17 +1112,19 @@ document.addEventListener('click',e=>{if(e.target.closest('#clrF')){filt={cat:'�
 
 /* filters */
 let ftmp=null;
-$('#fBtn').onclick=()=>{ftmp=JSON.parse(JSON.stringify(filt));drawF();openP('filters')};
+$('#fBtn').onclick=$('#catSel').onclick=()=>{ftmp=JSON.parse(JSON.stringify(filt));drawF();openP('filters')};
 function drawF(){
   const sizes=[...new Set(P.filter(p=>optL(p)==='Μέγεθος').flatMap(p=>(p.sizes||[]).map(z=>z.s)))];
-  $('#fBody').innerHTML=`<div class="fgroup"><h4>Ταξινόμηση</h4><div class="opts">${[['rec','Προτεινόμενα'],['new','Νεότερα'],['lo','Τιμή: χαμηλή → υψηλή'],['hi','Τιμή: υψηλή → χαμηλή']].map(([k,t])=>`<button class="opt${ftmp.sort===k?' on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div>
+  const cats=['Όλα',...new Set(P.map(p=>p.category).filter(Boolean))];
+  $('#fBody').innerHTML=`<div class="fgroup"><h4>Κατηγορία</h4><div class="cat-list">${cats.map(c=>`<button class="${ftmp.cat===c?'on':''}" data-fc="${esc(c)}">${esc(c)}<span><small>${c==='Όλα'?P.length:P.filter(p=>p.category===c).length}</small><i></i></span></button>`).join('')}</div></div>
+   <div class="fgroup"><h4>Ταξινόμηση</h4><div class="opts">${[['rec','Προτεινόμενα'],['new','Νεότερα'],['lo','Τιμή: χαμηλή → υψηλή'],['hi','Τιμή: υψηλή → χαμηλή']].map(([k,t])=>`<button class="opt${ftmp.sort===k?' on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div>
    ${sizes.length>1?`<div class="fgroup"><h4>Μέγεθος</h4><div class="opts">${sizes.map(s=>`<button class="opt${ftmp.sizes.includes(s)?' on':''}" data-fz="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:''}
    <div class="fgroup"><div class="trow"><span>Μόνο διαθέσιμα</span><label class="sw"><input type="checkbox" id="fAv" ${ftmp.avail?'checked':''}><i></i></label></div><div class="trow"><span>Μόνο σε προσφορά</span><label class="sw"><input type="checkbox" id="fSa" ${ftmp.sale?'checked':''}><i></i></label></div></div>`;
   $('#fAv').onchange=e=>ftmp.avail=e.target.checked; $('#fSa').onchange=e=>ftmp.sale=e.target.checked;
 }
-$('#fBody').addEventListener('click',e=>{const s=e.target.closest('[data-fs]'),z=e.target.closest('[data-fz]');if(s){ftmp.sort=s.dataset.fs;drawF()}if(z){const v=z.dataset.fz;ftmp.sizes=ftmp.sizes.includes(v)?ftmp.sizes.filter(x=>x!==v):[...ftmp.sizes,v];drawF()}});
-$('#fApply').onclick=()=>{filt={...ftmp,cat:filt.cat};drawGrid();closeP('filters');$('#shop').scrollIntoView({behavior:'smooth'})};
-$('#fClear').onclick=()=>{ftmp={cat:filt.cat,sort:'rec',sizes:[],avail:false,sale:false};drawF()};
+$('#fBody').addEventListener('click',e=>{const s=e.target.closest('[data-fs]'),z=e.target.closest('[data-fz]'),fc=e.target.closest('[data-fc]');if(fc){ftmp.cat=fc.dataset.fc;drawF()}if(s){ftmp.sort=s.dataset.fs;drawF()}if(z){const v=z.dataset.fz;ftmp.sizes=ftmp.sizes.includes(v)?ftmp.sizes.filter(x=>x!==v):[...ftmp.sizes,v];drawF()}});
+$('#fApply').onclick=()=>{filt={...ftmp};syncChips();drawGrid();closeP('filters');$('#shop').scrollIntoView({behavior:'smooth'})};
+$('#fClear').onclick=()=>{ftmp={cat:'Όλα',sort:'rec',sizes:[],avail:false,sale:false};drawF()};
 
 /* lookbook: horizontal editorial with shop-the-look */
 function renderLook(){
