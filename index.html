@@ -88,7 +88,7 @@ input,select,textarea{font:inherit;color:inherit}
 .intro.open .skip{opacity:0!important}
 
 /* ANNOUNCEMENT — rotating, never jumps */
-.ann{position:relative;background:var(--ink);color:#e9dfd1;height:36px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;letter-spacing:.12em;z-index:41}
+.ann{position:relative;background:var(--mocha);color:#f4ece2;height:36px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:11px;letter-spacing:.12em;z-index:41}
 .ann .msgs{position:relative;flex:1;height:36px;max-width:620px}
 .ann .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 44px;opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease),transform .6s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ann .msg.on{opacity:1;transform:none}
@@ -554,10 +554,15 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 @media (max-width:760px){.wallbg .f1{width:190%;right:-70%;top:-12%}.wallbg .f2{width:150%;right:-80%}}
 
 /* hero — shop-the-photo glass card + edge label */
-.hero-media .ph-in{position:absolute;inset:-12% 0 0 0;will-change:transform}
+.hero-media .ph-in{position:absolute;inset:0 0 -12% 0;will-change:transform}
 .hero-media .ph-in img{position:absolute;inset:0}
+.hero-media .ph-in img.hsl{opacity:0;transition:opacity 1.1s var(--ease),transform 2.6s var(--ease)}
+.hero-media .ph-in img.hsl.on{opacity:1}
+.hero-media .ph-in img.hslb{object-position:66% 6%!important}
 .hero-tag{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);padding:8px 16px 8px 8px;border-radius:18px;background:rgba(251,248,243,.74);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 20px 40px -18px rgba(23,19,16,.45);text-align:left;opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease) 1.2s,transform 1s var(--ease) 1.2s}
 .ready .hero-tag{opacity:1;transform:none}
+.ready .hero-tag.switch{transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.ready .hero-tag.off{opacity:0;transform:translateY(8px);pointer-events:none}
 .hero-tag img{width:48px;height:62px;border-radius:10px;object-fit:cover;object-position:50% 25%;flex:0 0 auto}
 .hero-tag small{display:block;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--mocha);font-weight:600}
 .hero-tag b{display:block;font-size:13px;font-weight:500;line-height:1.3;margin-top:2px}
@@ -652,6 +657,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
   .hero{grid-template-columns:minmax(0,48fr) minmax(0,52fr);min-height:calc(100vh - 112px)}
   .hero-media{grid-column:2;grid-row:1;height:auto}
   .hero-media .ph-in img{position:absolute;inset:0;object-position:50% 38%}
+  .hero-media .ph-in img.hsl:first-child{object-position:50% 64%}
   .hero-copy{grid-column:1;grid-row:1;align-self:center;padding:60px var(--pad)}
   .hero h1{font-size:clamp(70px,6.8vw,128px);white-space:nowrap}
   .arrows{display:flex}
@@ -713,7 +719,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 
 <main>
 <section class="hero" aria-label="Αρχή">
-  <div class="hero-media"><div class="ph-in" id="heroPh"><img src="img/hero.webp" alt="Μαύρο maxi φόρεμα με διαφάνεια MIKAERAS" fetchpriority="high"></div><button class="hero-tag" id="heroTag" hidden></button><span class="hero-edge">Athens · Winter 2026</span></div>
+  <div class="hero-media"><div class="ph-in" id="heroPh"><img class="hsl on" src="img/hero-2.webp" alt="MIKAERAS — Fashion is a feeling" fetchpriority="high"><img class="hsl hslb" src="img/hero.webp" alt="Μαύρο maxi φόρεμα με διαφάνεια MIKAERAS"></div><button class="hero-tag" id="heroTag" hidden></button><span class="hero-edge">Athens · Winter 2026</span></div>
   <div class="hero-copy">
     <svg class="ghostlogo logo-svg" viewBox="0 0 3158 584" aria-hidden="true"><use href="#lw"/></svg>
     <div class="eyebrow">Νέα συλλογή · Χειμώνας 2026</div>
@@ -840,7 +846,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 
 <aside class="panel bottom" id="qa" role="dialog" aria-modal="true" aria-label="Γρήγορη προσθήκη">
   <div class="grab"></div>
-  <div class="ph-h" style="border:0;padding-bottom:4px"><h3>Διαλέξτε μέγεθος</h3><button class="ib x" data-close aria-label="Κλείσιμο"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ph-h" style="border:0;padding-bottom:4px"><h3 id="qaH">Διαλέξτε μέγεθος</h3><button class="ib x" data-close aria-label="Κλείσιμο"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ph-b" id="qaBody"></div>
   <div class="ph-f" style="border:0"><button class="btn btn-dark w" id="qaAdd">Προσθήκη στο καλάθι</button></div>
 </aside>
@@ -977,7 +983,9 @@ $$('.wallbg').forEach(dressWall);
 /* ---------- entrance (once per visit, tap to skip) ---------- */
 const intro=$('#intro');
 let seen=false;try{seen=sessionStorage.getItem('mk_in2')}catch(e){}
-function ready(){document.body.classList.add('ready')}
+function ready(){document.body.classList.add('ready');heroShow()}
+let heroT=0;function heroShow(){if(heroT)return;const ims=$$('#heroPh .hsl'),tag=$('#heroTag');if(ims.length<2)return;let k=0;tag.classList.add('off','switch');
+ heroT=setInterval(()=>{if(document.hidden||scrollY>innerHeight*1.2)return;ims[k].classList.remove('on');k=(k+1)%ims.length;ims[k].classList.add('on');tag.classList.toggle('off',!ims[k].classList.contains('hslb'))},2500)}
 if(seen||IS_LOCAL_PREVIEW){intro.remove();ready()}else{
   document.body.classList.add('lock');
   let gone=false;const go=()=>{if(gone)return;gone=true;intro.classList.add('open');document.body.classList.remove('lock');setTimeout(ready,280);setTimeout(()=>intro.remove(),1400);try{sessionStorage.setItem('mk_in2',1)}catch(e){}};
@@ -1091,9 +1099,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#clrF')){filt={cat:'�
 let ftmp=null;
 $('#fBtn').onclick=()=>{ftmp=JSON.parse(JSON.stringify(filt));drawF();openP('filters')};
 function drawF(){
-  const sizes=[...new Set(P.flatMap(p=>(p.sizes||[]).map(z=>z.s)))];
+  const sizes=[...new Set(P.filter(p=>optL(p)==='Μέγεθος').flatMap(p=>(p.sizes||[]).map(z=>z.s)))];
   $('#fBody').innerHTML=`<div class="fgroup"><h4>Ταξινόμηση</h4><div class="opts">${[['rec','Προτεινόμενα'],['new','Νεότερα'],['lo','Τιμή: χαμηλή → υψηλή'],['hi','Τιμή: υψηλή → χαμηλή']].map(([k,t])=>`<button class="opt${ftmp.sort===k?' on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div>
-   <div class="fgroup"><h4>Μέγεθος</h4><div class="opts">${sizes.map(s=>`<button class="opt${ftmp.sizes.includes(s)?' on':''}" data-fz="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+   ${sizes.length>1?`<div class="fgroup"><h4>Μέγεθος</h4><div class="opts">${sizes.map(s=>`<button class="opt${ftmp.sizes.includes(s)?' on':''}" data-fz="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`:''}
    <div class="fgroup"><div class="trow"><span>Μόνο διαθέσιμα</span><label class="sw"><input type="checkbox" id="fAv" ${ftmp.avail?'checked':''}><i></i></label></div><div class="trow"><span>Μόνο σε προσφορά</span><label class="sw"><input type="checkbox" id="fSa" ${ftmp.sale?'checked':''}><i></i></label></div></div>`;
   $('#fAv').onchange=e=>ftmp.avail=e.target.checked; $('#fSa').onchange=e=>ftmp.sale=e.target.checked;
 }
@@ -1154,7 +1162,7 @@ function onScroll(){
   const tr=toolbar.getBoundingClientRect(); toolbar.classList.toggle('stuck',tr.top<=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))+1&&$('#shop').getBoundingClientRect().bottom>200);
   $$('[data-drift]').forEach(im=>{const r=im.parentElement.getBoundingClientRect();if(r.top<vh&&r.bottom>0){const p=(r.top+r.height/2-vh/2)/vh;im.style.transform=`translate3d(0,${(p*parseFloat(im.dataset.drift)*100).toFixed(2)}%,0) scale(1.12)`}});
   const showFab=bag.length>0&&y>vh*.6&&!stack.length; $('#fab').classList.toggle('on',showFab);
-  if(y<vh*1.3)$('#heroPh').style.transform=`translate3d(0,${(y*.12).toFixed(1)}px,0)`;
+  if(y<vh*1.3)$('#heroPh').style.transform=`translate3d(0,${(-y*.1).toFixed(1)}px,0)`;
   const sec=$('#look'), dist=+sec.dataset.dist||0;
   if(dist>0){const r=sec.getBoundingClientRect();const p=Math.max(0,Math.min(1,-r.top/dist));$('#hsTrack').style.transform=`translate3d(${(-p*dist).toFixed(1)}px,0,0)`;hsProgress(p);
     $$('#hsTrack .hp>img').forEach(im=>{const b=im.parentElement.getBoundingClientRect();const c=(b.left+b.width/2-innerWidth/2)/innerWidth;im.style.transform=`translate3d(${(c*-6).toFixed(2)}%,0,0)`})}
@@ -1204,7 +1212,7 @@ function renderWish(){
 let cur=null, curSize=null, curQty=1, gi=0;
 function openPD(id){
   const p=P.find(x=>x.id===id); if(!p)return; cur=p; gi=0; curQty=1;
-  const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1&&(p.sizes||[]).length===1?avail[0].s:null;
+  const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1?avail[0].s:null;
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12); store.set('mk_recent',recent);
   $('#galTrack').innerHTML=p.images.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} — φωτογραφία ${i+1}" data-z="${i}">`).join('');
   $('#galTrack').scrollLeft=0;
@@ -1216,6 +1224,7 @@ function openPD(id){
   if(stack.includes('qa'))closeP('qa');
   openP('pd'); history.replaceState(null,'','#'+encodeURIComponent(id));
 }
+const optL=p=>p&&p.optLabel==='Χρώμα'?'Χρώμα':'Μέγεθος', optW=p=>optL(p)==='Χρώμα'?'χρώμα':'μέγεθος';
 function drawInfo(){
   const p=cur, st=stockOf(p), u=unitPrice(p), end=saleEndOf(p), qd=S().qtyDiscount;
   const rel=P.filter(x=>x.id!==p.id&&stockOf(x)>0).sort((a,b)=>(b.category===p.category)-(a.category===p.category)).slice(0,6);
@@ -1223,8 +1232,8 @@ function drawInfo(){
    <div class="pd-price"><span class="price">${priceHTML(p)}</span>${u<p.price?`<span class="save-tag">Κερδίζετε ${eur(p.price-u)}</span>`:''}</div>
    ${end?`<div class="timer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Η προσφορά λήγει σε <b data-cd2="${esc(end)}">${fmtLeft(new Date(end)-now())}</b></div>`:''}
    ${qd&&qd.active?`<div class="qtip">Πάρτε <b>${qd.min}+ κομμάτια</b> και έχετε <b>−${qd.percent}%</b> αυτόματα.</div>`:''}
-   <div class="sz-h"><span>Μέγεθος${curSize?': '+esc(curSize):''}</span><button class="link-u" data-legal="sizes" style="font-size:10px">Οδηγός μεγεθών</button></div>
-   <div class="sizes">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${curSize===z.s?' on':''}" data-s="${esc(z.s)}" aria-label="Μέγεθος ${esc(z.s)}${+z.q>0?'':' — εξαντλήθηκε'}">${esc(z.s)}</button>`).join('')}</div>
+   <div class="sz-h"><span>${optL(p)}${curSize?': '+esc(curSize):''}</span>${optL(p)==='Μέγεθος'&&(p.sizes||[]).length>1?'<button class="link-u" data-legal="sizes" style="font-size:10px">Οδηγός μεγεθών</button>':''}</div>
+   <div class="sizes">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${curSize===z.s?' on':''}" data-s="${esc(z.s)}" aria-label="${optL(p)} ${esc(z.s)}${+z.q>0?'':' — εξαντλήθηκε'}">${esc(z.s)}</button>`).join('')}</div>
    <div class="stock" id="stockNote"></div>
    <div class="notify" id="notify"><input type="email" id="nMail" placeholder="Το email σας" autocomplete="email"><button id="nGo">Ενημερώστε με</button></div>
    <div class="qtyrow" id="qtyRow"><div class="qty"><button data-qd="-1" aria-label="Λιγότερα">−</button><span id="qN">${curQty}</span><button data-qd="1" aria-label="Περισσότερα">+</button></div></div>
@@ -1241,8 +1250,8 @@ function updPDState(){
   $('#notify').classList.toggle('on',st<=0);
   $('#qtyRow').style.display=st<=0?'none':'';
   if(st<=0){note.textContent='Εξαντλήθηκε. Αφήστε το email σας και θα σας ειδοποιήσουμε αν ξαναέρθει.';add.textContent='Εξαντλήθηκε';add.disabled=true;buy.hidden=true;return}
-  if(!curSize){note.textContent='Διαλέξτε μέγεθος';add.disabled=false;add.textContent='Προσθήκη στο καλάθι';buy.hidden=true;return}
-  note.innerHTML=q<=2?`<span class="pulse"></span>${q===1?'Μόνο 1 κομμάτι σε αυτό το μέγεθος':'Μόνο '+q+' κομμάτια σε αυτό το μέγεθος'}`:'<span style="color:#3f7a55">●</span> Διαθέσιμο — αποστολή σε 1–3 εργάσιμες';
+  if(!curSize){note.textContent='Διαλέξτε '+optW(p);add.disabled=false;add.textContent='Προσθήκη στο καλάθι';buy.hidden=true;return}
+  note.innerHTML=q<=2?`<span class="pulse"></span>${q===1?'Μόνο 1 κομμάτι σε αυτό το '+optW(p):'Μόνο '+q+' κομμάτια σε αυτό το '+optW(p)}`:'<span style="color:#3f7a55">●</span> Διαθέσιμο — αποστολή σε 1–3 εργάσιμες';
   if(curQty>left)curQty=Math.max(1,left); $('#qN').textContent=curQty;
   if(left<=0){add.disabled=true;add.textContent='Τα έχετε όλα στο καλάθι';buy.hidden=true;return}
   add.disabled=false; add.textContent='Προσθήκη · '+eur(unitPrice(p)*curQty);
@@ -1250,8 +1259,8 @@ function updPDState(){
 }
 $('#pdInfo').addEventListener('click',e=>{
   const b=e.target.closest('.size'); if(b){if(b.classList.contains('no')){curSize=null;$$('.size').forEach(x=>x.classList.remove('on'));$('#notify').classList.add('on');$('#stockNote').textContent=`Το ${b.dataset.s} εξαντλήθηκε. Αφήστε το email σας και θα σας ειδοποιήσουμε.`;$('#addBtn').disabled=true;return}
-    curSize=b.dataset.s;$$('.size').forEach(x=>x.classList.toggle('on',x===b));$('.sz-h span').textContent='Μέγεθος: '+curSize;$('#notify').classList.remove('on');updPDState();return}
-  const qd=e.target.closest('[data-qd]'); if(qd){curQty=Math.max(1,curQty+ +qd.dataset.qd);if(curSize){const left=qOf(cur,curSize)-bag.filter(i=>i.id===cur.id&&i.s===curSize).reduce((a,i)=>a+i.q,0);if(curQty>left){curQty=Math.max(1,left);toast('Δεν υπάρχουν άλλα κομμάτια σε αυτό το μέγεθος')}}$('#qN').textContent=curQty;updPDState();return}
+    curSize=b.dataset.s;$$('.size').forEach(x=>x.classList.toggle('on',x===b));$('.sz-h span').textContent=optL(cur)+': '+curSize;$('#notify').classList.remove('on');updPDState();return}
+  const qd=e.target.closest('[data-qd]'); if(qd){curQty=Math.max(1,curQty+ +qd.dataset.qd);if(curSize){const left=qOf(cur,curSize)-bag.filter(i=>i.id===cur.id&&i.s===curSize).reduce((a,i)=>a+i.q,0);if(curQty>left){curQty=Math.max(1,left);toast('Δεν υπάρχουν άλλα κομμάτια σε αυτό το '+optW(cur))}}$('#qN').textContent=curQty;updPDState();return}
   if(e.target.closest('#nGo')){const m=$('#nMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('#nMail').focus();toast('Γράψτε ένα σωστό email');return}
     const to=S().email||'mikaerasproject@gmail.com';location.href=`mailto:${to}?subject=${encodeURIComponent('Ενημερώστε με: '+cur.name+(curSize?' ('+curSize+')':''))}&body=${encodeURIComponent('Θα ήθελα να ενημερωθώ όταν ξαναέρθει το «'+cur.name+'».\nEmail: '+m)}`;toast('Ευχαριστούμε! Θα σας ειδοποιήσουμε')}
 });
@@ -1266,7 +1275,7 @@ $('#pdHeart').onclick=()=>cur&&toggleWish(cur.id);
 $('#pdShare').onclick=async()=>{const url=location.origin+location.pathname+'#'+encodeURIComponent(cur.id);try{if(navigator.share){await navigator.share({title:cur.name+' — MIKAERAS',url})}else{await navigator.clipboard.writeText(url);toast('Ο σύνδεσμος αντιγράφηκε')}}catch(e){}};
 $('#addBtn').onclick=()=>{
   if(!cur)return;
-  if(!curSize){$('.sizes').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:340});$('#stockNote').innerHTML='<span class="pulse"></span>Διαλέξτε πρώτα μέγεθος';return}
+  if(!curSize){$('.sizes').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:340});$('#stockNote').innerHTML='<span class="pulse"></span>Διαλέξτε πρώτα '+optW(cur);return}
   addToBag(cur,curSize,curQty,$('#galTrack img:nth-child('+(gi+1)+')')||$('#galTrack img'));
 };
 $('#buyBtn').onclick=()=>{if(!cur||!cur.stripeLink)return;let u=cur.stripeLink;const sep=u.includes('?')?'&':'?';if(appliedCode&&appliedCode.code)u+=sep+'prefilled_promo_code='+encodeURIComponent(appliedCode.code);location.href=u};
@@ -1286,8 +1295,8 @@ function openQA(id){
 }
 function drawQA(){
   const p=qaP;
-  $('#qaBody').innerHTML=`<div class="qa-row"><img src="${esc(p.images[0])}" alt=""><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div></div><div class="sizes" style="margin:14px 0 6px">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${qaS===z.s?' on':''}" data-qs="${esc(z.s)}" ${+z.q>0?'':'disabled'}>${esc(z.s)}</button>`).join('')}</div><div class="stock">${qaS?(qOf(p,qaS)<=2?'<span class="pulse"></span>Μόνο '+qOf(p,qaS)+' σε αυτό το μέγεθος':'Διαθέσιμο'):'Διαλέξτε μέγεθος'}</div><button class="link-u" style="margin:4px 0 8px;font-size:10px" data-pd="${esc(p.id)}">Όλες οι λεπτομέρειες</button>`;
-  $('#qaAdd').disabled=!qaS; $('#qaAdd').textContent=qaS?'Προσθήκη · '+eur(unitPrice(p)):'Διαλέξτε μέγεθος';
+  $('#qaBody').innerHTML=`<div class="qa-row"><img src="${esc(p.images[0])}" alt=""><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div></div><div class="sizes" style="margin:14px 0 6px">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${qaS===z.s?' on':''}" data-qs="${esc(z.s)}" ${+z.q>0?'':'disabled'}>${esc(z.s)}</button>`).join('')}</div><div class="stock">${qaS?(qOf(p,qaS)<=2?'<span class="pulse"></span>Μόνο '+qOf(p,qaS)+' σε αυτό το '+optW(p):'Διαθέσιμο'):'Διαλέξτε '+optW(p)}</div><button class="link-u" style="margin:4px 0 8px;font-size:10px" data-pd="${esc(p.id)}">Όλες οι λεπτομέρειες</button>`;
+  $('#qaAdd').disabled=!qaS; $('#qaAdd').textContent=qaS?'Προσθήκη · '+eur(unitPrice(p)):'Διαλέξτε '+optW(p); $('#qaH').textContent=(p.sizes||[]).length>1?'Διαλέξτε '+optW(p):'Γρήγορη προσθήκη';
 }
 $('#qaBody').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(b&&!b.disabled){qaS=b.dataset.qs;drawQA()}});
 $('#qaAdd').onclick=()=>{if(qaP&&qaS){const img=document.querySelector(`.card[data-id="${CSS.escape(qaP.id)}"] img.a`)||$('#qaBody img');addToBag(qaP,qaS,1,img)}};
@@ -1332,7 +1341,7 @@ function renderCart(){
   if(coStep===0){
     $('#cartTitle').textContent=`Το καλάθι σας (${T.items})`;
     body.innerHTML=`<div class="ship">${T.ship===0?(T.freeShipCode?'<b>Δωρεάν αποστολή</b> με τον κωδικό σας.':'<b>Συγχαρητήρια!</b> Έχετε δωρεάν αποστολή.'):`Ακόμη <b>${eur(T.free-T.after)}</b> για δωρεάν αποστολή`}<div class="tr"><i style="width:${Math.min(100,T.after/T.free*100)}%"></i></div></div>
-     <div class="items">${L.map((l,k)=>{const u=unitPrice(l.p);return `<div class="it${justAdded===l.id+'|'+l.s?' new':''}"><img src="${esc(l.p.images[0])}" alt="" data-pd="${esc(l.id)}"><div><div class="n" data-pd="${esc(l.id)}">${esc(l.p.name)}</div><div class="s">Μέγεθος ${esc(l.s)}${qOf(l.p,l.s)<=2?' · μόνο '+qOf(l.p,l.s)+' διαθέσιμα':''}</div><div class="qty sm" style="margin-top:10px"><button data-cq="-1" data-k="${k}" aria-label="Λιγότερα">−</button><span>${l.q}</span><button data-cq="1" data-k="${k}" aria-label="Περισσότερα">+</button></div></div><div><div class="p">${u<l.p.price?`<s>${eur(l.p.price*l.q)}</s>`:''}${eur(u*l.q)}</div><button class="rm" data-crm="${k}">Αφαίρεση</button></div></div>`}).join('')}</div>
+     <div class="items">${L.map((l,k)=>{const u=unitPrice(l.p);return `<div class="it${justAdded===l.id+'|'+l.s?' new':''}"><img src="${esc(l.p.images[0])}" alt="" data-pd="${esc(l.id)}"><div><div class="n" data-pd="${esc(l.id)}">${esc(l.p.name)}</div><div class="s">${l.s==='One size'?'One size':optL(l.p)+' '+esc(l.s)}${qOf(l.p,l.s)<=2?' · μόνο '+qOf(l.p,l.s)+' διαθέσιμα':''}</div><div class="qty sm" style="margin-top:10px"><button data-cq="-1" data-k="${k}" aria-label="Λιγότερα">−</button><span>${l.q}</span><button data-cq="1" data-k="${k}" aria-label="Περισσότερα">+</button></div></div><div><div class="p">${u<l.p.price?`<s>${eur(l.p.price*l.q)}</s>`:''}${eur(u*l.q)}</div><button class="rm" data-crm="${k}">Αφαίρεση</button></div></div>`}).join('')}</div>
      ${upsellHTML(L)}
      <div class="cart-extra">${appliedCode?`<div class="applied"><span>Κωδικός <b>${esc(appliedCode.code)}</b> ${T.codeErr?'— '+esc(T.codeErr):(T.freeShipCode?'· δωρεάν αποστολή':'· −'+eur(T.codeAmt))}</span><button id="rmCode">Αφαίρεση</button></div>`:`<div class="code"><input id="codeIn" placeholder="Κωδικός έκπτωσης" autocomplete="off" autocapitalize="characters" aria-label="Κωδικός έκπτωσης"><button id="codeGo">Εφαρμογή</button></div><div class="code-msg" id="codeMsg"></div>`}
      <details class="note"${cust.note?' open':''}><summary>+ Σημείωση για την παραγγελία</summary><textarea id="noteIn" placeholder="π.χ. είναι δώρο, βάλτε κάρτα">${esc(cust.note||'')}</textarea></details></div>`;

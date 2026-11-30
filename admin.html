@@ -352,14 +352,14 @@ $('#shClose').onclick=tryClose;$('#scrim').onclick=()=>{if($('#qs').classList.co
 /* quick stock: the thing she does most — change pieces without opening the whole product */
 let qsI=null;
 function openQS(i){qsI=i;const p=D.products[i];
-  $('#qsBody').innerHTML=`<div class="qs-h"><img src="${esc(imgSrc(p.images[0]||''))}" alt=""><div><b>${esc(p.name)}</b><span>Τεμάχια ανά μέγεθος</span></div></div>${(p.sizes||[]).map((z,k)=>`<div class="qrow"><b>${esc(z.s)}</b><div class="step"><button data-qm="${k}" aria-label="Ένα λιγότερο">−</button><span>${z.q}</span><button data-qp="${k}" aria-label="Ένα περισσότερο">+</button></div></div>`).join('')||'<p class="small">Το προϊόν δεν έχει μεγέθη. Ανοίξτε το για να προσθέσετε.</p>'}<button class="save" id="qsDone">Έτοιμο</button>`;
+  $('#qsBody').innerHTML=`<div class="qs-h"><img src="${esc(imgSrc(p.images[0]||''))}" alt=""><div><b>${esc(p.name)}</b><span>${p.optLabel==='Χρώμα'?'Τεμάχια ανά χρώμα':(p.sizes||[]).length>1?'Τεμάχια ανά μέγεθος':'Τεμάχια'}</span></div></div>${(p.sizes||[]).map((z,k)=>`<div class="qrow"><b>${esc(z.s)}</b><div class="step"><button data-qm="${k}" aria-label="Ένα λιγότερο">−</button><span>${z.q}</span><button data-qp="${k}" aria-label="Ένα περισσότερο">+</button></div></div>`).join('')||'<p class="small">Το προϊόν δεν έχει μεγέθη. Ανοίξτε το για να προσθέσετε.</p>'}<button class="save" id="qsDone">Έτοιμο</button>`;
   $$('#qsBody [data-qm]').forEach(b=>b.onclick=()=>{const z=p.sizes[+b.dataset.qm];z.q=Math.max(0,(+z.q||0)-1);b.nextElementSibling.textContent=z.q;save();if(navigator.vibrate)navigator.vibrate(6)});
   $$('#qsBody [data-qp]').forEach(b=>b.onclick=()=>{const z=p.sizes[+b.dataset.qp];z.q=(+z.q||0)+1;b.previousElementSibling.textContent=z.q;save();if(navigator.vibrate)navigator.vibrate(6)});
   $('#qsDone').onclick=closeQS;
   $('#qs').classList.add('on');$('#scrim').classList.add('on');document.body.style.overflow='hidden'}
 function closeQS(){$('#qs').classList.remove('on');$('#scrim').classList.remove('on');document.body.style.overflow='';if(qsI!==null){qsI=null;render()}}
 function openEd(i,copy){
-  const blank={id:'',name:'',tagline:'',category:'Φορέματα',price:'',sale:null,saleEnds:'',badge:'',stripeLink:'',isNew:true,active:true,desc:'',images:[],sizes:[{s:'S',q:1},{s:'M',q:1},{s:'L',q:1}]};
+  const blank={id:'',name:'',tagline:'',category:'Φορέματα',price:'',sale:null,saleEnds:'',badge:'',stripeLink:'',isNew:true,active:true,desc:'',images:[],sizes:[{s:'One size',q:1}]};
   editing=i===null?{...blank,_new:true}:JSON.parse(JSON.stringify(D.products[i]));
   if(copy){editing.name+=' (αντίγραφο)';editing._new=true;i=null}
   editing._i=i;
@@ -386,9 +386,10 @@ function drawEd(){
    <div class="two"><div class="f"><label for="e_price">Τιμή (€)</label><input id="e_price" type="number" inputmode="decimal" step="0.01" value="${e.price??''}"></div><div class="f"><label for="e_sale">Τιμή προσφοράς (€)</label><input id="e_sale" type="number" inputmode="decimal" step="0.01" value="${e.sale??''}" placeholder="Κενό = χωρίς"></div></div>
    <div class="f"><label for="e_ends">Η προσφορά λήγει (προαιρετικό)</label><input id="e_ends" type="datetime-local" value="${toLocalInput(e.saleEnds)}"><div class="small">Στο κατάστημα εμφανίζεται αντίστροφη μέτρηση. Μετά τη λήξη επιστρέφει μόνη της η κανονική τιμή.</div></div>
    <div class="f"><label for="e_badge">Ετικέτα στη φωτογραφία (προαιρετικό)</label><input id="e_badge" value="${esc(e.badge||'')}" placeholder="π.χ. Best seller, Limited"></div></div>
-  <div class="box"><h3>Μεγέθη & τεμάχια</h3><div class="d">Όταν ένα μέγεθος φτάσει στο 0, φαίνεται εξαντλημένο. Μετά από κάθε πώληση τα τεμάχια μειώνονται μόνα τους.</div>
-   ${e.sizes.map((z,k)=>`<div class="sz"><input data-zn="${k}" value="${esc(z.s)}" aria-label="Μέγεθος"><div class="step"><button data-zm="${k}" aria-label="Λιγότερα">−</button><span>${z.q}</span><button data-zp="${k}" aria-label="Περισσότερα">+</button></div><button class="rmz" data-zr="${k}" aria-label="Αφαίρεση μεγέθους">×</button></div>`).join('')}
-   <button class="addsz" id="addsz">+ Προσθήκη μεγέθους</button></div>
+  <div class="box"><h3>Επιλογές & τεμάχια</h3><div class="d">Όταν μια επιλογή φτάσει στο 0, φαίνεται εξαντλημένη. Μετά από κάθε πώληση τα τεμάχια μειώνονται μόνα τους. Για ένα μόνο μέγεθος αφήστε μία γραμμή «One size».</div>
+   <div class="seg" style="margin:4px 0 12px"><button type="button" data-ol=""${e.optLabel==='Χρώμα'?'':' class="on"'}>Μεγέθη</button><button type="button" data-ol="Χρώμα"${e.optLabel==='Χρώμα'?' class="on"':''}>Χρώματα</button></div>
+   ${e.sizes.map((z,k)=>`<div class="sz"><input data-zn="${k}" value="${esc(z.s)}" aria-label="${e.optLabel==='Χρώμα'?'Χρώμα':'Μέγεθος'}" placeholder="${e.optLabel==='Χρώμα'?'π.χ. Μαύρο':'π.χ. M'}"><div class="step"><button data-zm="${k}" aria-label="Λιγότερα">−</button><span>${z.q}</span><button data-zp="${k}" aria-label="Περισσότερα">+</button></div><button class="rmz" data-zr="${k}" aria-label="Αφαίρεση μεγέθους">×</button></div>`).join('')}
+   <button class="addsz" id="addsz">+ Προσθήκη ${e.optLabel==='Χρώμα'?'χρώματος':'μεγέθους'}</button></div>
   <div class="box"><h3>Εμφάνιση</h3>
    <div class="tg"><div><b>Εμφανίζεται στο κατάστημα</b><span>Κλείστε το για να το κρύψετε χωρίς να το σβήσετε</span></div>${swH('e_act',e.active!==false)}</div>
    <div class="tg"><div><b>Στις «Νέες αφίξεις»</b><span>Φαίνεται πρώτο, στην κορυφή</span></div>${swH('e_new',e.isNew)}</div></div>
@@ -405,7 +406,8 @@ function drawEd(){
   b.querySelectorAll('[data-zm]').forEach(x=>x.onclick=()=>{const z=e.sizes[+x.dataset.zm];z.q=Math.max(0,(+z.q||0)-1);x.nextElementSibling.textContent=z.q});
   b.querySelectorAll('[data-zp]').forEach(x=>x.onclick=()=>{const z=e.sizes[+x.dataset.zp];z.q=(+z.q||0)+1;x.previousElementSibling.textContent=z.q});
   b.querySelectorAll('[data-zr]').forEach(x=>x.onclick=()=>{e.sizes.splice(+x.dataset.zr,1);drawEd()});
-  $('#addsz').onclick=()=>{const next=['XS','S','M','L','XL','One size'].find(s=>!e.sizes.some(z=>z.s===s))||'';e.sizes.push({s:next,q:1});drawEd()};
+  b.querySelectorAll('[data-ol]').forEach(x=>x.onclick=()=>{if(x.dataset.ol){e.optLabel='Χρώμα';if(e.sizes.length===1&&e.sizes[0].s==='One size')e.sizes[0].s=''}else{delete e.optLabel}drawEd()});
+  $('#addsz').onclick=()=>{if(e.optLabel==='Χρώμα'){e.sizes.push({s:'',q:1});drawEd();return}const next=['XS','S','M','L','XL','One size'].find(s=>!e.sizes.some(z=>z.s===s))||'';e.sizes.push({s:next,q:1});drawEd()};
   b.querySelectorAll('[data-x]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();e.images.splice(+x.dataset.x,1);drawEd()});
   $('#file').onchange=async ev=>{const files=[...ev.target.files];if(!files.length)return;toast('Ετοιμάζονται οι φωτογραφίες…');
     for(const f of files){try{const url=await shrink(f);const path=`img/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path)}catch(err){toast('Μια φωτογραφία δεν διαβάστηκε')}}
