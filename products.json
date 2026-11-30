@@ -66,17 +66,21 @@
  "products": [
   {
    "id": "faux-fur-coat",
-   "name": "Γούνινο παλτό Ivory",
+   "name": "Παλτό-γούνα",
    "tagline": "Elegance never gets cold.",
    "category": "Πανωφόρια",
-   "price": 89,
+   "price": 69,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": true,
    "active": true,
-   "desc": "Μακρύ παλτό από απαλή συνθετική γούνα σε ζεστό ιβουάρ, με γιακά που αγκαλιάζει και ζώνη στη μέση. Ντύνει το πιο απλό σύνολο και το κάνει βραδινό.",
+   "desc": "Μακρύ παλτό σε απαλή γούνα σε ζεστό εκρού, με φαρδύ γιακά και ζώνη στη μέση. Μπαίνει πάνω από το πιο απλό σύνολο και το κάνει αμέσως βραδινό.",
    "images": [
-    "img/coat-1.webp",
-    "img/coat-2.webp"
+    "img/p/faux-fur-coat-1.webp",
+    "img/p/faux-fur-coat-2.webp",
+    "img/p/faux-fur-coat-3.webp"
    ],
    "sizes": [
     {
@@ -85,63 +89,32 @@
     },
     {
      "s": "M",
-     "q": 2
+     "q": 1
     },
     {
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
-   "id": "sparkle-jumpsuit",
-   "name": "Ολόσωμη φόρμα Sparkle",
-   "tagline": "Made to sparkle.",
-   "category": "Ολόσωμες",
-   "price": 59,
-   "sale": null,
-   "isNew": true,
-   "active": true,
-   "desc": "Μαύρη ολόσωμη φόρμα με λαιμόκοψη halter και μπούστο με λεπτομέρειες που λάμπουν στο φως. Ψηλόμεσο, φαρδύ παντελόνι με πιέτες που μακραίνει τη σιλουέτα.",
-   "images": [
-    "img/jumpsuit-1.webp",
-    "img/jumpsuit-2.webp",
-    "img/jumpsuit-3.webp"
-   ],
-   "sizes": [
-    {
-     "s": "S",
-     "q": 2
-    },
-    {
-     "s": "M",
-     "q": 1
-    },
-    {
-     "s": "L",
-     "q": 0
-    }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
-  },
-  {
-   "id": "satin-maxi-slip",
-   "name": "Σατέν maxi φόρεμα Noir",
+   "id": "sheer-maxi-dress",
+   "name": "Μαύρο maxi φόρεμα με διαφάνεια",
    "tagline": "A maxi dress, a whole mood.",
    "category": "Φορέματα",
-   "price": 54,
+   "price": 39.9,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": true,
    "active": true,
-   "desc": "Ρευστό σατέν φόρεμα μέχρι τον αστράγαλο, με λεπτές τιράντες και ανοιχτή πλάτη. Πέφτει μαλακά στο σώμα και κινείται μαζί σας.",
+   "desc": "Μαύρο μακρύ φόρεμα με λεπτές τιράντες και αέρινη φούστα με διαφάνεια, που κινείται σε κάθε βήμα. Για βραδινές εξόδους και ξεχωριστές στιγμές.",
    "images": [
-    "img/slip-1.webp",
-    "img/slip-2.webp"
+    "img/p/sheer-maxi-dress-1.webp",
+    "img/p/sheer-maxi-dress-2.webp",
+    "img/p/sheer-maxi-dress-3.webp",
+    "img/p/sheer-maxi-dress-4.webp"
    ],
    "sizes": [
     {
@@ -156,154 +129,59 @@
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
-   "id": "pleated-set",
-   "name": "Σετ πλισέ φούστα & top",
-   "tagline": "The perfect skirt and top combo.",
-   "category": "Σετ",
-   "price": 49,
+   "id": "sequin-jumpsuit",
+   "name": "Καφέ ολόσωμη με παγιέτα",
+   "tagline": "Made to sparkle.",
+   "category": "Ολόσωμες",
+   "price": 34.9,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": true,
    "active": true,
-   "desc": "Μαύρη πλισέ φούστα midi με ασορτί αμάνικο top. Φοριέται ως σετ ή χωριστά — με sneakers τη μέρα, με τακούνι το βράδυ.",
+   "desc": "Ολόσωμη φόρμα σε σκούρο καφέ, με λαιμόκοψη halter και μπούστο με παγιέτα που λάμπει στο φως. Ανοιχτή πλάτη και φαρδύ παντελόνι που μακραίνει τη σιλουέτα.",
    "images": [
-    "img/pleat-1.webp",
-    "img/pleat-2.webp"
+    "img/p/sequin-jumpsuit-1.webp",
+    "img/p/sequin-jumpsuit-2.webp",
+    "img/p/sequin-jumpsuit-3.webp",
+    "img/p/sequin-jumpsuit-4.webp"
    ],
    "sizes": [
     {
      "s": "S",
-     "q": 2
+     "q": 1
     },
     {
      "s": "M",
-     "q": 2
+     "q": 1
     },
     {
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
-   "id": "denim-mini",
-   "name": "Τζιν mini φόρεμα",
-   "tagline": "Always stylish in denim.",
+   "id": "open-back-maxi",
+   "name": "Maxi φόρεμα με έξω πλάτη",
+   "tagline": "A little extra, always.",
    "category": "Φορέματα",
-   "price": 45,
+   "price": 39.9,
    "sale": null,
-   "isNew": false,
-   "active": true,
-   "desc": "Σκούρο τζιν φόρεμα σε γραμμή Α με δομημένο μπούστο και ανοίγματα στην πλάτη. Το κομμάτι που φοράτε ξανά και ξανά.",
-   "images": [
-    "img/denim-1.webp",
-    "img/denim-2.webp"
-   ],
-   "sizes": [
-    {
-     "s": "S",
-     "q": 1
-    },
-    {
-     "s": "M",
-     "q": 0
-    },
-    {
-     "s": "L",
-     "q": 1
-    }
-   ],
-   "stripeLink": "",
    "saleEnds": "",
-   "badge": ""
-  },
-  {
-   "id": "denim-maxi",
-   "name": "Τζιν maxi φόρεμα",
-   "tagline": "Get inspired in your denim dress.",
-   "category": "Φορέματα",
-   "price": 52,
-   "sale": null,
-   "isNew": false,
-   "active": true,
-   "desc": "Μακρύ φόρεμα σε βαθύ indigo τζιν, με εφαρμογή στο μπούστο και φούστα που ανοίγει απαλά. Για ηλιοβασιλέματα και καλοκαιρινά δείπνα.",
-   "images": [
-    "img/denimmaxi-1.webp",
-    "img/denimmaxi-2.webp"
-   ],
-   "sizes": [
-    {
-     "s": "S",
-     "q": 1
-    },
-    {
-     "s": "M",
-     "q": 1
-    },
-    {
-     "s": "L",
-     "q": 0
-    }
-   ],
+   "badge": "",
    "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
-  },
-  {
-   "id": "charcoal-suit",
-   "name": "Σετ κουστουμιού Charcoal",
-   "tagline": "Simplicity is never wrong.",
-   "category": "Σετ",
-   "price": 79,
-   "sale": null,
-   "isNew": false,
+   "isNew": true,
    "active": true,
-   "desc": "Oversized σακάκι σε ανθρακί με ασορτί σορτς ή φαρδύ παντελόνι. Short or long — εσείς διαλέγετε. Δένει με ζώνη για πιο θηλυκή γραμμή.",
+   "desc": "Μαύρο μακρύ φόρεμα με λαιμόκοψη halter και ανοιχτή πλάτη. Απλό από μπροστά, εντυπωσιακό από πίσω.",
    "images": [
-    "img/suit-1.webp",
-    "img/suit-2.webp",
-    "img/suit-3.webp"
-   ],
-   "sizes": [
-    {
-     "s": "S",
-     "q": 1
-    },
-    {
-     "s": "M",
-     "q": 2
-    },
-    {
-     "s": "L",
-     "q": 1
-    }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
-  },
-  {
-   "id": "black-leather",
-   "name": "Σετ δερμάτινο Black",
-   "tagline": "Black leather. Unforgettable looks.",
-   "category": "Σετ",
-   "price": 95,
-   "sale": null,
-   "isNew": false,
-   "active": true,
-   "desc": "Δερμάτινο παντελόνι barrel με ψηλή μέση και ασορτί trench με ζώνη. Από οικολογικό δέρμα με απαλή υφή και βαρύ πέσιμο.",
-   "images": [
-    "img/leather-1.webp",
-    "img/leather-2.webp",
-    "img/leather-3.webp"
+    "img/p/open-back-maxi-1.webp",
+    "img/p/open-back-maxi-2.webp",
+    "img/p/open-back-maxi-3.webp"
    ],
    "sizes": [
     {
@@ -318,28 +196,30 @@
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
    "id": "olive-leather-set",
-   "name": "Σετ δερμάτινο Olive",
+   "name": "Πράσινο σετ τύπου δέρμα",
    "tagline": "A set for every occasion.",
    "category": "Σετ",
-   "price": 69,
+   "price": 39.9,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": false,
    "active": true,
-   "desc": "Δερμάτινο top με peplum και ζώνη, μαζί με ασορτί σορτς σε βαθύ λαδί. Ένα σετ που φαίνεται ακριβό από μακριά.",
+   "desc": "Σετ τύπου δέρμα σε βαθύ λαδί: αμάνικο top με peplum και ζώνη, μαζί με ασορτί σορτς. Φοριέται με μπότες ή τακούνι.",
    "images": [
-    "img/green-1.webp"
+    "img/p/olive-leather-set-1.webp",
+    "img/p/olive-leather-set-2.webp",
+    "img/p/olive-leather-set-3.webp"
    ],
    "sizes": [
     {
      "s": "S",
-     "q": 0
+     "q": 1
     },
     {
      "s": "M",
@@ -347,31 +227,32 @@
     },
     {
      "s": "L",
-     "q": 0
+     "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
-   "id": "ruffle-mini",
-   "name": "Mini φόρεμα με βολάν",
-   "tagline": "Main character energy.",
-   "category": "Φορέματα",
-   "price": 49,
+   "id": "brown-bermuda-set",
+   "name": "Καφέ σετ βερμούδα-πουκάμισο",
+   "tagline": "Easy elegance.",
+   "category": "Σετ",
+   "price": 39.9,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": false,
    "active": true,
-   "desc": "Μαύρο mini φόρεμα με φουσκωτά μανίκια και κλος φούστα σε βολάν. Ρομαντικό και τολμηρό μαζί.",
+   "desc": "Σετ σε σοκολατί: oversized πουκάμισο με φαρδιά μανίκια και ασορτί βερμούδα. Άνετο και κομψό, με sneakers τη μέρα ή με τακούνι το βράδυ.",
    "images": [
-    "img/ruffle-1.webp",
-    "img/ruffle-2.webp"
+    "img/p/brown-bermuda-set-1.webp",
+    "img/p/brown-bermuda-set-2.webp",
+    "img/p/brown-bermuda-set-3.webp"
    ],
    "sizes": [
     {
      "s": "S",
-     "q": 2
+     "q": 1
     },
     {
      "s": "M",
@@ -381,25 +262,24 @@
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
    "id": "mocha-shirt-skort",
-   "name": "Σετ πουκάμισο & φουστοπαντελόνο Mocha",
+   "name": "Καφέ σετ",
    "tagline": "A new mood, a new look.",
    "category": "Σετ",
-   "price": 64,
+   "price": 34.9,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": false,
    "active": true,
-   "desc": "Σατινέ πουκάμισο σε σοκολατί με φιόγκο στον λαιμό και δερμάτινο φουστοπαντελόνο με ζώνη. Every era has its own outfit.",
+   "desc": "Σετ σε καφέ αποχρώσεις: πουκάμισο με φιόγκο στον λαιμό και φουστοπαντελόνο με ζώνη στη μέση.",
    "images": [
-    "img/brown-1.webp",
-    "img/brown-2.webp",
-    "img/brown-3.webp"
+    "img/p/mocha-shirt-skort-1.webp",
+    "img/p/mocha-shirt-skort-2.webp"
    ],
    "sizes": [
     {
@@ -414,25 +294,25 @@
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
-   "saleEnds": "",
-   "badge": ""
+   ]
   },
   {
-   "id": "corset-maxi",
-   "name": "Maxi φόρεμα με κορσέ",
-   "tagline": "A little extra, always.",
+   "id": "jean-dress",
+   "name": "Jean φόρεμα",
+   "tagline": "Always stylish in denim.",
    "category": "Φορέματα",
-   "price": 62,
+   "price": 39.9,
    "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
    "isNew": false,
    "active": true,
-   "desc": "Μαύρο μακρύ φόρεμα με μπούστο κορσέ, ντραπέ στη μέση και ψηλό άνοιγμα στο πόδι. A black dress for your extra moods.",
+   "desc": "Αμάνικο τζιν φόρεμα σε σκούρο indigo, με κουμπιά μπροστά και midi μήκος. Το κομμάτι που φοράτε ξανά και ξανά.",
    "images": [
-    "img/gown-1.webp",
-    "img/gown-2.webp",
-    "img/gown-3.webp"
+    "img/p/jean-dress-1.webp",
+    "img/p/jean-dress-2.webp",
+    "img/p/jean-dress-3.webp"
    ],
    "sizes": [
     {
@@ -441,16 +321,178 @@
     },
     {
      "s": "M",
-     "q": 2
+     "q": 1
     },
     {
      "s": "L",
      "q": 1
     }
-   ],
-   "stripeLink": "",
+   ]
+  },
+  {
+   "id": "blazer",
+   "name": "Σακάκι",
+   "tagline": "Simplicity is never wrong.",
+   "category": "Πανωφόρια",
+   "price": 35.9,
+   "sale": null,
    "saleEnds": "",
-   "badge": ""
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Oversized σακάκι σε ανθρακί. Φοριέται ανοιχτό πάνω από ένα σύνολο ή δεμένο με ζώνη σαν φόρεμα.",
+   "images": [
+    "img/p/blazer-1.webp",
+    "img/p/blazer-2.webp"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    },
+    {
+     "s": "L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "suit-trousers",
+   "name": "Παντελόνι κουστουμιού",
+   "tagline": "Classic, always.",
+   "category": "Παντελόνια",
+   "price": 25.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Ψηλόμεσο παντελόνι κουστουμιού με φαρδύ, ίσιο μπατζάκι. Ταιριάζει με όλα: από ένα απλό top μέχρι ένα σακάκι.",
+   "images": [
+    "img/p/suit-trousers-1.webp",
+    "img/p/suit-trousers-2.webp",
+    "img/p/suit-trousers-3.webp",
+    "img/p/suit-trousers-4.webp"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    },
+    {
+     "s": "L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "midi-skirt",
+   "name": "Midi φούστα",
+   "tagline": "The perfect skirt and top combo.",
+   "category": "Φούστες",
+   "price": 24.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Μαύρη πλισέ midi φούστα που ανοίγει σε κάθε βήμα. Με sneakers τη μέρα, με τακούνι το βράδυ.",
+   "images": [
+    "img/p/midi-skirt-1.webp",
+    "img/p/midi-skirt-2.webp",
+    "img/p/midi-skirt-3.webp",
+    "img/p/midi-skirt-4.webp"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    },
+    {
+     "s": "L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "knit-top",
+   "name": "Πλεκτή αμάνικη μπλούζα μαύρη",
+   "tagline": "Simple. Black. Perfect.",
+   "category": "Μπλούζες",
+   "price": 34.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Μαύρη πλεκτή αμάνικη μπλούζα με όρθιο λαιμό. Δένει με τη midi φούστα σαν σετ ή με τζιν για κάθε μέρα.",
+   "images": [
+    "img/p/knit-top-1.webp",
+    "img/p/knit-top-2.webp",
+    "img/p/knit-top-3.webp"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    },
+    {
+     "s": "L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "skirt-shorts",
+   "name": "Φούστα-σορτς",
+   "tagline": "Bold & black.",
+   "category": "Φούστες",
+   "price": 24.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Μαύρη φούστα-σορτς: μοιάζει με φούστα, φοριέται άνετα σαν σορτς. Με μπότες για ένα δυναμικό look.",
+   "images": [
+    "img/p/skirt-shorts-1.webp",
+    "img/p/skirt-shorts-2.webp"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    },
+    {
+     "s": "L",
+     "q": 1
+    }
+   ]
   }
  ]
 }

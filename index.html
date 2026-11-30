@@ -713,7 +713,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 
 <main>
 <section class="hero" aria-label="Αρχή">
-  <div class="hero-media"><div class="ph-in" id="heroPh"><img src="img/hero.webp" alt="Μαύρο maxi φόρεμα με κορσέ MIKAERAS σε στενό της Πλάκας" fetchpriority="high"></div><button class="hero-tag" id="heroTag" hidden></button><span class="hero-edge">Athens · Winter 2026</span></div>
+  <div class="hero-media"><div class="ph-in" id="heroPh"><img src="img/hero.webp" alt="Μαύρο maxi φόρεμα με διαφάνεια MIKAERAS" fetchpriority="high"></div><button class="hero-tag" id="heroTag" hidden></button><span class="hero-edge">Athens · Winter 2026</span></div>
   <div class="hero-copy">
     <svg class="ghostlogo logo-svg" viewBox="0 0 3158 584" aria-hidden="true"><use href="#lw"/></svg>
     <div class="eyebrow">Νέα συλλογή · Χειμώνας 2026</div>
@@ -1052,7 +1052,7 @@ function renderAll(){
   $('#mmCats').innerHTML=`<a href="#new" data-close>Νέες αφίξεις <small>${P.filter(p=>p.isNew).length||''}</small></a>`+['Όλα',...cats].map(c=>`<button data-cat="${esc(c)}">${c==='Όλα'?'Όλη η συλλογή':esc(c)} <small>${c==='Όλα'?P.length:P.filter(p=>p.category===c).length}</small></button>`).join('');
   const news=P.filter(p=>p.isNew); $('#rail').innerHTML=(news.length>=2?news:P.slice(0,6)).map(card).join('');
   $('#chips').innerHTML=['Όλα',...cats].map(c=>`<button class="chip${c===filt.cat?' on':''}" role="tab" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
-  const hp=P.find(p=>p.id==='corset-maxi')||P[0];
+  const hp=P.find(p=>p.id==='sheer-maxi-dress')||P[0];
   if(hp){const t=$('#heroTag');t.hidden=false;t.dataset.pd=hp.id;t.innerHTML=`<img src="${esc(hp.images[0])}" alt=""><span><small>Στη φωτογραφία</small><b>${esc(hp.name)}</b><span class="price">${priceHTML(hp)}</span></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>`}
   const words=['Fashion is a feeling','Περιορισμένα τεμάχια','New every week','Athens'];
   const one=words.map(w=>`<span>${esc(w)}<em>✦</em></span>`).join('');$('#vTrack').innerHTML=one+one+one;
@@ -1104,13 +1104,13 @@ $('#fClear').onclick=()=>{ftmp={cat:filt.cat,sort:'rec',sizes:[],avail:false,sal
 /* lookbook: horizontal editorial with shop-the-look */
 function renderLook(){
   const panels=[
-    {t:'txt',html:'<q>Every era has its <em>own outfit.</em></q><p>Φωτογραφημένο στα σοκάκια και στα καφέ της Αθήνας. Ρούχα για την αληθινή σας ζωή — όχι μόνο για τη φωτογραφία.</p>'},
-    {img:'brown-1.webp',id:'mocha-shirt-skort',cap:'Café society'},
-    {img:'denimmaxi-1.webp',id:'denim-maxi',cap:'Golden hour'},
+    {t:'txt',html:'<q>Every era has its <em>own outfit.</em></q><p>Ρούχα για την αληθινή σας ζωή — από το πρωινό στην πόλη μέχρι το βραδινό έξω. Όχι μόνο για τη φωτογραφία.</p>'},
+    {img:'p/brown-bermuda-set-1.webp',id:'brown-bermuda-set',cap:'Easy elegance'},
+    {img:'p/jean-dress-2.webp',id:'jean-dress',cap:'Denim days'},
     {t:'wall'},
-    {img:'leather-3.webp',id:'black-leather',cap:'After dark'},
-    {img:'ruffle-2.webp',id:'ruffle-mini',cap:'Main character'},
-    {img:'editorial.webp',id:'',cap:'Bold & black'},
+    {img:'p/sequin-jumpsuit-4.webp',id:'sequin-jumpsuit',cap:'Made to sparkle'},
+    {img:'p/olive-leather-set-2.webp',id:'olive-leather-set',cap:'Main character'},
+    {img:'p/open-back-maxi-3.webp',id:'open-back-maxi',cap:'After dark'},
   ];
   let n=0;
   $('#hsTrack').innerHTML=panels.map(pn=>{
