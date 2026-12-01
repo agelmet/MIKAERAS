@@ -370,11 +370,18 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .gal-track::-webkit-scrollbar{display:none}
 .gal-track img{flex:0 0 100%;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;scroll-snap-align:center;cursor:zoom-in}
-.gdots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
-.gdots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.55);transition:.4s var(--ease)}
+.gdots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:20px;background:rgba(23,19,16,.42);box-shadow:0 4px 14px -6px rgba(0,0,0,.35);pointer-events:none;z-index:4}
+.gdots:empty{display:none}
+.gdots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.5);transition:.4s var(--ease)}
 .gdots i.on{width:22px;background:#fff}
 .gthumbs{display:none}
-.gnav{display:none}
+/* swipe arrows — always visible on the photo (Angelo, 1 Dec 2026) */
+.gnav{display:flex;position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);justify-content:space-between;z-index:4;pointer-events:none}
+.gnav .round{pointer-events:auto;width:40px;height:40px;background:rgba(251,248,243,.94);box-shadow:0 6px 18px -6px rgba(0,0,0,.4);transition:opacity .3s,transform .3s var(--ease)}
+.gnav .round svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.gnav .round[disabled]{opacity:0;pointer-events:none}
+.gal.one .gnav,.gal.one .gdots{display:none}
+
 .pd-top{position:absolute;top:10px;left:10px;right:10px;z-index:6;display:flex;justify-content:space-between;pointer-events:none}
 .pd-top>*{pointer-events:auto}
 .round{width:42px;height:42px;border-radius:50%;background:rgba(251,248,243,.94);display:grid;place-items:center;box-shadow:0 6px 18px -8px rgba(0,0,0,.3)}
@@ -688,13 +695,17 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
   #pd .grab{display:none}
   #pd .ph-b{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);overflow:hidden}
   .gal{height:100%;display:flex;flex-direction:column}
-  .gal-track{flex:1}
+  .gal-track{flex:1;min-height:0}
+  .gal{min-height:0;overflow:hidden}
   .gal-track img{aspect-ratio:auto;height:100%}
   .gthumbs{display:flex;gap:6px;padding:8px;background:var(--paper)}
   .gthumbs img{width:56px;height:72px;object-fit:cover;object-position:50% 25%;border-radius:4px;opacity:.5;cursor:pointer;transition:opacity .3s}
   .gthumbs img.on{opacity:1;box-shadow:0 0 0 1.5px var(--ink)}
   .gdots{display:none}
-  .gnav{display:flex;position:absolute;right:14px;bottom:96px;gap:8px;z-index:4}
+  .gnav{left:18px;right:18px;top:calc(50% - 44px)}
+  .gnav .round{width:50px;height:50px}
+  .gnav .round svg{width:20px;height:20px}
+  .gnav .round:hover{transform:scale(1.08)}
   .pd-info{overflow-y:auto;padding:54px 46px 140px}
   .pd-bar{left:auto;width:calc(100% * 1 / 2.08);padding:18px 46px 24px}
   .pd-top{left:auto;width:calc(100% / 2.08 - 20px);justify-content:flex-end;gap:8px}
@@ -1233,6 +1244,8 @@ function openPD(id){
   $('#galTrack').innerHTML=p.images.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} — φωτογραφία ${i+1}" data-z="${i}">`).join('');
   $('#galTrack').scrollLeft=0;
   $('#gDots').innerHTML=p.images.length>1?p.images.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+  $('.gal').classList.toggle('one',p.images.length<2); gArrows();
+  if(p.images.length>1&&(window._gh=(window._gh||0)+1)<=3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t=$('#galTrack');clearTimeout(window._ght);window._ght=setTimeout(()=>{if(t.scrollLeft>2)return;t.style.scrollSnapType='none';t.scrollTo({left:Math.min(84,t.clientWidth*.22),behavior:'smooth'});window._ght=setTimeout(()=>{t.scrollTo({left:0,behavior:'smooth'});window._ght=setTimeout(()=>t.style.scrollSnapType='',600)},650)},700)}
   $('#gThumbs').innerHTML=p.images.length>1?p.images.map((s,i)=>`<img src="${esc(s)}" alt="" data-gt="${i}" class="${i?'':'on'}">`).join(''):'';
   $('#pdHeart').classList.toggle('on',wish.includes(id));
   drawInfo();
@@ -1282,7 +1295,9 @@ $('#pdInfo').addEventListener('click',e=>{
 });
 setInterval(()=>$$('[data-cd2]').forEach(el=>el.textContent=fmtLeft(new Date(el.dataset.cd2)-now())),1000);
 const gt=$('#galTrack');
-gt.addEventListener('scroll',()=>{const i=Math.round(gt.scrollLeft/gt.clientWidth);if(i!==gi){gi=i;$$('#gDots i').forEach((d,k)=>d.classList.toggle('on',k===i));$$('#gThumbs img').forEach((d,k)=>d.classList.toggle('on',k===i))}},{passive:true});
+gt.addEventListener('pointerdown',()=>{clearTimeout(window._ght);gt.style.scrollSnapType=''},{passive:true});
+gt.addEventListener('scroll',()=>{const i=Math.round(gt.scrollLeft/gt.clientWidth);if(i!==gi){gi=i;$$('#gDots i').forEach((d,k)=>d.classList.toggle('on',k===i));$$('#gThumbs img').forEach((d,k)=>d.classList.toggle('on',k===i));gArrows()}},{passive:true});
+function gArrows(){const t=$('#galTrack'),n=t.children.length,i=Math.round(t.scrollLeft/(t.clientWidth||1));const a=$('#gPrev'),b=$('#gNext');if(a){a.disabled=i<=0;b.disabled=i>=n-1}}
 $('#gPrev').onclick=()=>gt.scrollBy({left:-gt.clientWidth,behavior:'smooth'});
 $('#gNext').onclick=()=>gt.scrollBy({left:gt.clientWidth,behavior:'smooth'});
 $('#gThumbs').addEventListener('click',e=>{const t=e.target.closest('[data-gt]');if(t)gt.scrollTo({left:gt.clientWidth*+t.dataset.gt,behavior:'smooth'})});
