@@ -302,6 +302,20 @@ details.adv summary::-webkit-details-marker{display:none}
 .acct .go{height:48px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--cream);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .acct .go[disabled]{opacity:.6}
 .acct .go svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+
+/* visits card */
+.vr{display:inline-flex;gap:4px;background:var(--sand);padding:4px;border-radius:12px;margin:2px 0 12px}
+.vr button{height:34px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--mocha)}
+.vr button.on{background:#fff;color:var(--ink)}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vgrid .stat{background:var(--cream);box-shadow:none}
+.vbars{display:flex;align-items:flex-end;gap:4px;height:120px;margin:18px 0 10px}
+.vbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.vbars i{display:block;width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:var(--sand)}
+.vbars i.o{background:var(--ink)}
+.vbars em{font-style:normal;font-size:10px;color:var(--mocha);line-height:1}
+.vbars span{font-size:10px;color:var(--taupe);line-height:1;white-space:nowrap}
+@media (min-width:1100px){.vgrid{grid-template-columns:repeat(6,1fr);gap:12px}.vbars{height:170px;gap:8px}.vbars em,.vbars span{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -622,6 +636,9 @@ function paneSettings(){
    <div class="f"><label>Πώς πληρώνει ο πελάτης με κάρτα</label><div class="seg" id="pM"><button data-m="checkout" class="${pay.mode!=='links'?'on':''}">Όλο το καλάθι μαζί</button><button data-m="links" class="${pay.mode==='links'?'on':''}">Stripe link ανά προϊόν</button></div><div class="small">«Όλο το καλάθι μαζί» = προτείνεται: ο πελάτης πληρώνει όλα τα κομμάτια με μία πληρωμή, με τις εκπτώσεις και την αποστολή υπολογισμένες. «Stripe link ανά προϊόν» = χρησιμοποιεί τα links που βάζετε σε κάθε προϊόν.</div></div>
    <details class="adv"><summary>Σύνδεση πληρωμών (για την Advon) ›</summary><div class="f" style="margin-top:8px"><label for="pA">Διεύθυνση υπηρεσίας πληρωμών</label><input id="pA" type="url" value="${esc(s.api||'')}" placeholder="https://mikaeras-pay.netlify.app"><div class="small">Όσο είναι κενό, το καλάθι λειτουργεί δοκιμαστικά.</div></div>${sess()?'<div id="keys" style="margin-top:6px"><span class="spin"></span></div>':''}</details></div>
   <div class="box"><h3>Μηνύματα στην κορυφή</h3><div class="d">Εναλλάσσονται πάνω πάνω στο κατάστημα.</div><div id="anns">${s.announcements.map((a,k)=>`<div class="line"><input data-an="${k}" value="${esc(a)}"><button data-ar="${k}" aria-label="Αφαίρεση">×</button></div>`).join('')}</div><button class="link-btn" id="anAdd">+ Προσθήκη μηνύματος</button></div>
+  <div class="box"><h3>Διαφημίσεις & υπενθυμίσεις</h3>
+   <div class="f"><label for="s8">Meta Pixel ID (για διαφημίσεις σε Instagram / Facebook)</label><input id="s8" inputmode="numeric" autocomplete="off" placeholder="π.χ. 1234567890123456" value="${esc(s.pixelId||'')}"><div class="small" style="margin-top:6px">Το βρίσκετε στο Meta Events Manager. Όσο είναι κενό, το κατάστημα δεν δείχνει μήνυμα για cookies. Μόλις το βάλετε, οι επισκέπτες βλέπουν «Αποδοχή / Απόρριψη» και το pixel δουλεύει μόνο σε όσες πατήσουν «Αποδοχή».</div></div>
+   <div class="tg"><div><b>Υπενθύμιση καλαθιού με email</b><span>Όποια το ζητήσει στο ταμείο και δεν ολοκληρώσει, λαμβάνει ένα email μετά από 1 ώρα — μία φορά μόνο</span></div>${swH('sRem',s.cartReminder!==false)}</div></div>
   <div class="box"><h3>Στοιχεία καταστήματος</h3><div class="f"><label for="s5">Email παραγγελιών & επικοινωνίας</label><input id="s5" type="email" value="${esc(s.email||'')}"></div><div class="f"><label for="s6">Στοιχεία επιχείρησης (για τους όρους)</label><textarea id="s6" placeholder="Επωνυμία, ΑΦΜ, ΔΟΥ, διεύθυνση — τα ζητά ο νόμος για τα e-shop">${esc(s.legal||'')}</textarea></div><div class="f"><label for="s7">ΦΠΑ % (για το αρχείο του λογιστή · 0 αν έχετε απαλλαγή)</label><input id="s7" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(s.vat??24)}"></div></div>
   <div class="box"><h3>Συσκευή</h3><div class="d">Αν κάτι μπερδευτεί, ακυρώστε όσες αλλαγές δεν έχετε δημοσιεύσει.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="reset">Ακύρωση αλλαγών</button>${st.get('mk_gh','')?'<button class="pill" id="unkey">Αποσύνδεση δημοσίευσης</button>':''}<button class="pill" id="logout">Έξοδος</button>${sess()?'<button class="pill" id="newCode">Νέος κωδικός εισόδου</button>':''}</div></div>`;
   const num=(id,fn)=>$('#'+id).oninput=e=>{fn(+e.target.value||0);save()};
@@ -641,7 +658,7 @@ function paneSettings(){
   $$('[data-an]').forEach(i=>i.oninput=e=>{s.announcements[+i.dataset.an]=e.target.value;save()});
   $$('[data-ar]').forEach(b=>b.onclick=()=>{s.announcements.splice(+b.dataset.ar,1);save();render()});
   $('#anAdd').onclick=()=>{s.announcements.push('');save();render();const L=$$('[data-an]');L[L.length-1].focus()};
-  $('#s5').oninput=e=>{s.email=e.target.value.trim();save()}; $('#s6').oninput=e=>{s.legal=e.target.value;save()}; $('#s7').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v>=0&&v<=30){s.vat=v;save()}};
+  $('#s5').oninput=e=>{s.email=e.target.value.trim();save()}; $('#s6').oninput=e=>{s.legal=e.target.value;save()}; $('#s8').oninput=e=>{const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;s.pixelId=v;save()}; $('#sRem').onchange=e=>{s.cartReminder=e.target.checked;save()}; $('#s7').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v>=0&&v<=30){s.vat=v;save()}};
   $('#reset').onclick=()=>modal('Ακύρωση αλλαγών;','Θα επιστρέψετε σε ό,τι φαίνεται τώρα στο κατάστημα.','Ναι, ακύρωση','Όχι',()=>{localStorage.removeItem('mk_preview');pending={};savePending();D=JSON.parse(JSON.stringify(base));render();toast('Οι αλλαγές ακυρώθηκαν')});
   if($('#unkey'))$('#unkey').onclick=()=>{localStorage.removeItem('mk_gh');toast('Το κλειδί δημοσίευσης αφαιρέθηκε από αυτή τη συσκευή')};
   $('#logout').onclick=()=>{['mk_sess','mk_admin_ok','mk_admin_ok2'].forEach(k=>localStorage.removeItem(k));OR.list=null;gate()};
@@ -687,7 +704,8 @@ function paneOrders(){
   ${L.length>6?`<div class="bar"><input class="search" id="oq" type="search" placeholder="Αναζήτηση: όνομα, πόλη ή αριθμός" value="${esc(OR.q)}"></div>`:''}
   <div class="olist">${groups.length?groups.map(g=>`<div class="oday"><span>${esc(dayLabel(g.k))}</span><span>${eur2(g.list.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+o.total,0))}</span></div>${g.list.map(o=>`<button class="ord${OR.fresh.has(o.n)?' fresh':''}" data-on="${o.n}">${o.thumb?`<img src="${esc(o.thumb)}" alt="" loading="lazy">`:'<div class="ph0"></div>'}<div style="min-width:0"><div class="ot"><b>${esc(o.number)}</b><span>${hm(o.at)}</span>${o.n>OR.max?'<span class="dot" title="νέα"></span>':''}</div><div class="onm">${esc(o.name)}${o.city?` · ${esc(o.city)}`:''}</div><div class="tags"><span class="b ${o.payStatus}">${PAYL[o.payStatus]||''}</span><span class="b ${o.status}">${STL[o.status]||''}</span></div></div><div class="oa">${eur2(o.total)}<small>${o.qty} ${o.qty===1?'κομμάτι':'κομμάτια'}</small></div></button>`).join('')}`).join('')
    :`<div class="oempty">${L.length?`<b>Τίποτα εδώ</b>Δεν υπάρχουν παραγγελίες σε αυτή τη λίστα.`:`<b>Η πρώτη σας παραγγελία έρχεται</b>Μόλις κάποια αγοράσει, θα τη δείτε εδώ με αριθμό #0001 — και θα πάρετε αμέσως email.`}</div>`}</div>
-  ${L.length?`<div class="box acct" style="margin-top:22px"><div><h3>Λογιστήριο · myDATA</h3><div class="small" style="line-height:1.55">Κατεβάστε τις παραγγελίες ενός μήνα σε ένα αρχείο (ανοίγει στο Excel) με ποσά, καθαρή αξία και ΦΠΑ — για τον λογιστή σας ή για να εκδώσετε τις αποδείξεις στο myDATA / timologio. Για μία παραγγελία: ανοίξτε την και πατήστε «Στοιχεία για απόδειξη».</div></div>
+  <div class="box" id="vis" style="margin-top:22px"><h3>Επισκεψιμότητα</h3><div id="visB"><div class="empty" style="padding:18px 0"><span class="spin"></span></div></div></div>
+  ${L.length?`<div class="box acct"><div><h3>Λογιστήριο · myDATA</h3><div class="small" style="line-height:1.55">Κατεβάστε τις παραγγελίες ενός μήνα σε ένα αρχείο (ανοίγει στο Excel) με ποσά, καθαρή αξία και ΦΠΑ — για τον λογιστή σας ή για να εκδώσετε τις αποδείξεις στο myDATA / timologio. Για μία παραγγελία: ανοίξτε την και πατήστε «Στοιχεία για απόδειξη».</div></div>
    <div class="row"><div class="f"><label for="acM">Μήνας</label><select id="acM">${[...new Set(L.map(o=>dayKey(o.at).slice(0,7)))].sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-15').toLocaleDateString('el-GR',{month:'long',year:'numeric'})} · ${L.filter(o=>dayKey(o.at).slice(0,7)===m).length}</option>`).join('')}</select></div><button class="go" id="acGo"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Λήψη αρχείου</button></div>
    <div class="small">Το αρχείο δεν είναι φορολογικό παραστατικό. Το ποσοστό ΦΠΑ αλλάζει στις Ρυθμίσεις → Στοιχεία καταστήματος.</div></div>`:''}
   <div class="orefresh"><span>Ενημερώνεται μόνο του · ${OR.loaded?hm(new Date(OR.loaded).toISOString()):''}</span><button id="oref">Ανανέωση</button></div>`;
@@ -696,8 +714,22 @@ function paneOrders(){
   const oq=$('#oq');if(oq)oq.oninput=e=>{OR.q=e.target.value;const p=e.target.selectionStart;paneOrders();const n=$('#oq');n.focus();n.setSelectionRange(p,p)};
   $('#oref').onclick=()=>{$('#oref').innerHTML='<span class="spin"></span>';loadOrders()};
   if($('#acGo'))$('#acGo').onclick=()=>exportMonth($('#acM').value);
+  drawVisits();
   if(OR.at>OR.max){OR.max=OR.at;setTimeout(()=>st.set('mk_seen',OR.at),4000)}
   ordersTick();
+}
+/* ---------- visits: anonymous daily totals from the shop (no cookies) ---------- */
+async function drawVisits(){
+  if(!$('#visB'))return;
+  if(!OR.vis||Date.now()-(OR.visAt||0)>300000){try{OR.vis=(await api('stats')).days;OR.visAt=Date.now()}catch(e){const b=$('#vis');if(b)b.hidden=true;return}}
+  const box=$('#visB');if(!box)return;const R=OR.vr||7,A=OR.vis.slice(-R),sum=k=>A.reduce((x,d)=>x+(+d[k]||0),0);
+  const pv=sum('pv'),pd=sum('pd'),atc=sum('atc'),co=sum('co'),or=sum('orders'),mx=Math.max(1,...A.map(d=>d.pv||0));
+  const t=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  box.innerHTML=`<div class="vr"><button data-vr="7" class="${R===7?'on':''}">7 ημέρες</button><button data-vr="30" class="${R===30?'on':''}">30 ημέρες</button></div>
+   <div class="vgrid">${t(pv,'επισκέψεις')}${t(pd,'άνοιξαν προϊόν')}${t(atc,'έβαλαν στο καλάθι')}${t(co,'ξεκίνησαν αγορά')}${t(or,'παραγγελίες')}${t(pv?(or/pv*100).toLocaleString('el-GR',{maximumFractionDigits:1})+'%':'—','από τις επισκέψεις αγόρασαν')}</div>
+   <div class="vbars" aria-label="Επισκέψεις ανά ημέρα">${A.map(d=>`<div title="${d.d.slice(8)}/${d.d.slice(5,7)} · ${d.pv||0} επισκέψεις · ${d.orders} παραγγελίες"><em>${d.pv||''}</em><i style="height:${Math.max(3,Math.round((d.pv||0)/mx*100))}%" class="${d.orders?'o':''}"></i><span>${R===7?new Date(d.d+'T12:00').toLocaleDateString('el-GR',{weekday:'short'}):+d.d.slice(8)}</span></div>`).join('')}</div>
+   <div class="small">Ανώνυμη μέτρηση χωρίς cookies: μία επίσκεψη = ένα άνοιγμα του καταστήματος. Οι σκούρες στήλες είναι μέρες με παραγγελία.</div>`;
+  $$('[data-vr]').forEach(b=>b.onclick=()=>{OR.vr=+b.dataset.vr;drawVisits()});
 }
 /* ---------- accounting: month file for the accountant / myDATA + one order as a printable page ---------- */
 const vatRate=()=>{const v=+((D.settings||{}).vat??24);return isFinite(v)&&v>=0&&v<=30?v:24};

@@ -713,6 +713,20 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
   .look .lk:nth-child(3){margin-top:4%}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* cookie box (only when the shop uses an ad pixel) + reminder tick */
+#ck{position:fixed;z-index:400;left:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--paper,#fffdfa);color:var(--ink);border-radius:20px;padding:18px 18px 16px;box-shadow:0 24px 60px -18px rgba(23,19,16,.45),0 0 0 1px rgba(58,48,41,.08);transform:translateY(24px);opacity:0;transition:transform .5s var(--ease),opacity .4s}
+#ck.on{transform:none;opacity:1}
+#ck b{font-family:var(--serif);font-weight:400;font-size:20px}
+#ck p{font-size:12.5px;line-height:1.55;color:var(--mocha);margin:6px 0 14px}
+#ck .ck-l{text-decoration:underline;font-size:12.5px;color:var(--cocoa);padding:0}
+#ck .ck-a{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ck .ck-a button{height:46px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+#ck .ck-a #ckYes{background:var(--ink);color:var(--cream,#f4efe8)}
+.rem{display:flex;gap:10px;align-items:flex-start;margin:-2px 0 14px;font-size:12.5px;line-height:1.45;color:var(--mocha);cursor:pointer}
+.rem input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ink)}
+@media (max-width:560px){#ck{left:10px;right:10px;bottom:10px;width:auto}}
+@media (min-width:900px){#ck{left:auto;right:22px;bottom:22px}}
 </style>
 </head>
 <body>
@@ -838,7 +852,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
       <div><h4>Επικοινωνία</h4><a href="mailto:mikaerasproject@gmail.com" id="fMail">mikaerasproject@gmail.com</a><a href="https://www.instagram.com/mikaeras_/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@mikaeras8" target="_blank" rel="noopener">TikTok</a></div>
       <div><h4>Κατάστημα</h4><a href="#new">Νέες αφίξεις</a><a href="#shop">Συλλογή</a><a href="#look">Lookbook</a><button data-open="wish">Αγαπημένα</button></div>
       <div><h4>Βοήθεια</h4><button data-legal="shipping">Αποστολές</button><button data-legal="returns">Επιστροφές</button><button data-legal="sizes">Οδηγός μεγεθών</button></div>
-      <div><h4>Νομικά</h4><button data-legal="terms">Όροι χρήσης</button><button data-legal="privacy">Απόρρητο & cookies</button></div>
+      <div><h4>Νομικά</h4><button data-legal="terms">Όροι χρήσης</button><button data-legal="privacy">Απόρρητο & cookies</button><button id="ckOpen" hidden>Ρυθμίσεις cookies</button></div>
     </div>
     <div class="f-bot">
       <div class="paym"><span>VISA</span><span>Mastercard</span><span>Apple Pay</span><span>Google Pay</span><span>IRIS</span><span>Αντικαταβολή</span></div>
@@ -1032,10 +1046,13 @@ async function load(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h&&P.find(p=>p.id===h))setTimeout(()=>openPD(h),(seen||IS_LOCAL_PREVIEW)?150:3500);
   const q=new URLSearchParams(location.search);
+  track('pv'); setTimeout(()=>cookieBox(),(seen||IS_LOCAL_PREVIEW)?900:4200);
+  if(q.get('cart')){try{const raw=q.get('cart').replace(/-/g,'+').replace(/_/g,'/');const arr=JSON.parse(decodeURIComponent(escape(atob(raw))));const ok=(Array.isArray(arr)?arr:[]).map(i=>{const p=P.find(x=>x.id===i.id&&x.active!==false);const z=p&&(p.sizes||[]).find(x=>x.s===i.s);return z&&+z.q>0?{id:p.id,s:z.s,q:Math.max(1,Math.min(parseInt(i.q,10)||1,+z.q))}:null}).filter(Boolean);
+    if(ok.length){bag=ok;saveBag();updateCounts();setTimeout(()=>{coStep=0;renderCart();openP('cart')},seen?400:3700)}}catch(e){}history.replaceState(null,'',location.pathname)}
   if(q.get('order')==='success'){bag=[];saveBag();appliedCode=null;store.set('mk_code',null);updateCounts();lastOrder={id:'',pay:'card'};
     const sid=q.get('sid');history.replaceState(null,'',location.pathname);
     const show=()=>{demoDone=false;coStep=3;renderCart();openP('cart')};
-    if(sid&&API()){let tries=0;const ask=()=>fetch(API()+'/.netlify/functions/confirm?sid='+encodeURIComponent(sid),{cache:'no-store'}).then(r=>r.json().then(j=>({s:r.status,j}))).then(({s,j})=>{if(s===200&&j.orderId){lastOrder={id:j.orderId,total:j.total,pay:'card'};if(coStep===3)renderCart()}else if(s===202&&++tries<6)setTimeout(ask,2000)}).catch(()=>{});ask()}
+    if(sid&&API()){let tries=0;const ask=()=>fetch(API()+'/.netlify/functions/confirm?sid='+encodeURIComponent(sid),{cache:'no-store'}).then(r=>r.json().then(j=>({s:r.status,j}))).then(({s,j})=>{if(s===200&&j.orderId){lastOrder={id:j.orderId,total:j.total,pay:'card'};if(j.total&&!window._pxP){window._pxP=1;px('Purchase',{value:+j.total,currency:'EUR'})}if(coStep===3)renderCart()}else if(s===202&&++tries<6)setTimeout(ask,2000)}).catch(()=>{});ask()}
     setTimeout(show,(seen?300:3600))}
   if(q.get('order')==='cancel'){history.replaceState(null,'',location.pathname);setTimeout(()=>{coStep=1;renderCart();openP('cart');toast('Η πληρωμή δεν ολοκληρώθηκε — το καλάθι σας σας περιμένει')},(seen?300:3600))}
 }
@@ -1244,7 +1261,7 @@ function renderWish(){
 /* ---------- product ---------- */
 let cur=null, curSize=null, curQty=1, gi=0;
 function openPD(id){
-  const p=P.find(x=>x.id===id); if(!p)return; cur=p; gi=0; curQty=1;
+  const p=P.find(x=>x.id===id); if(!p)return; cur=p; gi=0; curQty=1; track('pd'); px('ViewContent',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p),currency:'EUR'});
   const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1?avail[0].s:null;
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12); store.set('mk_recent',recent);
   $('#galTrack').innerHTML=p.images.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} — φωτογραφία ${i+1}" data-z="${i}">`).join('');
@@ -1343,7 +1360,7 @@ let justAdded=null;
 function addToBag(p,s,q,imgEl){
   const max=qOf(p,s), ex=bag.find(i=>i.id===p.id&&i.s===s), have=ex?ex.q:0;
   const n=Math.min(q,max-have); if(n<=0){toast('Δεν υπάρχουν άλλα κομμάτια σε αυτό το μέγεθος');return}
-  if(ex)ex.q+=n; else bag.push({id:p.id,s,q:n}); saveBag(); justAdded=p.id+'|'+s;
+  if(ex)ex.q+=n; else bag.push({id:p.id,s,q:n}); saveBag(); justAdded=p.id+'|'+s; track('atc'); px('AddToCart',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p)*n,currency:'EUR'}); if(remOn)remSync();
   const target=$('#bagBtn');
   fly(imgEl,target,()=>{updateCounts(true);coStep=0;renderCart();[...stack].filter(x=>x!=='cart').reverse().forEach(closeP);setTimeout(()=>openP('cart'),120)});
 }
@@ -1391,6 +1408,7 @@ function renderCart(){
     body.innerHTML=`<div class="co"><button class="back" id="coBack">← Καλάθι</button><div class="steps"><b>Καλάθι</b> › <b>Στοιχεία</b> › Πληρωμή</div>
      <div class="fld"><label for="c1">Ονοματεπώνυμο</label><input id="c1" autocomplete="name" value="${esc(cust.name||'')}"></div>
      <div class="two"><div class="fld"><label for="c2">Κινητό</label><input id="c2" type="tel" autocomplete="tel" inputmode="tel" value="${esc(cust.phone||'')}"></div><div class="fld"><label for="c3">Email</label><input id="c3" type="email" autocomplete="email" value="${esc(cust.email||'')}"></div></div>
+     ${svc&&svc.carts&&S().cartReminder!==false?`<label class="rem"><input type="checkbox" id="cRem" ${remOn?'checked':''}><span>Στείλτε μου ένα email υπενθύμισης αν δεν ολοκληρώσω την παραγγελία</span></label>`:''}
      <div class="fld"><label for="c4">Διεύθυνση</label><input id="c4" autocomplete="street-address" value="${esc(cust.addr||'')}"></div>
      <div class="two"><div class="fld"><label for="c5">Πόλη</label><input id="c5" autocomplete="address-level2" value="${esc(cust.city||'')}"></div><div class="fld"><label for="c6">Τ.Κ.</label><input id="c6" inputmode="numeric" autocomplete="postal-code" value="${esc(cust.zip||'')}"></div></div>
      <div class="fld"><label>Τρόπος αποστολής</label>
@@ -1416,7 +1434,34 @@ function upsellHTML(L){
 function saveCust(){const g=id=>{const e=$('#'+id);return e?e.value.trim():undefined};const v={name:g('c1'),phone:g('c2'),email:g('c3'),addr:g('c4'),city:g('c5'),zip:g('c6'),locker:g('c7')};Object.keys(v).forEach(k=>{if(v[k]!==undefined)cust[k]=v[k]});const n=$('#noteIn');if(n)cust.note=n.value;store.set('mk_cust',cust)}
 const API=()=>String(S().api||'').replace(/\/$/,'');
 let svc=null; /* what the shop service can do right now: {card, mail, stock} */
-function svcCheck(){if(svc||!API())return;svc={card:true,pending:1};fetch(API()+'/.netlify/functions/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{svc=j;if(coStep===1)renderCart()}).catch(()=>{svc={card:false}})}
+function svcCheck(){if(svc||!API())return;svc={card:true,pending:1};fetch(API()+'/.netlify/functions/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{svc=j;if(coStep===1)renderCart();flushTrack()}).catch(()=>{svc={card:false}})}
+/* ---------- visits (anonymous: no cookies, nothing about the person) · ad pixel (only after «Αποδοχή») · cart reminder (only with the tick) ---------- */
+const TRK={q:{},t:null};
+const NOBOT=!/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
+function track(k){if(IS_LOCAL_PREVIEW||!API()||!NOBOT)return;TRK.q[k]=(TRK.q[k]||0)+1;clearTimeout(TRK.t);TRK.t=setTimeout(flushTrack,1200)}
+function flushTrack(){if(!Object.keys(TRK.q).length)return;if(!svc||svc.pending){clearTimeout(TRK.t);TRK.t=setTimeout(flushTrack,1500);return}if(!svc.track){TRK.q={};return}
+  const b=JSON.stringify({e:TRK.q});TRK.q={};const u=API()+'/.netlify/functions/track';
+  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([b],{type:'text/plain'}))))fetch(u,{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(TRK.t);flushTrack()}});
+const pixelId=()=>{const v=String(S().pixelId||'').trim();return /^\d{8,20}$/.test(v)?v:''};
+const consent=()=>{const c=store.get('mk_consent',null);return c&&c.t&&Date.now()-c.t<365*864e5?c:null};
+function loadPixel(){const id=pixelId();if(!id||window.fbq)return;
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',id);fbq('track','PageView')}
+function px(ev,d){if(window.fbq){try{fbq('track',ev,d||{})}catch(e){}}}
+function cookieBox(force){const fb=$('#ckOpen');if(fb)fb.hidden=!pixelId();if(!pixelId()||IS_LOCAL_PREVIEW)return;const c=consent();if(c&&!force){if(c.a)loadPixel();return}
+  let b=$('#ck');if(!b){b=document.createElement('div');b.id='ck';b.setAttribute('role','dialog');b.setAttribute('aria-label','Cookies');document.body.appendChild(b)}
+  b.innerHTML=`<b>Cookies</b><p>Με τη συγκατάθεσή σας χρησιμοποιούμε cookies διαφήμισης, για να δείχνουμε τα κομμάτια μας στα κοινωνικά δίκτυα σε όσες ενδιαφέρονται. Το κατάστημα λειτουργεί κανονικά και χωρίς αυτά. <button class="ck-l" data-legal="privacy">Πολιτική cookies</button></p><div class="ck-a"><button id="ckNo">Απόρριψη</button><button id="ckYes">Αποδοχή</button></div>`;
+  requestAnimationFrame(()=>b.classList.add('on'));
+  const set=a=>{store.set('mk_consent',{a,t:Date.now()});b.classList.remove('on');setTimeout(()=>b.remove(),400);if(a)loadPixel();else if(window.fbq){try{fbq('consent','revoke')}catch(e){}}};
+  $('#ckNo').onclick=()=>set(0);$('#ckYes').onclick=()=>set(1)}
+/* cart reminder: saved on the service only while the box is ticked */
+let remOn=store.get('mk_rem',false),remT=null;
+function remSync(){clearTimeout(remT);remT=setTimeout(()=>{if(!API()||!svc||!svc.carts||S().cartReminder===false)return;const em=(($('#c3')||{}).value||cust.email||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return;
+  const body=remOn&&bag.length?{optin:true,email:em,name:(($('#c1')||{}).value||cust.name||'').trim(),items:bag.map(i=>({id:i.id,s:i.s,q:i.q}))}:{off:true,email:em};
+  fetch(API()+'/.netlify/functions/cart',{method:'POST',body:JSON.stringify(body),keepalive:true}).catch(()=>{})},900)}
+document.addEventListener('click',e=>{if(e.target.id==='ckOpen')cookieBox(true)});
+document.addEventListener('change',e=>{if(e.target.id==='cRem'){remOn=e.target.checked;store.set('mk_rem',remOn);remSync()}else if(e.target.id==='c3'||e.target.id==='c1'){if(remOn)remSync()}});
 function livePay(s){const p=Object.assign({mode:'checkout',card:true,cod:true},s.payments||{});if(API()){svcCheck();if(svc&&!svc.pending&&!svc.card&&p.mode!=='links')p.card=false;if(!String(p.irisId||'').trim())p.iris=false;if(!p.card&&!p.iris&&!p.cod)p.cod=true}return p}
 const isDraft=()=>!API();
 $('#cart').addEventListener('click',async e=>{
@@ -1425,7 +1470,7 @@ $('#cart').addEventListener('click',async e=>{
   if(rm){const l=lines()[+rm.dataset.crm];bag=bag.filter(i=>!(i.id===l.id&&i.s===l.s));saveBag();updateCounts();renderCart();return}
   if(e.target.closest('#codeGo'))return applyCode();
   if(e.target.closest('#rmCode')){appliedCode=null;store.set('mk_code',null);renderCart();updateCounts();return}
-  if(e.target.closest('#toCo')){saveCust();coStep=1;renderCart();$('#cartBody').scrollTop=0;return}
+  if(e.target.closest('#toCo')){saveCust();coStep=1;track('co');px('InitiateCheckout',{num_items:bag.reduce((a,i)=>a+i.q,0),currency:'EUR'});renderCart();$('#cartBody').scrollTop=0;return}
   if(e.target.closest('#coBack')){saveCust();coStep=0;renderCart();return}
   if(e.target.closest('#payGo'))return checkout();
 });
@@ -1475,7 +1520,7 @@ function irisBox(o){const p=S().payments||{};const id=p.irisId||'(συμπληρ
   <div class="irow"><span>Αιτιολογία</span><b>${esc(String(o.id).replace('#','MIKAERAS '))}</b><button data-copy="${esc(String(o.id).replace('#','MIKAERAS '))}">Αντιγραφή</button></div>
   <div style="font-size:11.5px;color:var(--mocha);margin-top:10px">Η παραγγελία κρατιέται για σας 24 ώρες. Μόλις λάβουμε την πληρωμή, σας στέλνουμε email και ξεκινά η αποστολή.</div></div>`}
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(!c||!c.dataset.copy)return;try{await navigator.clipboard.writeText(c.dataset.copy);toast('Αντιγράφηκε')}catch(err){toast(c.dataset.copy)}});
-function finishOrder(demo,o){demoDone=!!demo;lastOrder=o||null;bag=[];saveBag();appliedCode=null;store.set('mk_code',null);updateCounts();coStep=3;renderCart();$('#cartBody').scrollTop=0}
+function finishOrder(demo,o){if(!demo&&o&&o.total)px('Purchase',{value:+o.total,currency:'EUR'});demoDone=!!demo;lastOrder=o||null;bag=[];saveBag();appliedCode=null;store.set('mk_code',null);updateCounts();coStep=3;renderCart();$('#cartBody').scrollTop=0}
 function openCart(){coStep=coStep===3?0:coStep;renderCart();openP('cart')}
 $('#bagBtn').onclick=openCart; $('#fab').onclick=openCart;
 
@@ -1498,7 +1543,7 @@ const LEGAL={
  returns:['Επιστροφές & αλλαγές',()=>`<p>Έχετε δικαίωμα υπαναχώρησης μέσα σε 14 ημέρες από την παραλαβή, χωρίς να χρειάζεται αιτιολογία.</p><ul><li>Το προϊόν πρέπει να είναι αφόρετο, στην αρχική του κατάσταση, με τις ετικέτες του.</li><li>Στείλτε μας email στο ${esc(S().email||'mikaerasproject@gmail.com')} με τον αριθμό της παραγγελίας σας.</li><li>Η επιστροφή των χρημάτων γίνεται με τον ίδιο τρόπο πληρωμής, μέσα σε 14 ημέρες από τη στιγμή που θα παραλάβουμε το προϊόν.</li><li>Τα έξοδα επιστροφής βαρύνουν τον πελάτη, εκτός αν το προϊόν είναι ελαττωματικό ή λάθος.</li></ul>`],
  sizes:['Οδηγός μεγεθών',()=>`<p>Ενδεικτικές μετρήσεις σώματος σε εκατοστά.</p><ul><li><b>XS</b> — στήθος 78–82 · μέση 60–64 · περιφέρεια 86–90</li><li><b>S</b> — στήθος 82–86 · μέση 64–68 · περιφέρεια 90–94</li><li><b>M</b> — στήθος 87–91 · μέση 69–73 · περιφέρεια 95–99</li><li><b>L</b> — στήθος 92–96 · μέση 74–78 · περιφέρεια 100–104</li><li><b>XL</b> — στήθος 97–102 · μέση 79–84 · περιφέρεια 105–110</li></ul><p>Δεν είστε σίγουρη; Στείλτε μας μήνυμα στο Instagram και θα σας βοηθήσουμε να διαλέξετε.</p>`],
  terms:['Όροι χρήσης',()=>`<p>Το κατάστημα MIKAERAS λειτουργεί σύμφωνα με την ελληνική και ευρωπαϊκή νομοθεσία για το ηλεκτρονικό εμπόριο και την προστασία του καταναλωτή.</p><h3>Στοιχεία επιχείρησης</h3><p>${esc(S().legal||'MIKAERAS · ' +(S().email||'mikaerasproject@gmail.com'))}</p><h3>Τιμές</h3><p>Όλες οι τιμές είναι σε ευρώ και περιλαμβάνουν ΦΠΑ. Το κόστος αποστολής ή αντικαταβολής εμφανίζεται πριν την ολοκλήρωση της παραγγελίας.</p><h3>Τρόποι πληρωμής</h3><p>${[(S().payments||{}).card?'κάρτα (και Apple Pay / Google Pay)':'',(S().payments||{}).iris?'άμεση πληρωμή IRIS από την εφαρμογή της τράπεζάς σας':'',(S().payments||{}).cod?'αντικαταβολή':''].filter(Boolean).join(', ')}. Με IRIS η παραγγελία κρατιέται 24 ώρες και αποστέλλεται μόλις λάβουμε την πληρωμή.</p><h3>Εκπτώσεις</h3><p>Οι κωδικοί έκπτωσης ισχύουν για το διάστημα και τους όρους που αναφέρονται. Οι προσφορές ισχύουν μέχρι εξαντλήσεως των τεμαχίων.</p><h3>Διαθεσιμότητα</h3><p>Τα κομμάτια μας κυκλοφορούν σε περιορισμένα τεμάχια. Αν ένα προϊόν εξαντληθεί αφού υποβάλετε την παραγγελία, θα επικοινωνήσουμε μαζί σας και θα επιστρέψουμε άμεσα όλο το ποσό.</p>`],
- privacy:['Απόρρητο & cookies',()=>`<p>Σεβόμαστε τα προσωπικά σας δεδομένα σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων (GDPR).</p><h3>Τι συλλέγουμε</h3><p>Μόνο όσα χρειάζονται για να σας στείλουμε την παραγγελία: όνομα, τηλέφωνο, email και διεύθυνση.</p><h3>Με ποιους τα μοιραζόμαστε</h3><p>Με τον πάροχο πληρωμών και την τράπεζα (για την ασφαλή πληρωμή), την εταιρεία courier (για την παράδοση) και τον πάροχο φιλοξενίας (hosting) της ιστοσελίδας. Ποτέ για διαφήμιση τρίτων.</p><h3>Cookies</h3><p>Η σελίδα δεν χρησιμοποιεί cookies παρακολούθησης. Αποθηκεύει μόνο στη συσκευή σας το καλάθι, τα αγαπημένα και όσα είδατε πρόσφατα, ώστε να μη χαθούν. Οι γραμματοσειρές και οι εικόνες φορτώνουν από τον δικό μας χώρο.</p><h3>Τα δικαιώματά σας</h3><p>Μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή διαγραφή των δεδομένων σας στο ${esc(S().email||'mikaerasproject@gmail.com')}.</p>`]
+ privacy:['Απόρρητο & cookies',()=>`<p>Σεβόμαστε τα προσωπικά σας δεδομένα σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων (GDPR).</p><h3>Τι συλλέγουμε</h3><p>Μόνο όσα χρειάζονται για να σας στείλουμε την παραγγελία: όνομα, τηλέφωνο, email και διεύθυνση.</p><h3>Με ποιους τα μοιραζόμαστε</h3><p>Με τον πάροχο πληρωμών και την τράπεζα (για την ασφαλή πληρωμή), την εταιρεία courier (για την παράδοση) και τον πάροχο φιλοξενίας (hosting) της ιστοσελίδας. Ποτέ για διαφήμιση τρίτων.</p><h3>Cookies</h3><p>Η σελίδα αποθηκεύει στη συσκευή σας μόνο το καλάθι, τα αγαπημένα και όσα είδατε πρόσφατα, ώστε να μη χαθούν. Οι γραμματοσειρές και οι εικόνες φορτώνουν από τον δικό μας χώρο.</p>${pixelId()?`<p><b>Cookies διαφήμισης — μόνο αν πατήσετε «Αποδοχή».</b> Τότε φορτώνει ένα εργαλείο μέτρησης διαφημίσεων κοινωνικών δικτύων, που καταγράφει ποιες σελίδες και προϊόντα είδατε και αν ολοκληρώσατε αγορά, για να δείχνουμε σχετικές διαφημίσεις. Αν πατήσετε «Απόρριψη» δεν φορτώνει τίποτα. Αλλάζετε γνώμη όποτε θέλετε από το «Ρυθμίσεις cookies» στο κάτω μέρος της σελίδας.</p>`:`<p>Δεν χρησιμοποιούμε cookies παρακολούθησης ή διαφήμισης.</p>`}<h3>Στατιστικά επισκέψεων</h3><p>Μετράμε ανώνυμα πόσες επισκέψεις έχει το κατάστημα και πόσες φορές ανοίγει ένα προϊόν — μόνο σύνολα ανά ημέρα, χωρίς cookies και χωρίς στοιχεία που σας ταυτοποιούν.</p><h3>Υπενθύμιση καλαθιού</h3><p>Μόνο αν το ζητήσετε στο ταμείο, κρατάμε το email και το καλάθι σας έως 10 ημέρες για να σας στείλουμε ένα και μοναδικό email υπενθύμισης. Διαγράφεται μόλις ολοκληρώσετε την παραγγελία ή από τον σύνδεσμο μέσα στο email.</p><h3>Τα δικαιώματά σας</h3><p>Μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή διαγραφή των δεδομένων σας στο ${esc(S().email||'mikaerasproject@gmail.com')}.</p>`]
 };
 function openLegal(k){const d=LEGAL[k];if(!d)return;$('#legalBody').innerHTML=`<h2>${d[0]}</h2>${d[1]()}`;$('#legalBody').scrollTop=0;openP('legal')}
 
