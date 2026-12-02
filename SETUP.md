@@ -4,13 +4,12 @@
 - **Admin**: `admin.html` — edits `products.json` and uploads photos straight to this repo («Δημοσίευση»). Free, live in ~1 minute.
 - **Payments**: `api/` — a small separate Netlify site (deploy once). It is the only part that needs Stripe.
 
-## Turning on real payments (the only step left)
-1. Shop owner creates a Stripe account (ID + IBAN) and sends the **secret key** (`sk_live_…`).
-2. New Netlify site from this repo, **base directory `api`**. Add the environment variables listed in `api/netlify.toml`.
-3. Stripe → Developers → Webhooks → add `https://<api-site>/.netlify/functions/stripe-webhook`, event `checkout.session.completed` → copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
-4. Admin → Ρυθμίσεις → «Σύνδεση πληρωμών» → paste `https://<api-site>` → Δημοσίευση.
-
-From then on: card payments for the whole cart (discounts + shipping recalculated on the server), cash-on-delivery orders, stock lowers itself after every sale, order e-mails to the shop and the customer.
+## Orders & payments (v11, 2 Dec 2026)
+The payment/orders service moved to its own repo **agelmet/MIKAERAS-API** (Netlify project `mikaeras-shop`), so shop edits and sales never trigger a Netlify deploy.
+- Admin → «Παραγγελίες»: every order with its number (#0001…), status, customer, address, tap-to-call/Viber, ship / paid / delivered / cancel (with e-mails to the customer).
+- The panel signs in with a 16-character code checked by the service (PBKDF2); publishing goes through the service too — no GitHub key on her phone.
+- `settings.api` in products.json = the service address (empty = demo checkout). `settings.siteUrl` = the live domain once connected.
+- Card payment shows only when the service has a Stripe key; IRIS shows only when the IRIS details are filled in (Ρυθμίσεις → Πληρωμές).
 
 ## Publishing key for the owner's phone
 GitHub → Settings → Developer settings → Fine-grained token → only this repo → Contents: Read and write. Paste it once in the admin when it asks.

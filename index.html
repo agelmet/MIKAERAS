@@ -529,6 +529,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 .demo{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sand);font-size:12px;color:var(--cocoa);line-height:1.55}
 .back{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:6px;margin:4px 0}
 .done{text-align:center;padding:50px 10px}
+.ordno{display:inline-block;margin:16px auto 0;padding:10px 18px;border-radius:999px;background:var(--sand,#e9e0d4);font-size:13px;color:#6b5b4c}.ordno b{color:#171310;letter-spacing:.04em;margin-left:4px}
 .done svg{width:66px;height:66px;stroke:var(--cocoa);fill:none;stroke-width:1.2;margin:0 auto 16px}
 .done svg path{stroke-dasharray:60;stroke-dashoffset:60;animation:dr 1s .2s var(--ease) forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -1031,7 +1032,12 @@ async function load(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h&&P.find(p=>p.id===h))setTimeout(()=>openPD(h),(seen||IS_LOCAL_PREVIEW)?150:3500);
   const q=new URLSearchParams(location.search);
-  if(q.get('order')==='success'){bag=[];saveBag();appliedCode=null;store.set('mk_code',null);updateCounts();setTimeout(()=>{demoDone=false;coStep=3;renderCart();openP('cart')},(seen?300:3600))}
+  if(q.get('order')==='success'){bag=[];saveBag();appliedCode=null;store.set('mk_code',null);updateCounts();lastOrder={id:'',pay:'card'};
+    const sid=q.get('sid');history.replaceState(null,'',location.pathname);
+    const show=()=>{demoDone=false;coStep=3;renderCart();openP('cart')};
+    if(sid&&API()){let tries=0;const ask=()=>fetch(API()+'/.netlify/functions/confirm?sid='+encodeURIComponent(sid),{cache:'no-store'}).then(r=>r.json().then(j=>({s:r.status,j}))).then(({s,j})=>{if(s===200&&j.orderId){lastOrder={id:j.orderId,total:j.total,pay:'card'};if(coStep===3)renderCart()}else if(s===202&&++tries<6)setTimeout(ask,2000)}).catch(()=>{});ask()}
+    setTimeout(show,(seen?300:3600))}
+  if(q.get('order')==='cancel'){history.replaceState(null,'',location.pathname);setTimeout(()=>{coStep=1;renderCart();openP('cart');toast('Η πληρωμή δεν ολοκληρώθηκε — το καλάθι σας σας περιμένει')},(seen?300:3600))}
 }
 function saveBag(){store.set('mk_bag',bag)}
 
@@ -1365,8 +1371,8 @@ function updateCounts(pop){
 let coStep=0, payMode='card', demoDone=false, cust=store.get('mk_cust',{});
 function renderCart(){
   const body=$('#cartBody'), foot=$('#cartFoot'), s=S(), L=lines();
-  const pay=s.payments||{mode:'checkout',card:true,cod:true};
-  if(coStep===3){$('#cartTitle').textContent=demoDone?'Δοκιμή':'Ευχαριστούμε';body.innerHTML=`<div class="done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke-opacity=".25"/><path d="M20 33l8 8 16-17"/></svg><div class="serif" style="font-size:32px">${demoDone?'Δοκιμαστική παραγγελία':'Η παραγγελία σας καταχωρήθηκε'}</div><p style="color:var(--mocha);margin:10px auto 0;max-width:34ch">${demoDone?'Αυτή ήταν δοκιμή: δεν στάλθηκε παραγγελία και δεν έγινε καμία χρέωση. Οι παραγγελίες ανοίγουν μόλις συνδεθούν οι πληρωμές του καταστήματος.':(lastOrder&&lastOrder.pay==='iris'?'Ολοκληρώστε την πληρωμή με IRIS και θα ετοιμάσουμε αμέσως το δέμα σας.':'Θα λάβετε email επιβεβαίωσης με όλες τις λεπτομέρειες. Ευχαριστούμε που διαλέξατε τη MIKAERAS.')}</p>${lastOrder&&lastOrder.pay==='iris'?irisBox(lastOrder):''}</div>`;foot.innerHTML=`<button class="btn btn-dark w" data-close>Συνέχεια αγορών</button>`;return}
+  const pay=livePay(s);
+  if(coStep===3){$('#cartTitle').textContent=demoDone?'Δοκιμή':'Ευχαριστούμε';body.innerHTML=`<div class="done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke-opacity=".25"/><path d="M20 33l8 8 16-17"/></svg><div class="serif" style="font-size:32px">${demoDone?'Δοκιμαστική παραγγελία':'Η παραγγελία σας καταχωρήθηκε'}</div>${!demoDone&&lastOrder&&lastOrder.id?`<div class="ordno">Αριθμός παραγγελίας <b>${esc(lastOrder.id)}</b></div>`:''}<p style="color:var(--mocha);margin:10px auto 0;max-width:34ch">${demoDone?'Αυτή ήταν δοκιμή: δεν στάλθηκε παραγγελία και δεν έγινε καμία χρέωση. Οι παραγγελίες ανοίγουν μόλις συνδεθούν οι πληρωμές του καταστήματος.':(lastOrder&&lastOrder.pay==='iris'?'Ολοκληρώστε την πληρωμή με IRIS και θα ετοιμάσουμε αμέσως το δέμα σας.':(lastOrder&&lastOrder.email===''?'Θα επικοινωνήσουμε μαζί σας στο τηλέφωνο για την αποστολή. Ευχαριστούμε που διαλέξατε τη MIKAERAS.':'Σας στείλαμε email επιβεβαίωσης με όλες τις λεπτομέρειες. Ευχαριστούμε που διαλέξατε τη MIKAERAS.'))}</p>${lastOrder&&lastOrder.pay==='iris'?irisBox(lastOrder):''}</div>`;foot.innerHTML=`<button class="btn btn-dark w" data-close>Συνέχεια αγορών</button>`;return}
   if(!L.length){$('#cartTitle').textContent='Το καλάθι σας';body.innerHTML=`<div class="cempty"><span class="serif">Άδειο, προς το παρόν.</span>Τα αγαπημένα σας κομμάτια σας περιμένουν.<br><br><a href="#shop" class="btn btn-dark">Στη συλλογή</a></div>`+upsellHTML([]);foot.innerHTML='';return}
   const T=totals(payMode);
   if(coStep===0){
@@ -1389,7 +1395,7 @@ function renderCart(){
      <div class="two"><div class="fld"><label for="c5">Πόλη</label><input id="c5" autocomplete="address-level2" value="${esc(cust.city||'')}"></div><div class="fld"><label for="c6">Τ.Κ.</label><input id="c6" inputmode="numeric" autocomplete="postal-code" value="${esc(cust.zip||'')}"></div></div>
      <div class="fld"><label>Τρόπος αποστολής</label>
      ${shipMethods().map(m=>`<label class="pay-opt"><input type="radio" name="ship" value="${esc(m.id)}" ${sm.id===m.id?'checked':''}><div><b>${esc(m.name)}</b><span>${esc(m.note||'')}${m.days?' · '+esc(m.days)+' εργάσιμες':''}</span></div><span class="pr">${T.shipFree?(+m.price?`<s>${eur(m.price)}</s>`:'')+'Δωρεάν':eur(+m.price||0)}</span></label>`).join('')}
-     <div class="fld locker${/box ?now/i.test(sm.name)||sm.id==='boxnow'?' on':''}"><label for="c7">Θυρίδα BOX NOW (προαιρετικό)</label><input id="c7" placeholder="π.χ. περιοχή ή διεύθυνση της θυρίδας που σας βολεύει" value="${esc(cust.locker||'')}"><div style="font-size:11.5px;color:var(--mocha);margin-top:6px">Αν το αφήσετε κενό, στέλνουμε στην πιο κοντινή θυρίδα στη διεύθυνσή σας. Θα λάβετε SMS με τον κωδικό παραλαβής.</div></div></div>
+     <div class="fld locker${/box ?now/i.test(sm.name)||sm.id==='boxnow'?' on':''}"><label for="c7">Θυρίδα BOX NOW (προαιρετικό)</label><input id="c7" placeholder="π.χ. περιοχή ή διεύθυνση της θυρίδας που σας βολεύει" value="${esc(cust.locker||'')}"><div style="font-size:11.5px;color:var(--mocha);margin-top:6px">Αν το αφήσετε κενό, στέλνουμε στην πιο κοντινή θυρίδα στη διεύθυνσή σας. Θα λάβετε SMS με τον κωδικό παραλαβής.</div><input id="hpw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div></div>
      <div class="fld"><label>Τρόπος πληρωμής</label>
      ${pay.card?`<label class="pay-opt"><input type="radio" name="pay" value="card" ${payMode==='card'?'checked':''}><div><b>Κάρτα · Apple Pay · Google Pay</b><span>Ασφαλής πληρωμή μέσω τράπεζας</span></div></label>`:''}
      ${pay.iris?`<label class="pay-opt"><input type="radio" name="pay" value="iris" ${payMode==='iris'?'checked':''}><div><b><span class="iris-tag">IRIS</span>Από την εφαρμογή της τράπεζάς σας</b><span>Άμεση πληρωμή χωρίς χρεώσεις. Τα στοιχεία εμφανίζονται μόλις ολοκληρώσετε.</span></div></label>`:''}
@@ -1409,6 +1415,9 @@ function upsellHTML(L){
 }
 function saveCust(){const g=id=>{const e=$('#'+id);return e?e.value.trim():undefined};const v={name:g('c1'),phone:g('c2'),email:g('c3'),addr:g('c4'),city:g('c5'),zip:g('c6'),locker:g('c7')};Object.keys(v).forEach(k=>{if(v[k]!==undefined)cust[k]=v[k]});const n=$('#noteIn');if(n)cust.note=n.value;store.set('mk_cust',cust)}
 const API=()=>String(S().api||'').replace(/\/$/,'');
+let svc=null; /* what the shop service can do right now: {card, mail, stock} */
+function svcCheck(){if(svc||!API())return;svc={card:true,pending:1};fetch(API()+'/.netlify/functions/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{svc=j;if(coStep===1)renderCart()}).catch(()=>{svc={card:false}})}
+function livePay(s){const p=Object.assign({mode:'checkout',card:true,cod:true},s.payments||{});if(API()){svcCheck();if(svc&&!svc.pending&&!svc.card&&p.mode!=='links')p.card=false;if(!String(p.irisId||'').trim())p.iris=false;if(!p.card&&!p.iris&&!p.cod)p.cod=true}return p}
 const isDraft=()=>!API();
 $('#cart').addEventListener('click',async e=>{
   const cq=e.target.closest('[data-cq]'), rm=e.target.closest('[data-crm]');
@@ -1437,8 +1446,8 @@ async function checkout(){
   if(em&&!/^\S+@\S+\.\S+$/.test(em))bad.push('c3'); if(payMode==='card'&&!em)bad.push('c3');
   if(bad.length){bad.forEach(id=>$('#'+id).classList.add('bad'));$('#'+bad[0]).focus();toast('Συμπληρώστε τα στοιχεία που λείπουν');return}
   const btn=$('#payGo'); btn.disabled=true; const old=btn.textContent; btn.textContent='Παρακαλώ περιμένετε…';
-  const T=totals(payMode), L=lines(), s=S(), pay=s.payments||{};
-  const order={items:L.map(l=>({id:l.id,s:l.s,q:l.q})),code:appliedCode&&appliedCode.code||'',customer:cust,pay:payMode,ship:curShip().id};
+  const T=totals(payMode), L=lines(), s=S(), pay=livePay(s);
+  const order={items:L.map(l=>({id:l.id,s:l.s,q:l.q})),code:appliedCode&&appliedCode.code||'',customer:cust,pay:payMode,ship:curShip().id,returnUrl:location.origin+location.pathname,website:($('#hpw')||{}).value||''};
   const localId='MK'+Date.now().toString(36).toUpperCase().slice(-6);
   try{
     if(payMode==='card'&&pay.mode==='links'){const withLinks=L.filter(l=>l.p.stripeLink);if(L.length===1&&withLinks.length===1){let u=withLinks[0].p.stripeLink;u+=(u.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(cust.email||'')+(order.code?'&prefilled_promo_code='+encodeURIComponent(order.code):'');location.href=u;return}}
@@ -1450,7 +1459,7 @@ async function checkout(){
     } else {
       const r=await fetch(API()+'/.netlify/functions/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
       const j=await r.json(); if(!r.ok)throw{msg:j.error||'Η παραγγελία δεν ολοκληρώθηκε. Δοκιμάστε ξανά.'};
-      finishOrder(false,{id:j.orderId||localId,total:j.total??T.total,pay:payMode});
+      finishOrder(false,{id:j.orderId||localId,total:j.total??T.total,pay:payMode,email:cust.email});
     }
   }catch(err){
     if(err&&err.demo){setTimeout(()=>finishOrder(true,{id:localId,total:T.total,pay:payMode}),700);return}
@@ -1463,7 +1472,7 @@ function irisBox(o){const p=S().payments||{};const id=p.irisId||'(συμπληρ
   <div class="irow"><span>${/^\d{9}$/.test(String(p.irisId||'').trim())?'ΑΦΜ':'Στοιχεία IRIS'}</span><b>${esc(id)}</b><button data-copy="${esc(p.irisId||'')}">Αντιγραφή</button></div>
   ${p.irisName?`<div class="irow"><span>Δικαιούχος</span><b>${esc(p.irisName)}</b></div>`:''}
   <div class="irow"><span>Ποσό</span><b>${eur(o.total)}</b><button data-copy="${(+o.total).toFixed(2).replace('.',',')}">Αντιγραφή</button></div>
-  <div class="irow"><span>Αιτιολογία</span><b>${esc(o.id)}</b><button data-copy="${esc(o.id)}">Αντιγραφή</button></div>
+  <div class="irow"><span>Αιτιολογία</span><b>${esc(String(o.id).replace('#','MIKAERAS '))}</b><button data-copy="${esc(String(o.id).replace('#','MIKAERAS '))}">Αντιγραφή</button></div>
   <div style="font-size:11.5px;color:var(--mocha);margin-top:10px">Η παραγγελία κρατιέται για σας 24 ώρες. Μόλις λάβουμε την πληρωμή, σας στέλνουμε email και ξεκινά η αποστολή.</div></div>`}
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(!c||!c.dataset.copy)return;try{await navigator.clipboard.writeText(c.dataset.copy);toast('Αντιγράφηκε')}catch(err){toast(c.dataset.copy)}});
 function finishOrder(demo,o){demoDone=!!demo;lastOrder=o||null;bag=[];saveBag();appliedCode=null;store.set('mk_code',null);updateCounts();coStep=3;renderCart();$('#cartBody').scrollTop=0}
