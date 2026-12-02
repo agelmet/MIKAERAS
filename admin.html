@@ -29,7 +29,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:800px;margin:0 auto;padding:0 16px}
 /* 2 Dec 2026: a wider panel on a laptop/desktop; typing never zooms the page on an iPhone */
-@media (min-width:1100px){.wrap{max-width:1040px}.pub{max-width:1020px}}
 @media (max-width:719px){input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}}
 header{position:sticky;top:0;z-index:20;background:rgba(244,239,232,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(58,48,41,.08)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:10px}
@@ -258,6 +257,51 @@ details.adv summary::-webkit-details-marker{display:none}
 .gate input.code.show{-webkit-text-security:none}
 .gate .eye{font-size:12px;color:#f1e7da;opacity:.85;padding:8px;margin-top:-4px}
 @media (max-width:719px){.ostats{grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}.ostats .stat{padding:12px 14px}.ostats .stat b{font-size:24px}.ostats .stat span{font-size:11px}}
+
+/* ===== Desktop (2 Dec 2026): the panel uses the whole screen — menu on the left, wide content, order/product opens as a side panel ===== */
+@media (min-width:1100px){
+  body{font-size:16px;padding-bottom:110px}
+  header .wrap{max-width:none;padding:0 34px;height:72px}
+  .brand svg{width:150px}
+  .pill{height:46px;padding:0 18px;font-size:13.5px}
+  #app>.wrap{max-width:none;margin:0;padding:8px clamp(34px,3.4vw,64px) 0 calc(250px + clamp(34px,3.4vw,64px))}
+  h1{font-size:44px;margin:30px 0 8px}
+  .lead{font-size:15.5px;max-width:70ch}
+  .tabs{display:none}
+  .bnav{display:flex;flex-direction:column;gap:6px;position:fixed;left:0;top:73px;bottom:0;width:250px;z-index:18;padding:26px 16px;background:var(--paper);border-right:1px solid rgba(58,48,41,.09)}
+  .bnav button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:13px;height:54px;padding:0 16px;border-radius:14px;font-size:15px;font-weight:600;color:var(--mocha);text-align:left;transition:background .25s,color .25s}
+  .bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
+  .bnav button.on{background:var(--ink);color:var(--cream)}
+  .bnav button b{position:static!important;margin:0 0 0 auto!important}
+  .stats,.ostats{gap:14px;margin:24px 0 22px}
+  .stat{padding:22px 22px;border-radius:20px}
+  .stat b{font-size:36px}.stat span{font-size:13px;margin-top:4px}
+  .chips{margin:0 0 16px;padding:2px 0;gap:8px}
+  .chips button{height:44px;padding:0 18px;font-size:14px}
+  .olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:12px}
+  .olist .oday{grid-column:1/-1;margin:14px 4px 0}
+  .olist .oempty{grid-column:1/-1}
+  .orefresh{font-size:13px;margin-top:14px}
+  .bar{gap:12px}.bar .search{height:52px;font-size:15px}.add{height:52px;padding:0 22px;font-size:14.5px}
+  .item{grid-template-columns:40px 84px 1fr auto;gap:18px;padding:14px 16px 14px 8px}
+  .item img{width:84px;height:108px}
+  .item .t{font-size:17px}
+  .box{padding:24px;border-radius:22px;margin-bottom:16px}
+  body[data-tab=settings] #pane,body[data-tab=discounts] #pane{columns:2;column-gap:18px}
+  body[data-tab=settings] #pane>*,body[data-tab=discounts] #pane>*{break-inside:avoid}
+  .pub{left:calc(250px + clamp(34px,3.4vw,64px));right:clamp(34px,3.4vw,64px);max-width:none;margin:0}
+  .sheet{top:0;bottom:0;left:auto;right:0;height:100vh;max-height:none;width:min(760px,54vw);max-width:none;margin:0;border-radius:28px 0 0 28px;transform:translateX(104%);opacity:1;box-shadow:-30px 0 80px -30px rgba(23,19,16,.35)}
+  .sheet.on{transform:none;opacity:1}
+  .sh-h{padding:20px 26px}
+}
+@media (min-width:1700px){.olist{grid-template-columns:repeat(3,1fr)}}
+/* accounting / myDATA card */
+.acct{display:grid;gap:14px}
+.acct .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.acct .row .f{flex:1;min-width:150px;margin:0}
+.acct .go{height:48px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--cream);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.acct .go[disabled]{opacity:.6}
+.acct .go svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
 </style>
 </head>
 <body>
@@ -361,7 +405,7 @@ const onSale=p=>p.sale&&p.sale<p.price&&live(p.saleEnds);
 /* ---------- shell ---------- */
 function render(){
   const P=D.products, liveP=P.filter(p=>p.active!==false), out=liveP.filter(p=>stock(p)<=0).length, pcs=liveP.reduce((a,p)=>a+stock(p),0), sale=liveP.filter(onSale).length;
-  const y=scrollY;
+  const y=scrollY;document.body.dataset.tab=tab;
   $('#app').innerHTML=`<header><div class="wrap"><div class="brand"><svg viewBox="0 0 3158 584"><use href="#lw"/></svg><small>Διαχείριση</small></div><a class="pill" href="index.html${dirty()?'?preview=1':''}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Το κατάστημα</a></div></header>
   <div class="wrap">
     ${tab==='orders'?`<h1>Παραγγελίες</h1><p class="lead">Κάθε νέα παραγγελία έρχεται εδώ και στο email σας. Πατήστε μία για όλα τα στοιχεία.</p>`:`<h1>Καλώς ήρθατε</h1><p class="lead">Αλλάζετε προϊόντα, φωτογραφίες, τιμές, τεμάχια και εκπτώσεις. Όταν τελειώσετε, πατήστε «Δημοσίευση».</p>
@@ -578,7 +622,7 @@ function paneSettings(){
    <div class="f"><label>Πώς πληρώνει ο πελάτης με κάρτα</label><div class="seg" id="pM"><button data-m="checkout" class="${pay.mode!=='links'?'on':''}">Όλο το καλάθι μαζί</button><button data-m="links" class="${pay.mode==='links'?'on':''}">Stripe link ανά προϊόν</button></div><div class="small">«Όλο το καλάθι μαζί» = προτείνεται: ο πελάτης πληρώνει όλα τα κομμάτια με μία πληρωμή, με τις εκπτώσεις και την αποστολή υπολογισμένες. «Stripe link ανά προϊόν» = χρησιμοποιεί τα links που βάζετε σε κάθε προϊόν.</div></div>
    <details class="adv"><summary>Σύνδεση πληρωμών (για την Advon) ›</summary><div class="f" style="margin-top:8px"><label for="pA">Διεύθυνση υπηρεσίας πληρωμών</label><input id="pA" type="url" value="${esc(s.api||'')}" placeholder="https://mikaeras-pay.netlify.app"><div class="small">Όσο είναι κενό, το καλάθι λειτουργεί δοκιμαστικά.</div></div>${sess()?'<div id="keys" style="margin-top:6px"><span class="spin"></span></div>':''}</details></div>
   <div class="box"><h3>Μηνύματα στην κορυφή</h3><div class="d">Εναλλάσσονται πάνω πάνω στο κατάστημα.</div><div id="anns">${s.announcements.map((a,k)=>`<div class="line"><input data-an="${k}" value="${esc(a)}"><button data-ar="${k}" aria-label="Αφαίρεση">×</button></div>`).join('')}</div><button class="link-btn" id="anAdd">+ Προσθήκη μηνύματος</button></div>
-  <div class="box"><h3>Στοιχεία καταστήματος</h3><div class="f"><label for="s5">Email παραγγελιών & επικοινωνίας</label><input id="s5" type="email" value="${esc(s.email||'')}"></div><div class="f"><label for="s6">Στοιχεία επιχείρησης (για τους όρους)</label><textarea id="s6" placeholder="Επωνυμία, ΑΦΜ, ΔΟΥ, διεύθυνση — τα ζητά ο νόμος για τα e-shop">${esc(s.legal||'')}</textarea></div></div>
+  <div class="box"><h3>Στοιχεία καταστήματος</h3><div class="f"><label for="s5">Email παραγγελιών & επικοινωνίας</label><input id="s5" type="email" value="${esc(s.email||'')}"></div><div class="f"><label for="s6">Στοιχεία επιχείρησης (για τους όρους)</label><textarea id="s6" placeholder="Επωνυμία, ΑΦΜ, ΔΟΥ, διεύθυνση — τα ζητά ο νόμος για τα e-shop">${esc(s.legal||'')}</textarea></div><div class="f"><label for="s7">ΦΠΑ % (για το αρχείο του λογιστή · 0 αν έχετε απαλλαγή)</label><input id="s7" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(s.vat??24)}"></div></div>
   <div class="box"><h3>Συσκευή</h3><div class="d">Αν κάτι μπερδευτεί, ακυρώστε όσες αλλαγές δεν έχετε δημοσιεύσει.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="reset">Ακύρωση αλλαγών</button>${st.get('mk_gh','')?'<button class="pill" id="unkey">Αποσύνδεση δημοσίευσης</button>':''}<button class="pill" id="logout">Έξοδος</button>${sess()?'<button class="pill" id="newCode">Νέος κωδικός εισόδου</button>':''}</div></div>`;
   const num=(id,fn)=>$('#'+id).oninput=e=>{fn(+e.target.value||0);save()};
   num('s1',v=>s.freeShipping=v); num('pF',v=>pay.codFee=v);
@@ -597,7 +641,7 @@ function paneSettings(){
   $$('[data-an]').forEach(i=>i.oninput=e=>{s.announcements[+i.dataset.an]=e.target.value;save()});
   $$('[data-ar]').forEach(b=>b.onclick=()=>{s.announcements.splice(+b.dataset.ar,1);save();render()});
   $('#anAdd').onclick=()=>{s.announcements.push('');save();render();const L=$$('[data-an]');L[L.length-1].focus()};
-  $('#s5').oninput=e=>{s.email=e.target.value.trim();save()}; $('#s6').oninput=e=>{s.legal=e.target.value;save()};
+  $('#s5').oninput=e=>{s.email=e.target.value.trim();save()}; $('#s6').oninput=e=>{s.legal=e.target.value;save()}; $('#s7').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(isFinite(v)&&v>=0&&v<=30){s.vat=v;save()}};
   $('#reset').onclick=()=>modal('Ακύρωση αλλαγών;','Θα επιστρέψετε σε ό,τι φαίνεται τώρα στο κατάστημα.','Ναι, ακύρωση','Όχι',()=>{localStorage.removeItem('mk_preview');pending={};savePending();D=JSON.parse(JSON.stringify(base));render();toast('Οι αλλαγές ακυρώθηκαν')});
   if($('#unkey'))$('#unkey').onclick=()=>{localStorage.removeItem('mk_gh');toast('Το κλειδί δημοσίευσης αφαιρέθηκε από αυτή τη συσκευή')};
   $('#logout').onclick=()=>{['mk_sess','mk_admin_ok','mk_admin_ok2'].forEach(k=>localStorage.removeItem(k));OR.list=null;gate()};
@@ -643,13 +687,50 @@ function paneOrders(){
   ${L.length>6?`<div class="bar"><input class="search" id="oq" type="search" placeholder="Αναζήτηση: όνομα, πόλη ή αριθμός" value="${esc(OR.q)}"></div>`:''}
   <div class="olist">${groups.length?groups.map(g=>`<div class="oday"><span>${esc(dayLabel(g.k))}</span><span>${eur2(g.list.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+o.total,0))}</span></div>${g.list.map(o=>`<button class="ord${OR.fresh.has(o.n)?' fresh':''}" data-on="${o.n}">${o.thumb?`<img src="${esc(o.thumb)}" alt="" loading="lazy">`:'<div class="ph0"></div>'}<div style="min-width:0"><div class="ot"><b>${esc(o.number)}</b><span>${hm(o.at)}</span>${o.n>OR.max?'<span class="dot" title="νέα"></span>':''}</div><div class="onm">${esc(o.name)}${o.city?` · ${esc(o.city)}`:''}</div><div class="tags"><span class="b ${o.payStatus}">${PAYL[o.payStatus]||''}</span><span class="b ${o.status}">${STL[o.status]||''}</span></div></div><div class="oa">${eur2(o.total)}<small>${o.qty} ${o.qty===1?'κομμάτι':'κομμάτια'}</small></div></button>`).join('')}`).join('')
    :`<div class="oempty">${L.length?`<b>Τίποτα εδώ</b>Δεν υπάρχουν παραγγελίες σε αυτή τη λίστα.`:`<b>Η πρώτη σας παραγγελία έρχεται</b>Μόλις κάποια αγοράσει, θα τη δείτε εδώ με αριθμό #0001 — και θα πάρετε αμέσως email.`}</div>`}</div>
+  ${L.length?`<div class="box acct" style="margin-top:22px"><div><h3>Λογιστήριο · myDATA</h3><div class="small" style="line-height:1.55">Κατεβάστε τις παραγγελίες ενός μήνα σε ένα αρχείο (ανοίγει στο Excel) με ποσά, καθαρή αξία και ΦΠΑ — για τον λογιστή σας ή για να εκδώσετε τις αποδείξεις στο myDATA / timologio. Για μία παραγγελία: ανοίξτε την και πατήστε «Στοιχεία για απόδειξη».</div></div>
+   <div class="row"><div class="f"><label for="acM">Μήνας</label><select id="acM">${[...new Set(L.map(o=>dayKey(o.at).slice(0,7)))].sort().reverse().map(m=>`<option value="${m}">${new Date(m+'-15').toLocaleDateString('el-GR',{month:'long',year:'numeric'})} · ${L.filter(o=>dayKey(o.at).slice(0,7)===m).length}</option>`).join('')}</select></div><button class="go" id="acGo"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Λήψη αρχείου</button></div>
+   <div class="small">Το αρχείο δεν είναι φορολογικό παραστατικό. Το ποσοστό ΦΠΑ αλλάζει στις Ρυθμίσεις → Στοιχεία καταστήματος.</div></div>`:''}
   <div class="orefresh"><span>Ενημερώνεται μόνο του · ${OR.loaded?hm(new Date(OR.loaded).toISOString()):''}</span><button id="oref">Ανανέωση</button></div>`;
   $$('[data-of]').forEach(b=>b.onclick=()=>{OR.filter=b.dataset.of;paneOrders()});
   $$('[data-on]').forEach(b=>b.onclick=()=>openOrder(+b.dataset.on));
   const oq=$('#oq');if(oq)oq.oninput=e=>{OR.q=e.target.value;const p=e.target.selectionStart;paneOrders();const n=$('#oq');n.focus();n.setSelectionRange(p,p)};
   $('#oref').onclick=()=>{$('#oref').innerHTML='<span class="spin"></span>';loadOrders()};
+  if($('#acGo'))$('#acGo').onclick=()=>exportMonth($('#acM').value);
   if(OR.at>OR.max){OR.max=OR.at;setTimeout(()=>st.set('mk_seen',OR.at),4000)}
   ordersTick();
+}
+/* ---------- accounting: month file for the accountant / myDATA + one order as a printable page ---------- */
+const vatRate=()=>{const v=+((D.settings||{}).vat??24);return isFinite(v)&&v>=0&&v<=30?v:24};
+const METH={card:'Κάρτα',iris:'IRIS',cod:'Αντικαταβολή'};
+const split=(total)=>{const v=vatRate(),net=Math.round(total/(1+v/100)*100)/100;return {v,net,tax:Math.round((total-net)*100)/100}};
+async function exportMonth(m){
+  const rows=(OR.list||[]).filter(o=>dayKey(o.at).slice(0,7)===m).sort((a,b)=>a.n-b.n);if(!rows.length){toast('Δεν υπάρχουν παραγγελίες αυτόν τον μήνα');return}
+  const btn=$('#acGo'),lbl=btn.innerHTML;btn.disabled=true;const full=[];
+  try{for(let i=0;i<rows.length;i++){btn.textContent=`Ετοιμάζεται… ${i+1}/${rows.length}`;full.push((await api('order',{n:rows[i].n})).order)}}
+  catch(e){toast(e.message);btn.disabled=false;btn.innerHTML=lbl;return}
+  const num=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',');
+  const txt=v=>{let t=String(v??'').replace(/\r?\n/g,' ').trim();if(/^[=+\-@\t]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
+  const head=['Αριθμός','Ημερομηνία','Ώρα','Πελάτης','Τηλέφωνο','Email','Διεύθυνση','Πόλη','ΤΚ','Είδη','Τεμάχια','Αξία ειδών','Έκπτωση','Αποστολή','Αντικαταβολή','Σύνολο','Καθαρή αξία','ΦΠΑ %','ΦΠΑ','Τρόπος πληρωμής','Πληρωμή','Κατάσταση','Courier','Αρ. αποστολής'];
+  let T={sub:0,disc:0,ship:0,cod:0,total:0,net:0,tax:0,q:0,n:0};
+  const lines=full.map(o=>{const c=o.customer||{},k=split(o.total),q=o.lines.reduce((a,l)=>a+l.q,0),ok=o.status!=='cancelled';
+    if(ok){T.sub+=o.sub||0;T.disc+=o.discount||0;T.ship+=(o.ship&&o.ship.price)||0;T.cod+=o.codFee||0;T.total+=o.total;T.net+=k.net;T.tax+=k.tax;T.q+=q;T.n++}
+    return [txt(o.number),txt(new Date(o.at).toLocaleDateString('el-GR',{timeZone:'Europe/Athens'})),txt(hm(o.at)),txt(c.name),txt(c.phone),txt(c.email),txt(c.addr),txt(c.city),txt(c.zip),txt(o.lines.map(l=>`${l.q}× ${l.name} (${l.size})`).join(', ')),q,num(o.sub),num(o.discount),num((o.ship&&o.ship.price)||0),num(o.codFee),num(o.total),num(k.net),String(k.v).replace('.',','),num(k.tax),txt(METH[o.pay.method]||o.pay.method),txt(PAYL[o.pay.status]||o.pay.status),txt(STL[o.status]||o.status),txt((o.tracking&&o.tracking.courier)||(o.ship&&o.ship.name)||''),txt((o.tracking&&o.tracking.code)||'')].join(';')});
+  lines.push([txt(`ΣΥΝΟΛΟ · ${T.n} παραγγελίες (χωρίς τις ακυρωμένες)`),'','','','','','','','','',T.q,num(T.sub),num(T.disc),num(T.ship),num(T.cod),num(T.total),num(T.net),'',num(T.tax),'','','','',''].join(';'));
+  const blob=new Blob(['﻿'+[head.map(txt).join(';'),...lines].join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`MIKAERAS-paraggelies-${m}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  btn.disabled=false;btn.innerHTML=lbl;toast(`Κατέβηκε · ${rows.length} ${rows.length===1?'παραγγελία':'παραγγελίες'}`);
+}
+function orderDoc(o){
+  const c=o.customer||{},k=split(o.total),s=D.settings||{};const w=window.open('','_blank');if(!w){toast('Επιτρέψτε τα αναδυόμενα παράθυρα για να ανοίξει');return}
+  const r=(a,b,cls='')=>`<tr class="${cls}"><td>${a}</td><td class="r">${b}</td></tr>`;
+  w.document.write(`<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>MIKAERAS ${esc(o.number)} — στοιχεία παραγγελίας</title>
+<style>*{box-sizing:border-box}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#171310;margin:0;padding:34px;max-width:820px;margin:0 auto}h1{font:400 30px Georgia,serif;letter-spacing:.14em;margin:0}h2{font-size:11px;font-weight:600;line-height:1;letter-spacing:.14em;color:#6b5b4c;margin:26px 0 8px}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid #171310;padding-bottom:16px}.no{text-align:right}.no b{display:block;font:400 26px Georgia,serif}table{width:100%;border-collapse:collapse}td,th{padding:9px 0;border-bottom:1px solid #e3dbd0;text-align:left;vertical-align:top}th{font-size:11px;font-weight:600;letter-spacing:.1em;color:#6b5b4c}.r{text-align:right;white-space:nowrap}.sum td{border:0;padding:5px 0}.sum .tot td{font-weight:700;font-size:17px;border-top:2px solid #171310;padding-top:10px}.sum .mut td{color:#6b5b4c}.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}.note{margin-top:30px;font-size:12px;color:#6b5b4c;border:1px solid #e3dbd0;border-radius:10px;padding:12px 14px}.btn{margin:22px 0 0;padding:13px 22px;border-radius:999px;border:0;background:#171310;color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}pre{font:inherit;white-space:pre-wrap;margin:0}@media print{.btn{display:none}body{padding:0}}@media (max-width:560px){body{padding:20px}.cols{grid-template-columns:1fr}}</style></head><body>
+<div class="top"><div><h1>MIKAERAS</h1><pre style="margin-top:8px;color:#6b5b4c;font-size:12.5px">${esc(s.legal||'')}${s.email?`\n${esc(s.email)}`:''}</pre></div><div class="no"><span style="font-size:11px;font-weight:600;letter-spacing:.14em;color:#6b5b4c">ΣΤΟΙΧΕΙΑ ΠΑΡΑΓΓΕΛΙΑΣ</span><b>${esc(o.number)}</b>${new Date(o.at).toLocaleDateString('el-GR',{timeZone:'Europe/Athens',day:'numeric',month:'long',year:'numeric'})} · ${hm(o.at)}</div></div>
+<div class="cols"><div><h2>ΠΕΛΑΤΗΣ</h2>${esc(c.name)}<br>${esc(c.addr)}<br>${esc(c.zip)} ${esc(c.city)}<br>${esc(c.phone)}${c.email?`<br>${esc(c.email)}`:''}</div><div><h2>ΠΛΗΡΩΜΗ &amp; ΑΠΟΣΤΟΛΗ</h2>${esc(METH[o.pay.method]||o.pay.method)} · ${esc(PAYL[o.pay.status]||'')}<br>${esc((o.ship&&o.ship.name)||'')}${o.tracking&&o.tracking.code?`<br>Αρ. αποστολής: ${esc(o.tracking.code)}`:''}<br>Κατάσταση: ${esc(STL[o.status]||'')}</div></div>
+<h2>ΕΙΔΗ</h2><table><tr><th>Περιγραφή</th><th class="r">Ποσ.</th><th class="r">Τιμή</th><th class="r">Αξία</th></tr>${o.lines.map(l=>`<tr><td>${esc(l.name)} · ${esc(l.size)}</td><td class="r">${l.q}</td><td class="r">${eur2(l.unit)}</td><td class="r">${eur2(l.unit*l.q)}</td></tr>`).join('')}</table>
+<table class="sum" style="margin:14px 0 0 auto;max-width:360px">${r('Αξία ειδών',eur2(o.sub))}${o.discount?r('Έκπτωση'+(o.discountLabel?` (${esc(o.discountLabel)})`:''),'−'+eur2(o.discount)):''}${r('Αποστολή',o.ship&&o.ship.price?eur2(o.ship.price):'Δωρεάν')}${o.codFee?r('Αντικαταβολή',eur2(o.codFee)):''}${r('Σύνολο',eur2(o.total),'tot')}${k.v?r('Καθαρή αξία',eur2(k.net),'mut')+r(`ΦΠΑ ${String(k.v).replace('.',',')}%`,eur2(k.tax),'mut'):r('ΦΠΑ','χωρίς ΦΠΑ','mut')}</table>
+<div class="note">Το έγγραφο αυτό είναι εσωτερική κατάσταση της παραγγελίας και <b>δεν αποτελεί φορολογικό παραστατικό</b>. Η απόδειξη ή το τιμολόγιο εκδίδεται και διαβιβάζεται στο myDATA από την επιχείρηση.</div>
+<button class="btn" onclick="print()">Εκτύπωση / Αποθήκευση ως PDF</button></body></html>`);w.document.close();
 }
 let CUR=null;
 async function openOrder(n){
@@ -670,7 +751,7 @@ function drawOrder(){
    <div class="kv"><small>Διεύθυνση</small>${esc(c.addr)}<br>${esc(c.city)} ${esc(c.zip)}</div>
    <div class="kv"><small>Αποστολή</small>${esc(o.ship.name)}${c.locker?`<br>Θυρίδα: ${esc(c.locker)}`:''}${o.tracking&&o.tracking.code?`<br>Αρ. αποστολής: <b>${esc(o.tracking.code)}</b>`:''}</div>
    ${c.note?`<div class="note-c">«${esc(c.note)}»</div>`:''}
-   <button class="linkx" id="cpy">${ICON.copy.replace('<svg','<svg width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:1.6"')}Αντιγραφή στοιχείων για το voucher</button></div>
+   <button class="linkx" id="cpy">${ICON.copy.replace('<svg','<svg width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:1.6"')}Αντιγραφή στοιχείων για το voucher</button><br><button class="linkx" id="odoc"><svg width="16" height="16" viewBox="0 0 24 24" style="stroke:currentColor;fill:none;stroke-width:1.6"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Στοιχεία για απόδειξη (PDF / εκτύπωση)</button></div>
   <div class="box"><h3>Πληρωμή</h3><div class="kv" style="margin-top:6px">${esc(METHOD[o.pay.method])} · ${esc({paid:'πληρώθηκε',pending:'αναμένεται η πληρωμή',on_delivery:'πληρωμή στον courier',refunded:'επιστράφηκαν τα χρήματα'}[o.pay.status])}</div>
    ${o.pay.method==='iris'?`<div class="kv"><small>Αιτιολογία που βλέπετε στην τράπεζα</small>MIKAERAS ${esc(o.number.slice(1))}</div>`:''}
    ${o.pay.method==='cod'&&o.status!=='cancelled'?`<div class="kv"><small>Εισπράττει ο courier</small>${eur2(o.total)}</div>`:''}
@@ -684,6 +765,7 @@ function drawOrder(){
   foot.innerHTML=A?`<button class="act ${A[2]}" id="oact">${A[0]}</button>`:`<button class="sec" style="flex:1" id="oclose">Κλείσιμο</button>`;
   if(A)$('#oact').onclick=()=>({ship:shipFlow,paid:()=>askUpdate('Ήρθε η πληρωμή;',`Βλέπετε <b>${eur2(o.total)}</b> στον λογαριασμό σας με αιτιολογία <b>MIKAERAS ${esc(o.number.slice(1))}</b>; Η παραγγελία περνά στις «Προς αποστολή».`,{payStatus:'paid'},'Ναι, ήρθε',true,'Email στην πελάτισσα ότι λάβατε την πληρωμή'),delivered:()=>askUpdate('Παραδόθηκε;','Η παραγγελία κλείνει ως παραδομένη.',Object.assign({status:'delivered'},o.pay.method==='cod'?{payStatus:'paid'}:{}),'Ναι, παραδόθηκε',false,'Email «καλή απόλαυση» στην πελάτισσα'),reopen:()=>askUpdate('Επαναφορά;','Η παραγγελία ξαναγίνεται «Προς αποστολή» και τα τεμάχια αφαιρούνται ξανά από το απόθεμα.',{status:'open'},'Επαναφορά',false,null)})[A[1]]();
   if($('#oclose'))$('#oclose').onclick=closeSheet;
+  if($('#odoc'))$('#odoc').onclick=()=>orderDoc(o);
   if($('#odel'))$('#odel').onclick=()=>modal(`Διαγραφή ${esc(o.number)};`,'Για δοκιμαστικές ή λάθος παραγγελίες. Η παραγγελία σβήνεται οριστικά και δεν ξαναγυρίζει. Αν ήταν η τελευταία, ο αριθμός της ξαναχρησιμοποιείται.','Διαγραφή','Πίσω',async()=>{try{const j=await api('remove',{n:o.n});OR.list=j.list;OR.stats=j.stats;OR.at=j.list.reduce((m,x)=>Math.max(m,x.n),0);OR.badge=j.stats.toShip+j.stats.awaiting;closeSheet();toast('Η παραγγελία διαγράφηκε');render()}catch(e){toast(e.message)}});
   $('#cpy').onclick=async()=>{const t=[c.name,c.phone,c.addr,`${c.zip} ${c.city}`,c.locker?'Θυρίδα: '+c.locker:'',o.pay.method==='cod'?'Αντικαταβολή: '+eur2(o.total):''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);toast('Αντιγράφηκαν')}catch(e){toast('Δεν αντιγράφηκε')}};
   $('#memoS').onclick=()=>doUpdate({memo:$('#memo').value},false,false,'Η σημείωση αποθηκεύτηκε');
