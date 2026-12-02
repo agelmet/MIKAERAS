@@ -17,7 +17,7 @@
    "cod": true,
    "codFee": 2,
    "iris": true,
-   "irisId": "",
+   "irisId": "6980452610",
    "irisName": ""
   },
   "sitewide": {
@@ -310,7 +310,7 @@
    "active": true,
    "desc": "Μαύρο ψηλόμεσο παντελόνι κουστουμιού με φαρδύ, ίσιο μπατζάκι. Ταιριάζει με όλα: από ένα απλό top μέχρι ένα σακάκι.",
    "images": [
-    "img/p/suit-trousers-1.webp"
+    "img/p/suit-trousers-1b.webp"
    ],
    "sizes": [
     {

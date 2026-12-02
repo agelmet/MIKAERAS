@@ -1467,9 +1467,9 @@ async function checkout(){
   }
 }
 let lastOrder=null;
-function irisBox(o){const p=S().payments||{};const id=p.irisId||'(συμπληρώνεται από τον πίνακα)';
-  return `<div class="irisbox"><h4><span class="iris-tag">IRIS</span>Πώς πληρώνετε</h4><ol><li>Ανοίξτε την εφαρμογή της τράπεζάς σας και επιλέξτε <b>IRIS</b>.</li><li>Επιλέξτε <b>πληρωμή σε επιχείρηση</b> και βάλτε τα παρακάτω στοιχεία.</li><li>Γράψτε τον αριθμό παραγγελίας στην αιτιολογία.</li></ol>
-  <div class="irow"><span>${/^\d{9}$/.test(String(p.irisId||'').trim())?'ΑΦΜ':'Στοιχεία IRIS'}</span><b>${esc(id)}</b><button data-copy="${esc(p.irisId||'')}">Αντιγραφή</button></div>
+function irisBox(o){const p=S().payments||{};const id=p.irisId||'(συμπληρώνεται από τον πίνακα)';const _id=String(p.irisId||'').replace(/\s/g,''),afm=/^\d{9}$/.test(_id),mob=/^(\+?30)?69\d{8}$/.test(_id);
+  return `<div class="irisbox"><h4><span class="iris-tag">IRIS</span>Πώς πληρώνετε</h4><ol><li>Ανοίξτε την εφαρμογή της τράπεζάς σας και επιλέξτε <b>IRIS</b>.</li><li>Επιλέξτε <b>${mob?'πληρωμή σε κινητό':'πληρωμή σε επιχείρηση'}</b> και βάλτε τα παρακάτω στοιχεία.</li><li>Γράψτε τον αριθμό παραγγελίας στην αιτιολογία.</li></ol>
+  <div class="irow"><span>${afm?'ΑΦΜ':mob?'Κινητό (IRIS)':'Στοιχεία IRIS'}</span><b>${esc(id)}</b><button data-copy="${esc(p.irisId||'')}">Αντιγραφή</button></div>
   ${p.irisName?`<div class="irow"><span>Δικαιούχος</span><b>${esc(p.irisName)}</b></div>`:''}
   <div class="irow"><span>Ποσό</span><b>${eur(o.total)}</b><button data-copy="${(+o.total).toFixed(2).replace('.',',')}">Αντιγραφή</button></div>
   <div class="irow"><span>Αιτιολογία</span><b>${esc(String(o.id).replace('#','MIKAERAS '))}</b><button data-copy="${esc(String(o.id).replace('#','MIKAERAS '))}">Αντιγραφή</button></div>

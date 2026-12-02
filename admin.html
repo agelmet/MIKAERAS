@@ -28,6 +28,9 @@ body{background:var(--cream);color:var(--ink);font-family:'MR',system-ui,sans-se
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:800px;margin:0 auto;padding:0 16px}
+/* 2 Dec 2026: a wider panel on a laptop/desktop; typing never zooms the page on an iPhone */
+@media (min-width:1100px){.wrap{max-width:1040px}.pub{max-width:1020px}}
+@media (max-width:719px){input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}}
 header{position:sticky;top:0;z-index:20;background:rgba(244,239,232,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(58,48,41,.08)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}
@@ -675,12 +678,13 @@ function drawOrder(){
    ${o.code?`<div class="kv"><small>Κωδικός έκπτωσης</small>${esc(o.code)}</div>`:''}</div>
   <div class="box"><h3>Σημείωση για εσάς</h3><div class="d">Τη βλέπετε μόνο εσείς.</div><div class="f"><textarea id="memo" placeholder="π.χ. έστειλα μήνυμα για το μέγεθος">${esc(o.memo||'')}</textarea></div><button class="pill" id="memoS">Αποθήκευση σημείωσης</button></div>
   <div class="box"><h3>Ιστορικό</h3><ul class="tl">${o.history.slice().reverse().map(h=>`<li>${esc(h.what)}<span>${new Date(h.at).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Athens'})}</span></li>`).join('')}</ul></div>
-  ${o.status!=='cancelled'?`<div style="text-align:center;margin:6px 0 10px"><button class="del" id="ocan">Ακύρωση παραγγελίας</button></div>`:''}`;
+  ${o.status!=='cancelled'?`<div style="text-align:center;margin:6px 0 10px"><button class="del" id="ocan">Ακύρωση παραγγελίας</button></div>`:`<div style="text-align:center;margin:6px 0 10px"><button class="del" id="odel">Οριστική διαγραφή</button></div>`}`;
   const foot=$('#shFoot');
   const A=o.status==='cancelled'?['Επαναφορά παραγγελίας','reopen','']:o.status==='open'&&o.pay.status==='pending'?['Η πληρωμή IRIS ήρθε','paid','ok']:o.status==='open'?['Σήμανση ως απεσταλμένη','ship','']:o.status==='shipped'?['Σήμανση ως παραδομένη','delivered','ok']:null;
   foot.innerHTML=A?`<button class="act ${A[2]}" id="oact">${A[0]}</button>`:`<button class="sec" style="flex:1" id="oclose">Κλείσιμο</button>`;
   if(A)$('#oact').onclick=()=>({ship:shipFlow,paid:()=>askUpdate('Ήρθε η πληρωμή;',`Βλέπετε <b>${eur2(o.total)}</b> στον λογαριασμό σας με αιτιολογία <b>MIKAERAS ${esc(o.number.slice(1))}</b>; Η παραγγελία περνά στις «Προς αποστολή».`,{payStatus:'paid'},'Ναι, ήρθε',true,'Email στην πελάτισσα ότι λάβατε την πληρωμή'),delivered:()=>askUpdate('Παραδόθηκε;','Η παραγγελία κλείνει ως παραδομένη.',Object.assign({status:'delivered'},o.pay.method==='cod'?{payStatus:'paid'}:{}),'Ναι, παραδόθηκε',false,'Email «καλή απόλαυση» στην πελάτισσα'),reopen:()=>askUpdate('Επαναφορά;','Η παραγγελία ξαναγίνεται «Προς αποστολή» και τα τεμάχια αφαιρούνται ξανά από το απόθεμα.',{status:'open'},'Επαναφορά',false,null)})[A[1]]();
   if($('#oclose'))$('#oclose').onclick=closeSheet;
+  if($('#odel'))$('#odel').onclick=()=>modal(`Διαγραφή ${esc(o.number)};`,'Για δοκιμαστικές ή λάθος παραγγελίες. Η παραγγελία σβήνεται οριστικά και δεν ξαναγυρίζει. Αν ήταν η τελευταία, ο αριθμός της ξαναχρησιμοποιείται.','Διαγραφή','Πίσω',async()=>{try{const j=await api('remove',{n:o.n});OR.list=j.list;OR.stats=j.stats;OR.at=j.list.reduce((m,x)=>Math.max(m,x.n),0);OR.badge=j.stats.toShip+j.stats.awaiting;closeSheet();toast('Η παραγγελία διαγράφηκε');render()}catch(e){toast(e.message)}});
   $('#cpy').onclick=async()=>{const t=[c.name,c.phone,c.addr,`${c.zip} ${c.city}`,c.locker?'Θυρίδα: '+c.locker:'',o.pay.method==='cod'?'Αντικαταβολή: '+eur2(o.total):''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);toast('Αντιγράφηκαν')}catch(e){toast('Δεν αντιγράφηκε')}};
   $('#memoS').onclick=()=>doUpdate({memo:$('#memo').value},false,false,'Η σημείωση αποθηκεύτηκε');
   if($('#ocan'))$('#ocan').onclick=()=>{$('#modalIn').innerHTML=`<h3>Ακύρωση ${esc(o.number)};</h3><p>${o.pay.method==='card'&&o.pay.status==='paid'?'Για να γυρίσουν τα χρήματα στην κάρτα της, πατήστε «Επιστροφή χρημάτων» στο Stripe. ':''}Η παραγγελία μένει στη λίστα ως ακυρωμένη.</p>
