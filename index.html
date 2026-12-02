@@ -519,6 +519,17 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 .iris-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;background:#0b3d91;color:#fff;border-radius:5px;padding:2px 6px;margin-right:6px;vertical-align:1px}
 .locker{display:none;margin-top:8px}
 .locker.on{display:block}
+/* 2 Dec 2026: BOX NOW locker map — opens only when the customer asks for it */
+.lk-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:8px 14px;border-radius:14px;background:var(--ink);color:var(--cream);font-weight:600;font-size:13.5px;margin-bottom:8px}
+.lk-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+#bnmap{position:fixed;inset:0;z-index:500;background:rgba(23,19,16,.6);display:flex;align-items:center;justify-content:center}
+#bnmap .bn-in{width:100%;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+#bnmap .bn-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 18px;border-bottom:1px solid rgba(58,48,41,.12);flex:none}
+#bnmap .bn-h b{font-size:14.5px;font-weight:600}
+#bnmap .bn-h button{width:46px;height:46px;display:grid;place-items:center;border-radius:50%}
+#bnmap .bn-h svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+#bnmap iframe{flex:1;width:100%;min-height:0;border:0;display:block}
+@media (min-width:760px){#bnmap{padding:28px}#bnmap .bn-in{width:min(1080px,100%);height:min(780px,100%);border-radius:22px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}}
 .irisbox{margin:22px auto 0;max-width:360px;text-align:left;background:#fff;border:1px solid rgba(58,48,41,.14);border-radius:18px;padding:18px}
 .irisbox h4{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mocha);margin-bottom:10px}
 .irisbox ol{margin:0 0 12px 18px;font-size:13.5px;line-height:1.6;color:#4a3f36}
@@ -1002,7 +1013,7 @@ function closeP(id){
 }
 function closeAll(){[...stack].reverse().forEach(closeP)}
 scrim.addEventListener('click',()=>closeP());
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#zoom').classList.contains('on'))closeZoom();else closeP()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#bnmap'))closeLockers();else if($('#zoom').classList.contains('on'))closeZoom();else closeP()}});
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-close]'); if(c){const h=c.getAttribute('href')||'';if(!(c.tagName==='A'&&h.length>1))e.preventDefault();closeP(c.closest('.panel').id);if(c.classList.contains('brand'))scrollTo({top:0,behavior:'smooth'});return}
   const o=e.target.closest('[data-open]'); if(o){e.preventDefault();if(o.dataset.open==='wish'){if(stack.includes('menu'))closeP('menu');renderWish();openP('wish')}return}
@@ -1408,7 +1419,7 @@ function renderCart(){
      <div class="two"><div class="fld"><label for="c5">Πόλη</label><input id="c5" autocomplete="address-level2" value="${esc(cust.city||'')}"></div><div class="fld"><label for="c6">Τ.Κ.</label><input id="c6" inputmode="numeric" autocomplete="postal-code" value="${esc(cust.zip||'')}"></div></div>
      <div class="fld"><label>Τρόπος αποστολής</label>
      ${shipMethods().map(m=>`<label class="pay-opt"><input type="radio" name="ship" value="${esc(m.id)}" ${sm.id===m.id?'checked':''}><div><b>${esc(m.name)}</b><span>${esc(m.note||'')}${m.days?' · '+esc(m.days)+' εργάσιμες':''}</span></div><span class="pr">${T.shipFree?(+m.price?`<s>${eur(m.price)}</s>`:'')+'Δωρεάν':eur(+m.price||0)}</span></label>`).join('')}
-     <div class="fld locker${/box ?now/i.test(sm.name)||sm.id==='boxnow'?' on':''}"><label for="c7">Θυρίδα BOX NOW (προαιρετικό)</label><input id="c7" placeholder="π.χ. περιοχή ή διεύθυνση της θυρίδας που σας βολεύει" value="${esc(cust.locker||'')}"><div style="font-size:11.5px;color:var(--mocha);margin-top:6px">Αν το αφήσετε κενό, στέλνουμε στην πιο κοντινή θυρίδα στη διεύθυνσή σας. Θα λάβετε SMS με τον κωδικό παραλαβής.</div><input id="hpw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div></div>
+     <div class="fld locker${/box ?now/i.test(sm.name)||sm.id==='boxnow'?' on':''}"><label for="c7">Θυρίδα BOX NOW</label><button type="button" class="lk-btn" id="lkOpen"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg><span id="lkT">${cust.locker?'Αλλαγή θυρίδας στον χάρτη':'Διαλέξτε θυρίδα στον χάρτη'}</span></button><input id="c7" placeholder="ή γράψτε την περιοχή / τη θυρίδα που σας βολεύει" value="${esc(cust.locker||'')}"><div style="font-size:11.5px;color:var(--mocha);margin-top:6px">Αν το αφήσετε κενό, στέλνουμε στην πιο κοντινή θυρίδα στη διεύθυνσή σας. Θα λάβετε SMS με τον κωδικό παραλαβής.</div><input id="hpw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div></div>
      <div class="fld"><label>Τρόπος πληρωμής</label>
      ${pay.card?`<label class="pay-opt"><input type="radio" name="pay" value="card" ${payMode==='card'?'checked':''}><div><b>Κάρτα · Apple Pay · Google Pay</b><span>Ασφαλής πληρωμή μέσω τράπεζας</span></div></label>`:''}
      ${pay.iris?`<label class="pay-opt"><input type="radio" name="pay" value="iris" ${payMode==='iris'?'checked':''}><div><b><span class="iris-tag">IRIS</span>Από την εφαρμογή της τράπεζάς σας</b><span>Άμεση πληρωμή χωρίς χρεώσεις. Τα στοιχεία εμφανίζονται μόλις ολοκληρώσετε.</span></div></label>`:''}
@@ -1417,6 +1428,7 @@ function renderCart(){
     foot.innerHTML=sums(T)+`<button class="btn btn-dark w" id="payGo" style="margin-top:12px;height:56px">${payMode==='card'?'Πληρωμή':'Ολοκλήρωση παραγγελίας'} · ${eur(T.total)}</button><div class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Ασφαλής πληρωμή · κρυπτογραφημένη σύνδεση</div>`;
     $$('[name=pay]').forEach(r=>r.onchange=()=>{payMode=r.value;saveCust();renderCart()});
     $$('[name=ship]').forEach(r=>r.onchange=()=>{shipId=r.value;store.set('mk_ship',shipId);saveCust();renderCart()});
+    if($('#lkOpen'))$('#lkOpen').onclick=openLockers;
   }
 }
 function sums(T){return `<div class="row"><span>Υποσύνολο</span><span>${T.full>T.sub?`<s style="color:var(--taupe);font-weight:400;margin-right:6px">${eur(T.full)}</s>`:''}${eur(T.sub)}</span></div>${T.auto?`<div class="row dis"><span>${esc(T.autoLabel)}</span><span>−${eur(T.auto)}</span></div>`:''}${T.codeAmt?`<div class="row dis"><span>Κωδικός ${esc(T.codeLabel)}</span><span>−${eur(T.codeAmt)}</span></div>`:''}<div class="row"><span>Αποστολή${coStep===1?' · '+esc(T.shipName):''}</span><span>${T.ship?eur(T.ship):'Δωρεάν'}</span></div>${T.cod?`<div class="row"><span>Αντικαταβολή</span><span>${eur(T.cod)}</span></div>`:''}<div class="row tot"><span>Σύνολο</span><span>${eur(T.total)}</span></div>${T.saved>0.009?`<div class="row dis" style="font-size:12px"><span>Κερδίζετε</span><span>${eur(T.saved)}</span></div>`:''}`}
@@ -1426,6 +1438,25 @@ function upsellHTML(L){
   if(!ups.length)return'';
   return `<div class="upsell"><h4>${L.length?'Μπορεί να σας αρέσει':'Δημοφιλή τώρα'}</h4>${ups.map(p=>`<div class="up"><img src="${esc(p.images[0])}" alt="" data-pd="${esc(p.id)}"><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div><button class="add" data-qa="${esc(p.id)}">Προσθήκη</button></div>`).join('')}</div>`;
 }
+/* BOX NOW locker map: their own map page in a frame, created only on the customer's tap; the pick comes back as a message */
+const BN='https://widget-v5.boxnow.gr';
+function openLockers(){
+  if($('#bnmap'))return; saveCust();
+  const zip=String(cust.zip||'').replace(/\D/g,''), pid=String(S().boxnowPartnerId||'0').replace(/\D/g,'')||'0';
+  const w=document.createElement('div'); w.id='bnmap';
+  w.innerHTML=`<div class="bn-in" role="dialog" aria-modal="true" aria-label="Χάρτης θυρίδων BOX NOW"><div class="bn-h"><b>Διαλέξτε τη θυρίδα σας</b><button type="button" id="bnX" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><iframe title="Χάρτης θυρίδων BOX NOW" allow="geolocation" referrerpolicy="no-referrer" src="${BN}/iframe.html?partnerId=${pid}&gps=${zip.length===5?'no':'yes'}&autoselect=no&autoclose=no&language=el${zip.length===5?'&zip='+zip:''}"></iframe></div>`;
+  document.body.appendChild(w); $('#bnX').onclick=closeLockers; w.onclick=e=>{if(e.target===w)closeLockers()}; $('#bnX').focus();
+}
+function closeLockers(){const w=$('#bnmap');if(w)w.remove()}
+addEventListener('message',e=>{
+  if(e.origin!==BN||!$('#bnmap'))return; const d=e.data;
+  if(d==='closeIframe'||(d&&d.boxnowClose==='yes')){closeLockers();return}
+  if(!d||typeof d!=='object'||d.boxnowLockerId==null||d.boxnowLockerId==='')return;
+  const t=v=>String(v==null?'':v).replace(/[<>\u0000-\u001f]/g,' ').trim();
+  const where=[t(d.boxnowLockerName),t(d.boxnowLockerAddressLine1),[t(d.boxnowLockerPostalCode),t(d.boxnowLockerAddressLine2)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  cust.locker=(where.slice(0,138)+' (#'+t(d.boxnowLockerId).slice(0,12)+')').trim(); store.set('mk_cust',cust); closeLockers();
+  const i=$('#c7'); if(i)i.value=cust.locker; const b=$('#lkT'); if(b)b.textContent='Αλλαγή θυρίδας στον χάρτη'; toast('Η θυρίδα επιλέχθηκε');
+});
 function saveCust(){const g=id=>{const e=$('#'+id);return e?e.value.trim():undefined};const v={name:g('c1'),phone:g('c2'),email:g('c3'),addr:g('c4'),city:g('c5'),zip:g('c6'),locker:g('c7')};Object.keys(v).forEach(k=>{if(v[k]!==undefined)cust[k]=v[k]});const n=$('#noteIn');if(n)cust.note=n.value;store.set('mk_cust',cust)}
 const API=()=>String(S().api||'').replace(/\/$/,'');
 let svc=null; /* what the shop service can do right now: {card, mail, stock} */
@@ -1532,7 +1563,7 @@ const LEGAL={
  returns:['Επιστροφές & αλλαγές',()=>`<p>Έχετε δικαίωμα υπαναχώρησης μέσα σε 14 ημέρες από την παραλαβή, χωρίς να χρειάζεται αιτιολογία.</p><ul><li>Το προϊόν πρέπει να είναι αφόρετο, στην αρχική του κατάσταση, με τις ετικέτες του.</li><li>Στείλτε μας email στο ${esc(S().email||'mikaerasproject@gmail.com')} με τον αριθμό της παραγγελίας σας.</li><li>Η επιστροφή των χρημάτων γίνεται με τον ίδιο τρόπο πληρωμής, μέσα σε 14 ημέρες από τη στιγμή που θα παραλάβουμε το προϊόν.</li><li>Τα έξοδα επιστροφής βαρύνουν τον πελάτη, εκτός αν το προϊόν είναι ελαττωματικό ή λάθος.</li></ul>`],
  sizes:['Οδηγός μεγεθών',()=>`<p>Ενδεικτικές μετρήσεις σώματος σε εκατοστά.</p><ul><li><b>XS</b> — στήθος 78–82 · μέση 60–64 · περιφέρεια 86–90</li><li><b>S</b> — στήθος 82–86 · μέση 64–68 · περιφέρεια 90–94</li><li><b>M</b> — στήθος 87–91 · μέση 69–73 · περιφέρεια 95–99</li><li><b>L</b> — στήθος 92–96 · μέση 74–78 · περιφέρεια 100–104</li><li><b>XL</b> — στήθος 97–102 · μέση 79–84 · περιφέρεια 105–110</li></ul><p>Δεν είστε σίγουρη; Στείλτε μας μήνυμα στο Instagram και θα σας βοηθήσουμε να διαλέξετε.</p>`],
  terms:['Όροι χρήσης',()=>`<p>Το κατάστημα MIKAERAS λειτουργεί σύμφωνα με την ελληνική και ευρωπαϊκή νομοθεσία για το ηλεκτρονικό εμπόριο και την προστασία του καταναλωτή.</p><h3>Στοιχεία επιχείρησης</h3><p>${esc(S().legal||'MIKAERAS · ' +(S().email||'mikaerasproject@gmail.com'))}</p><h3>Τιμές</h3><p>Όλες οι τιμές είναι σε ευρώ και περιλαμβάνουν ΦΠΑ. Το κόστος αποστολής ή αντικαταβολής εμφανίζεται πριν την ολοκλήρωση της παραγγελίας.</p><h3>Τρόποι πληρωμής</h3><p>${[(S().payments||{}).card?'κάρτα (και Apple Pay / Google Pay)':'',(S().payments||{}).iris?'άμεση πληρωμή IRIS από την εφαρμογή της τράπεζάς σας':'',(S().payments||{}).cod?'αντικαταβολή':''].filter(Boolean).join(', ')}. Με IRIS η παραγγελία κρατιέται 24 ώρες και αποστέλλεται μόλις λάβουμε την πληρωμή.</p><h3>Εκπτώσεις</h3><p>Οι κωδικοί έκπτωσης ισχύουν για το διάστημα και τους όρους που αναφέρονται. Οι προσφορές ισχύουν μέχρι εξαντλήσεως των τεμαχίων.</p><h3>Διαθεσιμότητα</h3><p>Τα κομμάτια μας κυκλοφορούν σε περιορισμένα τεμάχια. Αν ένα προϊόν εξαντληθεί αφού υποβάλετε την παραγγελία, θα επικοινωνήσουμε μαζί σας και θα επιστρέψουμε άμεσα όλο το ποσό.</p>`],
- privacy:['Απόρρητο & cookies',()=>`<p>Σεβόμαστε τα προσωπικά σας δεδομένα σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων (GDPR).</p><h3>Τι συλλέγουμε</h3><p>Μόνο όσα χρειάζονται για να σας στείλουμε την παραγγελία: όνομα, τηλέφωνο, email και διεύθυνση.</p><h3>Με ποιους τα μοιραζόμαστε</h3><p>Με τον πάροχο πληρωμών και την τράπεζα (για την ασφαλή πληρωμή), την εταιρεία courier (για την παράδοση) και τον πάροχο φιλοξενίας (hosting) της ιστοσελίδας. Ποτέ για διαφήμιση τρίτων.</p><h3>Cookies</h3><p>Η σελίδα αποθηκεύει στη συσκευή σας μόνο το καλάθι, τα αγαπημένα και όσα είδατε πρόσφατα, ώστε να μη χαθούν. Οι γραμματοσειρές και οι εικόνες φορτώνουν από τον δικό μας χώρο.</p>${pixelId()?`<p><b>Cookies διαφήμισης — μόνο αν πατήσετε «Αποδοχή».</b> Τότε φορτώνει ένα εργαλείο μέτρησης διαφημίσεων κοινωνικών δικτύων, που καταγράφει ποιες σελίδες και προϊόντα είδατε και αν ολοκληρώσατε αγορά, για να δείχνουμε σχετικές διαφημίσεις. Αν πατήσετε «Απόρριψη» δεν φορτώνει τίποτα. Αλλάζετε γνώμη όποτε θέλετε από το «Ρυθμίσεις cookies» στο κάτω μέρος της σελίδας.</p>`:`<p>Δεν χρησιμοποιούμε cookies παρακολούθησης ή διαφήμισης.</p>`}<h3>Στατιστικά επισκέψεων</h3><p>Μετράμε ανώνυμα πόσες επισκέψεις έχει το κατάστημα και πόσες φορές ανοίγει ένα προϊόν — μόνο σύνολα ανά ημέρα, χωρίς cookies και χωρίς στοιχεία που σας ταυτοποιούν.</p><h3>Τα δικαιώματά σας</h3><p>Μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή διαγραφή των δεδομένων σας στο ${esc(S().email||'mikaerasproject@gmail.com')}.</p>`]
+ privacy:['Απόρρητο & cookies',()=>`<p>Σεβόμαστε τα προσωπικά σας δεδομένα σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων (GDPR).</p><h3>Τι συλλέγουμε</h3><p>Μόνο όσα χρειάζονται για να σας στείλουμε την παραγγελία: όνομα, τηλέφωνο, email και διεύθυνση.</p><h3>Με ποιους τα μοιραζόμαστε</h3><p>Με τον πάροχο πληρωμών και την τράπεζα (για την ασφαλή πληρωμή), την εταιρεία courier (για την παράδοση) και τον πάροχο φιλοξενίας (hosting) της ιστοσελίδας. Ποτέ για διαφήμιση τρίτων.</p><h3>Cookies</h3><p>Η σελίδα αποθηκεύει στη συσκευή σας μόνο το καλάθι, τα αγαπημένα και όσα είδατε πρόσφατα, ώστε να μη χαθούν. Οι γραμματοσειρές και οι εικόνες φορτώνουν από τον δικό μας χώρο. Ο χάρτης με τις θυρίδες παραλαβής ανοίγει μόνο αν τον ζητήσετε εσείς, και τότε φορτώνει από την εταιρεία των θυρίδων.</p>${pixelId()?`<p><b>Cookies διαφήμισης — μόνο αν πατήσετε «Αποδοχή».</b> Τότε φορτώνει ένα εργαλείο μέτρησης διαφημίσεων κοινωνικών δικτύων, που καταγράφει ποιες σελίδες και προϊόντα είδατε και αν ολοκληρώσατε αγορά, για να δείχνουμε σχετικές διαφημίσεις. Αν πατήσετε «Απόρριψη» δεν φορτώνει τίποτα. Αλλάζετε γνώμη όποτε θέλετε από το «Ρυθμίσεις cookies» στο κάτω μέρος της σελίδας.</p>`:`<p>Δεν χρησιμοποιούμε cookies παρακολούθησης ή διαφήμισης.</p>`}<h3>Στατιστικά επισκέψεων</h3><p>Μετράμε ανώνυμα πόσες επισκέψεις έχει το κατάστημα και πόσες φορές ανοίγει ένα προϊόν — μόνο σύνολα ανά ημέρα, χωρίς cookies και χωρίς στοιχεία που σας ταυτοποιούν.</p><h3>Τα δικαιώματά σας</h3><p>Μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή διαγραφή των δεδομένων σας στο ${esc(S().email||'mikaerasproject@gmail.com')}.</p>`]
 };
 function openLegal(k){const d=LEGAL[k];if(!d)return;$('#legalBody').innerHTML=`<h2>${d[0]}</h2>${d[1]()}`;$('#legalBody').scrollTop=0;openP('legal')}
 

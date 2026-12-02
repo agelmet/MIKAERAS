@@ -316,6 +316,60 @@ details.adv summary::-webkit-details-marker{display:none}
 .vbars em{font-style:normal;font-size:10px;color:var(--mocha);line-height:1}
 .vbars span{font-size:10px;color:var(--taupe);line-height:1;white-space:nowrap}
 @media (min-width:1100px){.vgrid{grid-template-columns:repeat(6,1fr);gap:12px}.vbars{height:170px;gap:8px}.vbars em,.vbars span{font-size:11.5px}}
+
+/* 2 Dec 2026: «Σειρά στο κατάστημα» — the shop's order as the customer sees it, photos you drag */
+.arr-open{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper);border-radius:18px;padding:13px 14px;margin:0 0 12px;box-shadow:0 1px 0 rgba(58,48,41,.06),0 8px 22px -18px rgba(58,48,41,.4)}
+.arr-open .ic{width:46px;height:46px;border-radius:14px;background:var(--ink);display:grid;place-items:center;flex:none}
+.arr-open .ic svg{width:22px;height:22px;fill:var(--cream)}
+.arr-open b{display:block;font-size:14.5px}
+.arr-open span{display:block;font-size:12.5px;color:var(--mocha);line-height:1.4;margin-top:2px}
+.arr-open>svg{margin-left:auto;flex:none;width:18px;height:18px;stroke:var(--mocha);fill:none;stroke-width:1.8}
+.arr-lead{font-size:13.5px;color:var(--mocha);line-height:1.55;margin:0 0 12px}
+.arr-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.arr-chips::-webkit-scrollbar{display:none}
+.arr-chips button{flex:none;height:42px;padding:0 15px;border-radius:999px;background:#fff;border:1px solid rgba(58,48,41,.14);font-size:13px;font-weight:600;white-space:nowrap}
+.arr-chips button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.arr-chips small{opacity:.6;font-weight:400;margin-left:5px;font-size:12px}
+.arr-note{font-size:12.5px;background:var(--sand);border-radius:12px;padding:10px 12px;margin:0 0 14px;line-height:1.5;color:var(--cocoa)}
+.arr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.at{position:relative;background:var(--paper);border-radius:16px;padding:6px 6px 10px;box-shadow:0 1px 0 rgba(58,48,41,.06),0 8px 22px -18px rgba(58,48,41,.4);cursor:grab;-webkit-touch-callout:none}
+.at .ph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--sand)}
+.at .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;pointer-events:none;display:block;-webkit-user-drag:none}
+.at .no{position:absolute;left:7px;top:7px;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:rgba(23,19,16,.8);color:#fff;font-size:12.5px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.at .star{position:absolute;right:1px;top:1px;width:46px;height:46px;display:grid;place-items:center}
+.at .star i{width:32px;height:32px;border-radius:50%;background:rgba(255,253,250,.94);display:grid;place-items:center;box-shadow:0 2px 8px -3px rgba(0,0,0,.35)}
+.at .star svg{width:17px;height:17px;fill:none;stroke:var(--cocoa);stroke-width:1.7;stroke-linejoin:round}
+.at .star.on i{background:var(--ink)}
+.at .star.on svg{fill:#f2c66d;stroke:#f2c66d}
+.at .tg{position:absolute;left:7px;bottom:7px;font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,253,250,.94);color:var(--cocoa)}
+.at .nm{font-size:12.5px;font-weight:600;line-height:1.3;margin:8px 4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.at .pr{font-size:12px;color:var(--mocha);margin:2px 4px 0}
+.at.off .ph img{opacity:.4}
+.at.off .nm,.at.off .pr{opacity:.55}
+.at.sel{outline:2.5px solid var(--ink);outline-offset:2px}
+.at.hole{background:transparent;box-shadow:none;outline:2px dashed rgba(58,48,41,.32);outline-offset:-2px}
+.at.hole>*{opacity:0}
+.at.ghost{position:fixed;z-index:200;margin:0;pointer-events:none;transform:scale(1.05) rotate(1.4deg);box-shadow:0 30px 60px -18px rgba(23,19,16,.6);cursor:grabbing}
+body.arr-dragging,body.arr-dragging *{cursor:grabbing!important}
+.sh-f.arrf{flex-direction:column;gap:8px}
+.arr-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.arr-acts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.arr-acts button{height:46px;border-radius:13px;background:#fff;border:1px solid rgba(58,48,41,.12);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;white-space:nowrap}
+.arr-acts button:disabled{opacity:.35}
+.arr-acts svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.arr-tip{font-size:12.5px;color:var(--mocha);text-align:center;line-height:1.45;padding:2px 4px}
+.sh-f.arrf .save{flex:none;width:100%}
+@media (min-width:720px){.arr-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px}.at .nm{font-size:13px}.arr-acts button{font-size:13.5px}}
+@media (min-width:1100px){
+  .sheet.wide{width:min(1240px,82vw)}
+  .sheet.wide .sh-b{padding:22px 30px 40px}
+  .sheet.wide .arr-chips{margin:0 -30px;padding:2px 30px 14px}
+  .sheet.wide .arr-grid{gap:24px 18px}
+  .sheet.wide .sh-f.arrf{flex-direction:row;align-items:center;gap:12px;padding:16px 30px}
+  .sheet.wide .arr-acts{flex:1}.sheet.wide .arr-acts.two{flex:.7}.sheet.wide .arr-tip{flex:1;text-align:left;font-size:13.5px}
+  .sheet.wide .sh-f.arrf .save{width:200px}
+  .arr-open{padding:16px 18px}.arr-open b{font-size:15.5px}.arr-open span{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -436,9 +490,9 @@ function render(){
 /* ---------- products ---------- */
 function paneProducts(){
   $('#pane').innerHTML=`${st.get('mk_help_off',false)?'':`<div class="box help" id="help"><h3>Πώς δουλεύει</h3><ol><li>Αλλάξτε ό,τι θέλετε: προϊόντα, τιμές, τεμάχια, εκπτώσεις.</li><li>Πατήστε «Προεπισκόπηση» για να δείτε πώς θα φαίνεται.</li><li>Πατήστε «Δημοσίευση». Σε περίπου ένα λεπτό είναι στο κατάστημα.</li></ol><div class="small">Συμβουλή: στο κινητό, πατήστε «Κοινοποίηση» και «Προσθήκη στην οθόνη Αφετηρίας» για να ανοίγει ο πίνακας σαν εφαρμογή.</div><button class="link-btn" id="helpOff">Εντάξει, κρύψτε το</button></div>`}<div class="bar"><input class="search" id="q" placeholder="Αναζήτηση προϊόντος" type="search"><button class="add" id="addP"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Νέο προϊόν</button></div>
-   <div class="hint"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>Σύρετε από τις τελείες για να αλλάξετε τη σειρά στο κατάστημα</div>
+   <button class="arr-open" id="arrOpen"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><div><b>Σειρά στο κατάστημα</b><span>Δείτε τα προϊόντα όπως τα βλέπει η πελάτισσα και σύρετέ τα στη θέση που θέλετε.</span></div><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
    <div class="list" id="list"></div>`;
-  drawList(); $('#q').oninput=drawList; $('#addP').onclick=()=>openEd(null);
+  drawList(); $('#q').oninput=drawList; $('#addP').onclick=()=>openEd(null); $('#arrOpen').onclick=openArrange;
   if($('#helpOff'))$('#helpOff').onclick=()=>{st.set('mk_help_off',true);$('#help').remove()};
 }
 function drawList(){
@@ -473,10 +527,119 @@ function dragList(){
   });
 }
 
+/* ---------- «Σειρά στο κατάστημα»: the shop's order, the way the customer sees it ---------- */
+let arr=null; const ARR_ALL='__all', ARR_NEW='__new', AD={d:null,hold:null,t0:null,lock:0,raf:0,just:false};
+const arrView=()=>D.products.filter(p=>arr.cat===ARR_ALL||(arr.cat===ARR_NEW?p.isNew:p.category===arr.cat));
+const arrLive=p=>p.active!==false&&(p.images||[]).length>0;
+function openArrange(){
+  arr={cat:ARR_ALL,sel:null}; editing=null;
+  $('#shTitle').textContent='Σειρά στο κατάστημα';
+  $('#sheet').classList.add('wide'); $('#shFoot').classList.add('arrf');
+  onSheetClose=()=>{arr=null;$('#shFoot').classList.remove('arrf');setTimeout(()=>{if(!arr)$('#sheet').classList.remove('wide')},600);render()};
+  drawArr(); openSheet();
+}
+function drawArr(){
+  const b=$('#shBody'), y=b.scrollTop, cats=[...new Set(D.products.map(p=>p.category).filter(Boolean))];
+  if(arr.cat!==ARR_ALL&&arr.cat!==ARR_NEW&&!cats.includes(arr.cat))arr.cat=ARR_ALL;
+  const L=arrView(); if(arr.sel&&!L.includes(arr.sel))arr.sel=null;
+  const nNew=D.products.filter(p=>p.isNew&&arrLive(p)).length, cnt=c=>D.products.filter(p=>p.category===c&&arrLive(p)).length;
+  const note=arr.cat===ARR_ALL?'Η σειρά της «Συλλογής»: το Νο 1 φαίνεται πρώτο, πάνω αριστερά. Το αστέρι βάζει ένα προϊόν και στη λωρίδα «Νέες αφίξεις».'
+    :arr.cat===ARR_NEW?`Η λωρίδα «Νέες αφίξεις», στην κορυφή της αρχικής σελίδας. Μπαίνει όποιο προϊόν έχει αστέρι.${nNew<2?' Με λιγότερα από δύο αστέρια, η λωρίδα δείχνει τα 6 πρώτα της συλλογής.':''}`
+    :`Έτσι φαίνονται όταν η πελάτισσα πατήσει «${esc(arr.cat)}».`;
+  let n=0;
+  b.innerHTML=`<p class="arr-lead">Σύρετε ένα προϊόν στη θέση που θέλετε — στο κινητό, κρατήστε το πρώτα πατημένο για μια στιγμή.</p>
+   <div class="arr-chips"><button data-ac="${ARR_ALL}" class="${arr.cat===ARR_ALL?'on':''}">Όλη η συλλογή<small>${D.products.filter(arrLive).length}</small></button><button data-ac="${ARR_NEW}" class="${arr.cat===ARR_NEW?'on':''}">Νέες αφίξεις<small>${nNew}</small></button>${cats.map(c=>`<button data-ac="${esc(c)}" class="${arr.cat===c?'on':''}">${esc(c)}<small>${cnt(c)}</small></button>`).join('')}</div>
+   <div class="arr-note">${note}</div>
+   ${L.length?`<div class="arr-grid" id="arrGrid">${L.map(p=>{const on=arrLive(p), s=stock(p); if(on)n++;
+     return `<div class="at${on?'':' off'}${arr.sel===p?' sel':''}" data-i="${D.products.indexOf(p)}"><div class="ph"><img src="${esc(imgSrc((p.images||[])[0]||''))}" alt="" draggable="false">${on?`<span class="no">${n}</span>`:''}<button class="star${p.isNew?' on':''}" aria-label="${p.isNew?'Βγάλτε το από τις Νέες αφίξεις':'Βάλτε το στις Νέες αφίξεις'}" aria-pressed="${p.isNew?'true':'false'}"><i><svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></i></button>${!on?'<span class="tg">Κρυφό</span>':s<=0?'<span class="tg">Εξαντλήθηκε</span>':''}</div><div class="nm">${esc(p.name)}</div><div class="pr">${onSale(p)?`<s>${eur(p.price)}</s> ${eur(p.sale)}`:eur(p.price)}</div></div>`}).join('')}</div>`
+    :`<div class="empty">${arr.cat===ARR_NEW?'Κανένα προϊόν με αστέρι ακόμη. Πατήστε «Όλη η συλλογή» και μετά το αστέρι στα προϊόντα που θέλετε.':'Δεν υπάρχουν προϊόντα εδώ.'}</div>`}`;
+  b.scrollTop=y;
+  $$('#shBody [data-ac]').forEach(x=>x.onclick=()=>{arr.cat=x.dataset.ac;arr.sel=null;drawArr();$('#shBody').scrollTop=0});
+  const on=$('#shBody .arr-chips .on'); if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  drawArrFoot();
+}
+function drawArrFoot(){
+  const p=arr.sel, f=$('#shFoot'), L=arrView(), a=p?L.indexOf(p):-1, I=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  f.innerHTML=(p?`<div class="arr-acts"><button data-mv="first" ${a<=0?'disabled':''}>${I('M5 5v14M19 6l-7 6 7 6')}Πρώτο</button><button data-mv="-1" ${a<=0?'disabled':''}>${I('M15 5l-7 7 7 7')}Μπροστά</button><button data-mv="1" ${a>=L.length-1?'disabled':''}>Πίσω${I('M9 5l7 7-7 7')}</button><button data-mv="last" ${a>=L.length-1?'disabled':''}>Τέλος${I('M19 5v14M5 6l7 6-7 6')}</button></div>
+    <div class="arr-acts two"><button id="arrStar">${I('M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z')}${p.isNew?'Βγάλτε από Νέες αφίξεις':'Στις Νέες αφίξεις'}</button><button id="arrEye">${I('M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6z')}${p.active===false?'Εμφάνιση στο κατάστημα':'Απόκρυψη'}</button></div>`
+   :`<div class="arr-tip">Πατήστε ένα προϊόν για κουμπιά «Πρώτο · Μπροστά · Πίσω». Στο τέλος πατήστε «Δημοσίευση».</div>`)+`<button class="save" id="arrDone">Έτοιμο</button>`;
+  $('#arrDone').onclick=closeSheet;
+  $$('#shFoot [data-mv]').forEach(x=>x.onclick=()=>{const h=x.dataset.mv;arrMove(p,h==='first'||h==='last'?h:+h)});
+  if(p){$('#arrStar').onclick=()=>arrStar(p);$('#arrEye').onclick=()=>{p.active=p.active===false;save();drawArr();toast(p.active===false?'Κρύφτηκε από το κατάστημα':'Εμφανίζεται ξανά')}}
+}
+function arrStar(p){p.isNew=!p.isNew;save();drawArr();toast(p.isNew?'Μπήκε στις Νέες αφίξεις':'Βγήκε από τις Νέες αφίξεις')}
+/* the view's products keep the same places in the full list; only their order among themselves changes */
+function arrApply(L,N){const slots=L.map(p=>D.products.indexOf(p)).sort((x,y)=>x-y);N.forEach((p,k)=>{D.products[slots[k]]=p});save()}
+function arrMove(p,how){
+  const L=arrView(), a=L.indexOf(p); if(a<0)return;
+  const b=Math.max(0,Math.min(L.length-1,how==='first'?0:how==='last'?L.length-1:a+how)); if(a===b)return;
+  const N=L.slice(); N.splice(a,1); N.splice(b,0,p); arrApply(L,N); drawArr(); if(navigator.vibrate)navigator.vibrate(8);
+  const el=$('#arrGrid .sel'); if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+/* drag: mouse = just drag; finger = hold a moment, then drag (so the page can still scroll) */
+(function(){
+  const grid=()=>$('#arrGrid'), tiles=()=>[...grid().children];
+  function begin(el,x,y){
+    const r=el.getBoundingClientRect(), gh=el.cloneNode(true); gh.classList.remove('sel'); gh.classList.add('ghost');
+    gh.style.cssText=`width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`; document.body.appendChild(gh);
+    el.classList.add('hole'); AD.d={el,gh,ox:x-r.left,oy:y-r.top,x,y,L:arrView()}; document.body.classList.add('arr-dragging');
+    if(navigator.vibrate)navigator.vibrate(10); tick();
+  }
+  function flip(fn){
+    const els=tiles(), r0=els.map(e=>e.getBoundingClientRect()); fn();
+    els.forEach((e,i)=>{if(e===AD.d.el)return;const r1=e.getBoundingClientRect(),dx=r0[i].left-r1.left,dy=r0[i].top-r1.top;if(!dx&&!dy)return;
+      e.style.transition='none';e.style.transform=`translate(${dx}px,${dy}px)`;e.getBoundingClientRect();e.style.transition='transform .24s cubic-bezier(.22,1,.36,1)';e.style.transform=''});
+  }
+  function at(x,y){
+    const d=AD.d; if(!d||!grid())return; d.x=x;d.y=y; d.gh.style.left=(x-d.ox)+'px'; d.gh.style.top=(y-d.oy)+'px';
+    if(performance.now()<AD.lock)return;
+    const els=tiles(), hit=els.find(e=>{if(e===d.el)return false;const r=e.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom});
+    if(!hit)return; const a=els.indexOf(d.el), b=els.indexOf(hit);
+    flip(()=>{if(a<b)hit.after(d.el);else hit.before(d.el)}); AD.lock=performance.now()+210;
+  }
+  function tick(){
+    const d=AD.d; if(!d)return; const sb=$('#shBody'), r=sb.getBoundingClientRect(), m=70; let v=0;
+    if(d.y<r.top+m)v=-(r.top+m-d.y)/5; else if(d.y>r.bottom-m)v=(d.y-(r.bottom-m))/5;
+    if(v){sb.scrollTop+=Math.max(-16,Math.min(16,v));at(d.x,d.y)}
+    AD.raf=requestAnimationFrame(tick);
+  }
+  function end(){
+    clearTimeout(AD.hold);AD.hold=null; const d=AD.d; if(!d)return; AD.d=null; cancelAnimationFrame(AD.raf); document.body.classList.remove('arr-dragging');
+    AD.just=true; setTimeout(()=>{AD.just=false},380);
+    const r=d.el.getBoundingClientRect(); d.gh.style.transition='left .18s,top .18s,transform .18s'; d.gh.style.left=r.left+'px'; d.gh.style.top=r.top+'px'; d.gh.style.transform='none';
+    setTimeout(()=>{d.gh.remove(); if(!arr||!grid())return; d.el.classList.remove('hole');
+      const N=tiles().map(e=>D.products[+e.dataset.i]); if(N.length===d.L.length&&N.some((p,k)=>p!==d.L[k])){arrApply(d.L,N);if(navigator.vibrate)navigator.vibrate(8)} drawArr()},190);
+  }
+  const tileOf=e=>arr&&e.target.closest&&!e.target.closest('button')?e.target.closest('#arrGrid .at'):null;
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button||AD.d)return; const el=tileOf(e); if(!el)return; e.preventDefault(); const x0=e.clientX,y0=e.clientY;
+    const mv=ev=>{if(!AD.d){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<5)return;begin(el,x0,y0)}at(ev.clientX,ev.clientY)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);end()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+  document.addEventListener('touchstart',e=>{
+    if(e.touches.length>1){end();return} const el=tileOf(e); if(!el)return; const t=e.touches[0]; AD.t0={x:t.clientX,y:t.clientY};
+    clearTimeout(AD.hold); AD.hold=setTimeout(()=>{AD.hold=null;if(arr&&el.isConnected)begin(el,AD.t0.x,AD.t0.y)},240);
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    const t=e.touches[0]; if(AD.d){if(e.cancelable)e.preventDefault();at(t.clientX,t.clientY);return}
+    if(AD.hold&&Math.hypot(t.clientX-AD.t0.x,t.clientY-AD.t0.y)>9){clearTimeout(AD.hold);AD.hold=null}
+  },{passive:false});
+  document.addEventListener('touchend',end); document.addEventListener('touchcancel',end);
+  document.addEventListener('contextmenu',e=>{if(arr&&e.target.closest&&e.target.closest('#arrGrid'))e.preventDefault()});
+  document.addEventListener('click',e=>{
+    if(!arr||!e.target.closest)return; const el=e.target.closest('#arrGrid .at'); if(!el)return; if(AD.just||AD.d){e.preventDefault();return}
+    const p=D.products[+el.dataset.i]; if(!p)return;
+    if(e.target.closest('.star')){arrStar(p);return}
+    arr.sel=arr.sel===p?null:p; drawArr();
+  });
+})();
+
 /* ---------- product editor ---------- */
 const CATS=()=>[...new Set(['Φορέματα','Σετ','Ολόσωμες','Πανωφόρια','Μπλούζες','Παντελόνια','Φούστες','Αξεσουάρ',...D.products.map(p=>p.category).filter(Boolean)])];
 function openSheet(){$('#sheet').classList.add('on');$('#scrim').classList.add('on');document.body.style.overflow='hidden';$('#shBody').scrollTop=0}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');document.body.style.overflow='';editing=null}
+let onSheetClose=null;
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');document.body.style.overflow='';editing=null;if(onSheetClose){const f=onSheetClose;onSheetClose=null;f()}}
 let editSnap='';
 function tryClose(){if(editing&&JSON.stringify(editing)!==editSnap)modal('Να χαθούν οι αλλαγές;','Δεν πατήσατε «Αποθήκευση» σε αυτό το προϊόν.','Απόρριψη','Πίσω',closeSheet);else closeSheet()}
 $('#shClose').onclick=tryClose;$('#scrim').onclick=()=>{if($('#qs').classList.contains('on'))closeQS();else tryClose()};
@@ -720,7 +883,7 @@ function paneOrders(){
 /* ---------- visits: anonymous daily totals from the shop (no cookies) ---------- */
 async function drawVisits(){
   if(!$('#visB'))return;
-  if(!OR.vis||Date.now()-(OR.visAt||0)>300000){try{OR.vis=(await api('stats')).days;OR.visAt=Date.now()}catch(e){const b=$('#vis');if(b)b.hidden=true;return}}
+  if(!OR.vis||Date.now()-(OR.visAt||0)>300000){try{const r=await api('stats');if(!r||!Array.isArray(r.days))throw 0;OR.vis=r.days;OR.visAt=Date.now()}catch(e){const b=$('#vis');if(b)b.hidden=true;return}}
   const box=$('#visB');if(!box)return;const R=OR.vr||7,A=OR.vis.slice(-R),sum=k=>A.reduce((x,d)=>x+(+d[k]||0),0);
   const pv=sum('pv'),pd=sum('pd'),atc=sum('atc'),co=sum('co'),or=sum('orders'),mx=Math.max(1,...A.map(d=>d.pv||0));
   const t=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
