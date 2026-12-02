@@ -1,0 +1,1 @@
+{% layout none %}<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>MIKAERAS</title><script>location.replace('/')</script></head><body></body></html>
