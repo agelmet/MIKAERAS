@@ -65,6 +65,106 @@
  },
  "products": [
   {
+   "id": "fur-cuff-coat",
+   "name": "Μπεζ κοντό παλτό με γούνα στα μανίκια",
+   "tagline": "Soft touch, chic look.",
+   "category": "Πανωφόρια",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Κοντό παλτό σε μπεζ, με απαλή γούνα στα μανίκια και ζώνη στη μέση. Ζεσταίνει και δίνει αμέσως κομψό τόνο, είτε με τζιν είτε με ένα πιο βραδινό σύνολο.",
+   "images": [
+    "img/p/fur-cuff-coat-1.webp",
+    "img/p/fur-cuff-coat-2.webp",
+    "img/p/fur-cuff-coat-3.webp"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "sequin-mini-dress",
+   "name": "Κοντό φόρεμα με παγιέτα",
+   "tagline": "Shine all night.",
+   "category": "Φορέματα",
+   "price": 34.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Κοντό αμάνικο φόρεμα σε μαύρο, γεμάτο παγιέτα που λάμπει σε κάθε κίνηση. Με καλσόν και μπότες για τις γιορτινές βραδιές.",
+   "images": [
+    "img/p/sequin-mini-dress-1.webp",
+    "img/p/sequin-mini-dress-2.webp",
+    "img/p/sequin-mini-dress-3.webp",
+    "img/p/sequin-mini-dress-4.webp"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 2
+    }
+   ]
+  },
+  {
+   "id": "white-satin-maxi",
+   "name": "Άσπρο σατέν maxi φόρεμα",
+   "tagline": "Pure elegance.",
+   "category": "Φορέματα",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Μακρύ σατέν φόρεμα σε άσπρο, με λεπτές τιράντες και βολάν στο ντεκολτέ. Πέφτει απαλά στο σώμα και λάμπει διακριτικά, για γιορτινά βράδια και ξεχωριστές περιστάσεις.",
+   "images": [
+    "img/p/white-satin-maxi-1.webp",
+    "img/p/white-satin-maxi-2.webp",
+    "img/p/white-satin-maxi-3.webp"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "burgundy-trousers",
+   "name": "Μπορντό παντελόνι",
+   "tagline": "Colour for every day.",
+   "category": "Παντελόνια",
+   "price": 24.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Ψηλόμεσο μπορντό παντελόνι με στενή γραμμή. Δίνει χρώμα σε κάθε χειμωνιάτικο σύνολο, με ένα πλεκτό, ένα πουκάμισο ή ένα παλτό.",
+   "images": [
+    "img/p/burgundy-trousers-1.webp",
+    "img/p/burgundy-trousers-2.webp"
+   ],
+   "sizes": [
+    {
+     "s": "M",
+     "q": 2
+    }
+   ]
+  },
+  {
    "id": "faux-fur-coat",
    "name": "Παλτό-γούνα",
    "tagline": "Elegance never gets cold.",
@@ -76,18 +176,29 @@
    "stripeLink": "",
    "isNew": true,
    "active": true,
-   "desc": "Μακρύ παλτό σε απαλή γούνα σε ζεστό εκρού, με φαρδύ γιακά και ζώνη στη μέση. Μπαίνει πάνω από το πιο απλό σύνολο και το κάνει αμέσως βραδινό.",
+   "desc": "Μακρύ παλτό σε απαλή γούνα, σε εκρού και σε μαύρο, με φαρδύ γιακά και ζώνη στη μέση. Μπαίνει πάνω από το πιο απλό σύνολο και το κάνει αμέσως βραδινό.",
    "images": [
     "img/p/faux-fur-coat-1.webp",
     "img/p/faux-fur-coat-2.webp",
-    "img/p/faux-fur-coat-3.webp"
+    "img/p/faux-fur-coat-3.webp",
+    "img/p/faux-fur-coat-4.webp",
+    "img/p/faux-fur-coat-5.webp",
+    "img/p/faux-fur-coat-6.webp",
+    "img/p/faux-fur-coat-7.webp"
    ],
    "sizes": [
     {
-     "s": "One size",
-     "q": 3
+     "s": "Εκρού",
+     "q": 3,
+     "img": "img/p/faux-fur-coat-1.webp"
+    },
+    {
+     "s": "Μαύρο",
+     "q": 1,
+     "img": "img/p/faux-fur-coat-4.webp"
     }
-   ]
+   ],
+   "optLabel": "Χρώμα"
   },
   {
    "id": "sheer-maxi-dress",
@@ -348,7 +459,7 @@
   {
    "id": "knit-top",
    "name": "Πλεκτή αμάνικη μπλούζα",
-   "tagline": "Simple. Black. Perfect.",
+   "tagline": "Simple. Soft. Perfect.",
    "category": "Μπλούζες",
    "price": 34.9,
    "sale": null,
@@ -361,16 +472,21 @@
    "images": [
     "img/p/knit-top-1.webp",
     "img/p/knit-top-2.webp",
-    "img/p/knit-top-3.webp"
+    "img/p/knit-top-3.webp",
+    "img/p/knit-top-4.webp",
+    "img/p/knit-top-5.webp",
+    "img/p/knit-top-6.webp"
    ],
    "sizes": [
     {
      "s": "Μαύρο",
-     "q": 2
+     "q": 2,
+     "img": "img/p/knit-top-1.webp"
     },
     {
      "s": "Μπεζ",
-     "q": 2
+     "q": 2,
+     "img": "img/p/knit-top-4.webp"
     }
    ],
    "optLabel": "Χρώμα"

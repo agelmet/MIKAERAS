@@ -1272,6 +1272,8 @@ function renderWish(){
 
 /* ---------- product ---------- */
 let cur=null, curSize=null, curQty=1, gi=0;
+const vImg=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s);return z&&z.img&&p.images.includes(z.img)?z.img:p.images[0]};
+const vGo=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s),i=z&&z.img?p.images.indexOf(z.img):-1;if(i<0)return;const t=$('#galTrack');t.scrollTo({left:t.clientWidth*i,behavior:'smooth'})};
 function openPD(id){
   const p=P.find(x=>x.id===id); if(!p)return; cur=p; gi=0; curQty=1; track('pd'); px('ViewContent',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p),currency:'EUR'});
   const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1?avail[0].s:null;
@@ -1323,7 +1325,7 @@ function updPDState(){
 }
 $('#pdInfo').addEventListener('click',e=>{
   const b=e.target.closest('.size'); if(b){if(b.classList.contains('no')){curSize=null;$$('.size').forEach(x=>x.classList.remove('on'));$('#notify').classList.add('on');$('#stockNote').textContent=`Το ${b.dataset.s} εξαντλήθηκε. Αφήστε το email σας και θα σας ειδοποιήσουμε.`;$('#addBtn').disabled=true;return}
-    curSize=b.dataset.s;$$('.size').forEach(x=>x.classList.toggle('on',x===b));$('.sz-h span').textContent=optL(cur)+': '+curSize;$('#notify').classList.remove('on');updPDState();return}
+    curSize=b.dataset.s;vGo(cur,curSize);$$('.size').forEach(x=>x.classList.toggle('on',x===b));$('.sz-h span').textContent=optL(cur)+': '+curSize;$('#notify').classList.remove('on');updPDState();return}
   const qd=e.target.closest('[data-qd]'); if(qd){curQty=Math.max(1,curQty+ +qd.dataset.qd);if(curSize){const left=qOf(cur,curSize)-bag.filter(i=>i.id===cur.id&&i.s===curSize).reduce((a,i)=>a+i.q,0);if(curQty>left){curQty=Math.max(1,left);toast('Δεν υπάρχουν άλλα κομμάτια σε αυτό το '+optW(cur))}}$('#qN').textContent=curQty;updPDState();return}
   if(e.target.closest('#nGo')){const m=$('#nMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('#nMail').focus();toast('Γράψτε ένα σωστό email');return}
     const to=S().email||'mikaerasproject@gmail.com';location.href=`mailto:${to}?subject=${encodeURIComponent('Ενημερώστε με: '+cur.name+(curSize?' ('+curSize+')':''))}&body=${encodeURIComponent('Θα ήθελα να ενημερωθώ όταν ξαναέρθει το «'+cur.name+'».\nEmail: '+m)}`;toast('Ευχαριστούμε! Θα σας ειδοποιήσουμε')}
@@ -1361,7 +1363,7 @@ function openQA(id){
 }
 function drawQA(){
   const p=qaP;
-  $('#qaBody').innerHTML=`<div class="qa-row"><img src="${esc(p.images[0])}" alt=""><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div></div><div class="sizes" style="margin:14px 0 6px">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${qaS===z.s?' on':''}" data-qs="${esc(z.s)}" ${+z.q>0?'':'disabled'}>${esc(z.s)}</button>`).join('')}</div><div class="stock">${qaS?(qOf(p,qaS)<=2?'<span class="pulse"></span>Μόνο '+qOf(p,qaS)+' σε αυτό το '+optW(p):'Διαθέσιμο'):'Διαλέξτε '+optW(p)}</div><button class="link-u" style="margin:4px 0 8px;font-size:10px" data-pd="${esc(p.id)}">Όλες οι λεπτομέρειες</button>`;
+  $('#qaBody').innerHTML=`<div class="qa-row"><img src="${esc(qaS?vImg(p,qaS):p.images[0])}" alt=""><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div></div><div class="sizes" style="margin:14px 0 6px">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${qaS===z.s?' on':''}" data-qs="${esc(z.s)}" ${+z.q>0?'':'disabled'}>${esc(z.s)}</button>`).join('')}</div><div class="stock">${qaS?(qOf(p,qaS)<=2?'<span class="pulse"></span>Μόνο '+qOf(p,qaS)+' σε αυτό το '+optW(p):'Διαθέσιμο'):'Διαλέξτε '+optW(p)}</div><button class="link-u" style="margin:4px 0 8px;font-size:10px" data-pd="${esc(p.id)}">Όλες οι λεπτομέρειες</button>`;
   $('#qaAdd').disabled=!qaS; $('#qaAdd').textContent=qaS?'Προσθήκη · '+eur(unitPrice(p)):'Διαλέξτε '+optW(p); $('#qaH').textContent=(p.sizes||[]).length>1?'Διαλέξτε '+optW(p):'Γρήγορη προσθήκη';
 }
 $('#qaBody').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(b&&!b.disabled){qaS=b.dataset.qs;drawQA()}});
@@ -1407,7 +1409,7 @@ function renderCart(){
   if(coStep===0){
     $('#cartTitle').textContent=`Το καλάθι σας (${T.items})`;
     body.innerHTML=`<div class="ship">${T.ship===0?(T.freeShipCode?'<b>Δωρεάν αποστολή</b> με τον κωδικό σας.':'<b>Συγχαρητήρια!</b> Έχετε δωρεάν αποστολή.'):`Ακόμη <b>${eur(T.free-T.after)}</b> για δωρεάν αποστολή`}<div class="tr"><i style="width:${Math.min(100,T.after/T.free*100)}%"></i></div></div>
-     <div class="items">${L.map((l,k)=>{const u=unitPrice(l.p);return `<div class="it${justAdded===l.id+'|'+l.s?' new':''}"><img src="${esc(l.p.images[0])}" alt="" data-pd="${esc(l.id)}"><div><div class="n" data-pd="${esc(l.id)}">${esc(l.p.name)}</div><div class="s">${l.s==='One size'?'One size':optL(l.p)+' '+esc(l.s)}${qOf(l.p,l.s)<=2?' · μόνο '+qOf(l.p,l.s)+' διαθέσιμα':''}</div><div class="qty sm" style="margin-top:10px"><button data-cq="-1" data-k="${k}" aria-label="Λιγότερα">−</button><span>${l.q}</span><button data-cq="1" data-k="${k}" aria-label="Περισσότερα">+</button></div></div><div><div class="p">${u<l.p.price?`<s>${eur(l.p.price*l.q)}</s>`:''}${eur(u*l.q)}</div><button class="rm" data-crm="${k}">Αφαίρεση</button></div></div>`}).join('')}</div>
+     <div class="items">${L.map((l,k)=>{const u=unitPrice(l.p);return `<div class="it${justAdded===l.id+'|'+l.s?' new':''}"><img src="${esc(vImg(l.p,l.s))}" alt="" data-pd="${esc(l.id)}"><div><div class="n" data-pd="${esc(l.id)}">${esc(l.p.name)}</div><div class="s">${l.s==='One size'?'One size':optL(l.p)+' '+esc(l.s)}${qOf(l.p,l.s)<=2?' · μόνο '+qOf(l.p,l.s)+' διαθέσιμα':''}</div><div class="qty sm" style="margin-top:10px"><button data-cq="-1" data-k="${k}" aria-label="Λιγότερα">−</button><span>${l.q}</span><button data-cq="1" data-k="${k}" aria-label="Περισσότερα">+</button></div></div><div><div class="p">${u<l.p.price?`<s>${eur(l.p.price*l.q)}</s>`:''}${eur(u*l.q)}</div><button class="rm" data-crm="${k}">Αφαίρεση</button></div></div>`}).join('')}</div>
      ${upsellHTML(L)}
      <div class="cart-extra">${appliedCode?`<div class="applied"><span>Κωδικός <b>${esc(appliedCode.code)}</b> ${T.codeErr?'— '+esc(T.codeErr):(T.freeShipCode?'· δωρεάν αποστολή':'· −'+eur(T.codeAmt))}</span><button id="rmCode">Αφαίρεση</button></div>`:`<div class="code"><input id="codeIn" placeholder="Κωδικός έκπτωσης" autocomplete="off" autocapitalize="characters" aria-label="Κωδικός έκπτωσης"><button id="codeGo">Εφαρμογή</button></div><div class="code-msg" id="codeMsg"></div>`}
      <details class="note"${cust.note?' open':''}><summary>+ Σημείωση για την παραγγελία</summary><textarea id="noteIn" placeholder="π.χ. είναι δώρο, βάλτε κάρτα">${esc(cust.note||'')}</textarea></details></div>`;
