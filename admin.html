@@ -137,6 +137,24 @@ details.adv summary::-webkit-details-marker{display:none}
 .upl svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.4}
 .upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .szimg{width:44px;height:58px;border-radius:10px;border:1px dashed rgba(58,48,41,.3);background:#fff center/cover no-repeat;font-size:9.5px;line-height:1.15;color:#6b5b4c;font-weight:700;padding:2px}.szimg.on{border:2px solid #171310}
+.oh{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);margin:18px 0 6px;font-weight:700}
+.ov{display:grid;grid-template-columns:44px 1fr 40px;gap:10px;align-items:center;padding:6px 0}
+.ov input{border:1px solid rgba(58,48,41,.16);border-radius:10px;padding:10px 11px;font-weight:600;width:100%;font-size:16px;background:#fff}
+.zchips{display:flex;flex-wrap:wrap;gap:8px}
+.zchip{display:flex;align-items:center;background:#fff;border:1px solid rgba(58,48,41,.16);border-radius:12px;padding-left:4px}
+.zchip input{border:0;width:78px;padding:10px 6px;text-align:center;font-weight:600;font-size:16px;background:transparent}
+.zchip button{width:36px;height:42px;font-size:19px;color:var(--taupe)}
+.zquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zquick button{height:36px;padding:0 13px;border-radius:999px;background:var(--cream);font-size:13px;font-weight:600;color:var(--cocoa)}
+.qg{margin:14px 0 2px;font-weight:700;font-size:14.5px}
+.qr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(58,48,41,.08)}
+.qr>span{font-weight:600}
+.hero-pv{display:flex;gap:14px;align-items:flex-end;margin:6px 0 12px}
+.hero-pv figure{margin:0;text-align:center;font-size:11.5px;color:var(--taupe)}
+.hero-pv figcaption{margin-top:6px}
+.hp-ph,.hp-dk{border-radius:14px;overflow:hidden;background:var(--cream);box-shadow:0 10px 24px -14px rgba(23,19,16,.5)}
+.hp-ph{width:104px;height:162px}.hp-dk{width:150px;height:162px}
+.hero-pv img{width:100%;height:100%;object-fit:cover;display:block}
 .sz.c{grid-template-columns:44px 1fr auto 40px}
 .sz{display:grid;grid-template-columns:1fr auto 40px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(58,48,41,.08)}
 .sz input{border:1px solid rgba(58,48,41,.16);border-radius:10px;padding:10px 11px;font-weight:600;width:100%;font-size:16px;background:#fff}
@@ -462,6 +480,7 @@ async function start(){
   if(!base){try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});base=normalize(await r.json())}catch(e){base=normalize({settings:{},products:[]})}}
   const draft=st.get('mk_preview',null);
   D=draft?normalize(draft):JSON.parse(JSON.stringify(base));
+  if(migrateU()){await savePending();save()}
   render();
   const m=location.hash.match(/o=(\d+)/);if(m&&sess()){history.replaceState(null,'',location.pathname);openOrder(+m[1])}
 }
@@ -638,7 +657,7 @@ function arrMove(p,how){
 })();
 
 /* ---------- product editor ---------- */
-const CATS=()=>[...new Set(['Φορέματα','Σετ','Ολόσωμες','Πανωφόρια','Μπλούζες','Παντελόνια','Φούστες','Αξεσουάρ',...D.products.map(p=>p.category).filter(Boolean)])];
+const CATS=()=>[...new Set(['Φορέματα','Σετ','Ολόσωμες','Πανωφόρια','Μπλούζες','Παντελόνια','Φούστες','Αξεσουάρ','Unisex',...D.products.map(p=>p.category).filter(Boolean)])];
 function openSheet(){$('#sheet').classList.add('on');$('#scrim').classList.add('on');document.body.style.overflow='hidden';$('#shBody').scrollTop=0}
 let onSheetClose=null;
 function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');document.body.style.overflow='';editing=null;if(onSheetClose){const f=onSheetClose;onSheetClose=null;f()}}
@@ -649,7 +668,7 @@ $('#shClose').onclick=tryClose;$('#scrim').onclick=()=>{if($('#qs').classList.co
 /* quick stock: the thing she does most — change pieces without opening the whole product */
 let qsI=null;
 function openQS(i){qsI=i;const p=D.products[i];
-  $('#qsBody').innerHTML=`<div class="qs-h"><img src="${esc(imgSrc(p.images[0]||''))}" alt=""><div><b>${esc(p.name)}</b><span>${p.optLabel==='Χρώμα'?'Τεμάχια ανά χρώμα':(p.sizes||[]).length>1?'Τεμάχια ανά μέγεθος':'Τεμάχια'}</span></div></div>${(p.sizes||[]).map((z,k)=>`<div class="qrow"><b>${esc(z.s)}</b><div class="step"><button data-qm="${k}" aria-label="Ένα λιγότερο">−</button><span>${z.q}</span><button data-qp="${k}" aria-label="Ένα περισσότερο">+</button></div></div>`).join('')||'<p class="small">Το προϊόν δεν έχει μεγέθη. Ανοίξτε το για να προσθέσετε.</p>'}<button class="save" id="qsDone">Έτοιμο</button>`;
+  $('#qsBody').innerHTML=`<div class="qs-h"><img src="${esc(imgSrc(p.images[0]||''))}" alt=""><div><b>${esc(p.name)}</b><span>${(p.sizes||[]).some(z=>z.c&&z.z)?'Τεμάχια ανά χρώμα και μέγεθος':p.optLabel==='Χρώμα'?'Τεμάχια ανά χρώμα':(p.sizes||[]).length>1?'Τεμάχια ανά μέγεθος':'Τεμάχια'}</span></div></div>${(p.sizes||[]).map((z,k)=>`<div class="qrow"><b>${esc(z.s)}</b><div class="step"><button data-qm="${k}" aria-label="Ένα λιγότερο">−</button><span>${z.q}</span><button data-qp="${k}" aria-label="Ένα περισσότερο">+</button></div></div>`).join('')||'<p class="small">Το προϊόν δεν έχει μεγέθη. Ανοίξτε το για να προσθέσετε.</p>'}<button class="save" id="qsDone">Έτοιμο</button>`;
   $$('#qsBody [data-qm]').forEach(b=>b.onclick=()=>{const z=p.sizes[+b.dataset.qm];z.q=Math.max(0,(+z.q||0)-1);b.nextElementSibling.textContent=z.q;save();if(navigator.vibrate)navigator.vibrate(6)});
   $$('#qsBody [data-qp]').forEach(b=>b.onclick=()=>{const z=p.sizes[+b.dataset.qp];z.q=(+z.q||0)+1;b.previousElementSibling.textContent=z.q;save();if(navigator.vibrate)navigator.vibrate(6)});
   $('#qsDone').onclick=closeQS;
@@ -681,12 +700,10 @@ function drawEd(){
    <div class="f"><label for="e_desc">Περιγραφή</label><textarea id="e_desc" placeholder="Ύφασμα, εφαρμογή, πώς φοριέται…">${esc(e.desc||'')}</textarea></div></div>
   <div class="box"><h3>Τιμή & προσφορά</h3>
    <div class="two"><div class="f"><label for="e_price">Τιμή (€)</label><input id="e_price" type="number" inputmode="decimal" step="0.01" value="${e.price??''}"></div><div class="f"><label for="e_sale">Τιμή προσφοράς (€)</label><input id="e_sale" type="number" inputmode="decimal" step="0.01" value="${e.sale??''}" placeholder="Κενό = χωρίς"></div></div>
+   <div class="small" style="margin:-4px 0 12px">Για προσφορά γράψτε εδώ τη μειωμένη τιμή (μικρότερη από την κανονική). Στο κατάστημα φαίνεται η κανονική τιμή διαγραμμένη, η νέα τιμή και ετικέτα «−%» στη φωτογραφία, και το κομμάτι βγαίνει στο φίλτρο «Μόνο σε προσφορά». Για να τελειώσει, σβήστε την τιμή προσφοράς ή βάλτε ημερομηνία λήξης.</div>
    <div class="f"><label for="e_ends">Η προσφορά λήγει (προαιρετικό)</label><input id="e_ends" type="datetime-local" value="${toLocalInput(e.saleEnds)}"><div class="small">Στο κατάστημα εμφανίζεται αντίστροφη μέτρηση. Μετά τη λήξη επιστρέφει μόνη της η κανονική τιμή.</div></div>
    <div class="f"><label for="e_badge">Ετικέτα στη φωτογραφία (προαιρετικό)</label><input id="e_badge" value="${esc(e.badge||'')}" placeholder="π.χ. Best seller, Limited"></div></div>
-  <div class="box"><h3>Επιλογές & τεμάχια</h3><div class="d">Όταν μια επιλογή φτάσει στο 0, φαίνεται εξαντλημένη. Μετά από κάθε πώληση τα τεμάχια μειώνονται μόνα τους. Για ένα μόνο μέγεθος αφήστε μία γραμμή «One size».</div>
-   <div class="seg" style="margin:4px 0 12px"><button type="button" data-ol=""${e.optLabel==='Χρώμα'?'':' class="on"'}>Μεγέθη</button><button type="button" data-ol="Χρώμα"${e.optLabel==='Χρώμα'?' class="on"':''}>Χρώματα</button></div>
-   ${e.optLabel==='Χρώμα'&&e.images.length>1?'<div class="small" style="margin:-4px 0 6px">Πατήστε το τετράγωνο δίπλα σε κάθε χρώμα για να διαλέξετε τη φωτογραφία του: όταν η πελάτισσα επιλέξει το χρώμα, το κατάστημα πηγαίνει σε αυτή τη φωτογραφία.</div>':''}${e.sizes.map((z,k)=>`<div class="sz${e.optLabel==='Χρώμα'?' c':''}">${e.optLabel==='Χρώμα'?(z.img&&e.images.includes(z.img)?`<button type="button" class="szimg on" data-zi="${k}" aria-label="Φωτογραφία χρώματος" style="background-image:url('${esc(imgSrc(z.img))}')"></button>`:`<button type="button" class="szimg" data-zi="${k}" aria-label="Φωτογραφία χρώματος">Φωτο­γραφία</button>`):''}<input data-zn="${k}" value="${esc(z.s)}" aria-label="${e.optLabel==='Χρώμα'?'Χρώμα':'Μέγεθος'}" placeholder="${e.optLabel==='Χρώμα'?'π.χ. Μαύρο':'π.χ. M'}"><div class="step"><button data-zm="${k}" aria-label="Λιγότερα">−</button><span>${z.q}</span><button data-zp="${k}" aria-label="Περισσότερα">+</button></div><button class="rmz" data-zr="${k}" aria-label="Αφαίρεση μεγέθους">×</button></div>`).join('')}
-   <button class="addsz" id="addsz">+ Προσθήκη ${e.optLabel==='Χρώμα'?'χρώματος':'μεγέθους'}</button></div>
+  <div class="box" id="optBox"></div>
   <div class="box"><h3>Εμφάνιση</h3>
    <div class="tg"><div><b>Εμφανίζεται στο κατάστημα</b><span>Κλείστε το για να το κρύψετε χωρίς να το σβήσετε</span></div>${swH('e_act',e.active!==false)}</div>
    <div class="tg"><div><b>Στις «Νέες αφίξεις»</b><span>Φαίνεται πρώτο, στην κορυφή</span></div>${swH('e_new',e.isNew)}</div></div>
@@ -699,16 +716,10 @@ function drawEd(){
   $('#e_cat').onchange=ev=>{if(ev.target.value==='__new'){$('#e_catnew').hidden=false;$('#e_catnew').focus()}else{$('#e_catnew').hidden=true;e.category=ev.target.value}};
   $('#e_catnew').oninput=ev=>e.category=ev.target.value.trim();
   $('#e_act').onchange=ev=>e.active=ev.target.checked; $('#e_new').onchange=ev=>e.isNew=ev.target.checked;
-  b.querySelectorAll('[data-zn]').forEach(x=>x.oninput=ev=>e.sizes[+x.dataset.zn].s=ev.target.value.trim());
-  b.querySelectorAll('[data-zi]').forEach(x=>x.onclick=()=>{const z=e.sizes[+x.dataset.zi],L=e.images,i=z.img?L.indexOf(z.img):-1;if(i+1<L.length)z.img=L[i+1];else delete z.img;drawEd()});
-  b.querySelectorAll('[data-zm]').forEach(x=>x.onclick=()=>{const z=e.sizes[+x.dataset.zm];z.q=Math.max(0,(+z.q||0)-1);x.nextElementSibling.textContent=z.q});
-  b.querySelectorAll('[data-zp]').forEach(x=>x.onclick=()=>{const z=e.sizes[+x.dataset.zp];z.q=(+z.q||0)+1;x.previousElementSibling.textContent=z.q});
-  b.querySelectorAll('[data-zr]').forEach(x=>x.onclick=()=>{e.sizes.splice(+x.dataset.zr,1);drawEd()});
-  b.querySelectorAll('[data-ol]').forEach(x=>x.onclick=()=>{if(x.dataset.ol){e.optLabel='Χρώμα';if(e.sizes.length===1&&e.sizes[0].s==='One size')e.sizes[0].s=''}else{delete e.optLabel}drawEd()});
-  $('#addsz').onclick=()=>{if(e.optLabel==='Χρώμα'){e.sizes.push({s:'',q:1});drawEd();return}const next=['XS','S','M','L','XL','One size'].find(s=>!e.sizes.some(z=>z.s===s))||'';e.sizes.push({s:next,q:1});drawEd()};
+  $('#optBox').innerHTML=optHTML(e);bindOpt();
   b.querySelectorAll('[data-x]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();e.images.splice(+x.dataset.x,1);drawEd()});
   $('#file').onchange=async ev=>{const files=[...ev.target.files];if(!files.length)return;toast('Ετοιμάζονται οι φωτογραφίες…');
-    for(const f of files){try{const url=await shrink(f);const path=`img/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path)}catch(err){toast('Μια φωτογραφία δεν διαβάστηκε')}}
+    for(const f of files){try{const url=await shrink(f);const path=`img/p/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path)}catch(err){toast('Μια φωτογραφία δεν διαβάστηκε')}}
     await savePending();ev.target.value='';drawEd();toast('Οι φωτογραφίες προστέθηκαν')};
   dragPhotos(); $('#shBody').scrollTop=y;
 }
@@ -722,7 +733,51 @@ function dragPhotos(){
     };
   });
 }
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=1400;let w=img.naturalWidth,h=img.naturalHeight;if(Math.max(w,h)>M){const r=M/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}
+/* ---------- colours x sizes (9 Dec 2026): a product can have colours, sizes or both; stock is kept per combination ----------
+   stored lines: sizes[] = {s,q[,img]} ; with both dimensions s = "Χρώμα · Μέγεθος" plus c (colour) and z (size), so orders/stock keep working by s */
+const uid=()=>Math.random().toString(36).slice(2,8);
+function optInit(e){if(e._o)return;const L=(e.sizes||[]).filter(z=>z.s),o={cols:[],szs:[],Q:{}};
+  const col=(n,img)=>{let c=o.cols.find(x=>x.n===n);if(!c){c={id:uid(),n,img:img||''};o.cols.push(c)}else if(img&&!c.img)c.img=img;return c};
+  const sz=n=>{let z=o.szs.find(x=>x.n===n);if(!z){z={id:uid(),n};o.szs.push(z)}return z};
+  if(L.length&&L.every(z=>z.c&&z.z))L.forEach(l=>{o.Q[col(l.c,l.img).id+'|'+sz(l.z).id]=+l.q||0});
+  else if(e.optLabel==='Χρώμα')L.forEach(l=>{o.Q[col(l.s,l.img).id+'|x']=+l.q||0});
+  else L.forEach(l=>{o.Q['x|'+sz(l.s).id]=+l.q||0});
+  e._o=o}
+function optDims(o){const cOn=o.cols.length>0,zOn=o.szs.length>0&&!(cOn&&o.szs.length===1&&/^one size$/i.test(String(o.szs[0].n).trim()));return {C:cOn?o.cols:[{id:'x',n:''}],Z:zOn?o.szs:[{id:'x',n:''}],cOn,zOn}}
+const qGet=(o,c,z)=>{const k=c+'|'+z;return k in o.Q?o.Q[k]:1};
+function optBuild(e){const o=e._o;if(!o)return;const {C,Z,cOn,zOn}=optDims(o),out=[],seen=new Set();
+  C.forEach(c=>Z.forEach(z=>{const cn=cOn?String(c.n||'').trim():'',zn=zOn?String(z.n||'').trim():'';if((cOn&&!cn)||(zOn&&!zn))return;
+    const l={s:cn&&zn?cn+' · '+zn:(cn||zn),q:Math.max(0,+qGet(o,c.id,z.id)||0)};if(cn&&zn){l.c=cn;l.z=zn}if(cOn&&c.img&&e.images.includes(c.img))l.img=c.img;
+    if(l.s&&!seen.has(l.s)){seen.add(l.s);out.push(l)}}));
+  e.sizes=out.length?out:[{s:'One size',q:1}];if(cOn&&!zOn)e.optLabel='Χρώμα';else delete e.optLabel}
+function optHTML(e){optInit(e);const o=e._o,{C,Z,cOn,zOn}=optDims(o),hasImg=c=>c.img&&e.images.includes(c.img);
+  const cols=o.cols.map((c,k)=>`<div class="ov"><button type="button" class="szimg${hasImg(c)?' on':''}" data-ci="${k}" aria-label="Φωτογραφία χρώματος"${hasImg(c)?` style="background-image:url('${esc(imgSrc(c.img))}')"`:''}>${hasImg(c)?'':'Φωτο­γραφία'}</button><input data-cn="${k}" value="${esc(c.n)}" placeholder="π.χ. Μαύρο" aria-label="Χρώμα"><button type="button" class="rmz" data-cr="${k}" aria-label="Αφαίρεση χρώματος">×</button></div>`).join('');
+  const szs=o.szs.map((z,k)=>`<span class="zchip"><input data-zn2="${k}" value="${esc(z.n)}" placeholder="π.χ. M" aria-label="Μέγεθος"><button type="button" data-zr2="${k}" aria-label="Αφαίρεση μεγέθους">×</button></span>`).join('');
+  const quick=['XS','S','M','L','XL',...(cOn?[]:['One size'])].filter(n=>!o.szs.some(z=>z.n===n));
+  const row=(c,z)=>{const k=c.id+'|'+z.id;const lab=cOn&&zOn?`<span data-lz="${z.id}">${esc(z.n||'—')}</span>`:cOn?`<span data-lc="${c.id}">${esc(c.n||'—')}</span>`:zOn?`<span data-lz="${z.id}">${esc(z.n||'—')}</span>`:'<span>One size</span>';
+    return `<div class="qr">${lab}<div class="step"><button type="button" data-qm2="${k}" aria-label="Λιγότερα">−</button><span>${qGet(o,c.id,z.id)}</span><button type="button" data-qp2="${k}" aria-label="Περισσότερα">+</button></div></div>`};
+  const stock=C.map(c=>(cOn&&zOn?`<div class="qg" data-lc="${c.id}">${esc(c.n||'—')}</div>`:'')+Z.map(z=>row(c,z)).join('')).join('');
+  return `<h3>Χρώματα, μεγέθη & τεμάχια</h3><div class="d">Βάλτε χρώματα, μεγέθη ή και τα δύο. Όταν ένα κομμάτι έχει και τα δύο, η πελάτισσα διαλέγει πρώτα χρώμα και μετά μέγεθος, και τα τεμάχια μετράνε για κάθε συνδυασμό. Στο 0 φαίνεται εξαντλημένο· μετά από κάθε πώληση μειώνονται μόνα τους.</div>
+   <h4 class="oh">Χρώματα</h4>${o.cols.length&&e.images.length>1?'<div class="small" style="margin:0 0 4px">Πατήστε το τετράγωνο για να διαλέξετε τη φωτογραφία κάθε χρώματος.</div>':''}${cols||'<div class="small">Κανένα — αν το κομμάτι έχει ένα χρώμα, αφήστε το κενό.</div>'}<button type="button" class="addsz" id="addC">+ Προσθήκη χρώματος</button>
+   <h4 class="oh">Μεγέθη</h4><div class="zchips">${szs||'<div class="small">Κανένα — αν είναι one size, αφήστε το κενό.</div>'}</div><div class="zquick">${quick.map(n=>`<button type="button" data-zq="${esc(n)}">+ ${esc(n)}</button>`).join('')}<button type="button" data-zq="">+ Άλλο</button></div>
+   <h4 class="oh">Τεμάχια</h4>${stock}`}
+function bindOpt(){const e=editing,o=e._o,box=$('#optBox');if(!box||!o)return;
+  const redraw=focus=>{const y=$('#shBody').scrollTop;box.innerHTML=optHTML(e);bindOpt();$('#shBody').scrollTop=y;if(focus){const i=box.querySelector(focus);if(i)i.focus()}};
+  box.querySelectorAll('[data-cn]').forEach(x=>x.oninput=ev=>{const c=o.cols[+x.dataset.cn];c.n=ev.target.value;box.querySelectorAll(`[data-lc="${c.id}"]`).forEach(l=>l.textContent=c.n.trim()||'—')});
+  box.querySelectorAll('[data-zn2]').forEach(x=>x.oninput=ev=>{const z=o.szs[+x.dataset.zn2];z.n=ev.target.value;box.querySelectorAll(`[data-lz="${z.id}"]`).forEach(l=>l.textContent=z.n.trim()||'—')});
+  box.querySelectorAll('[data-ci]').forEach(x=>x.onclick=()=>{const c=o.cols[+x.dataset.ci],L=e.images,i=c.img?L.indexOf(c.img):-1;c.img=i+1<L.length?L[i+1]:'';redraw()});
+  box.querySelectorAll('[data-cr]').forEach(x=>x.onclick=()=>{o.cols.splice(+x.dataset.cr,1);redraw()});
+  box.querySelectorAll('[data-zr2]').forEach(x=>x.onclick=()=>{o.szs.splice(+x.dataset.zr2,1);redraw()});
+  box.querySelectorAll('[data-qm2]').forEach(x=>x.onclick=()=>{const k=x.dataset.qm2,[c,z]=k.split('|');o.Q[k]=Math.max(0,(+qGet(o,c,z)||0)-1);x.nextElementSibling.textContent=o.Q[k]});
+  box.querySelectorAll('[data-qp2]').forEach(x=>x.onclick=()=>{const k=x.dataset.qp2,[c,z]=k.split('|');o.Q[k]=(+qGet(o,c,z)||0)+1;x.previousElementSibling.textContent=o.Q[k]});
+  $('#addC').onclick=()=>{o.cols.push({id:uid(),n:'',img:''});redraw(`[data-cn="${o.cols.length-1}"]`)};
+  box.querySelectorAll('[data-zq]').forEach(x=>x.onclick=()=>{o.szs.push({id:uid(),n:x.dataset.zq});redraw(x.dataset.zq?'':`[data-zn2="${o.szs.length-1}"]`)});
+}
+/* photos added before 9 Dec were named img/u-… — the publishing service only takes img/p/…, so move them */
+function migrateU(){const map={};Object.keys(pending).forEach(k=>{if(/^img\/u-/.test(k)){const n=k.replace(/^img\/u-/,'img/p/u-');map[k]=n;pending[n]=pending[k];delete pending[k]}});
+  if(!Object.keys(map).length||!D)return false;const fx=v=>map[v]||v;
+  (D.products||[]).forEach(p=>{p.images=(p.images||[]).map(fx);(p.sizes||[]).forEach(z=>{if(z.img)z.img=fx(z.img)})});if(D.settings&&D.settings.hero)D.settings.hero=fx(D.settings.hero);return true}
+function shrink(file,M0){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=M0||1400;let w=img.naturalWidth,h=img.naturalHeight;if(Math.max(w,h)>M){const r=M/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r)}
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);let d=c.toDataURL('image/webp',.84);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.86);res(d)};img.onerror=rej;img.src=u})}
 function saveEd(){
   const e=editing;
@@ -732,8 +787,9 @@ function saveEd(){
   if(e.sale&&e.sale>=e.price)return toast('Η τιμή προσφοράς πρέπει να είναι μικρότερη από την κανονική');
   if(!e.category)return toast('Διαλέξτε κατηγορία');
   if(e.stripeLink&&!/^https:\/\/(buy|checkout)\.stripe\.com\//.test(e.stripeLink))return toast('Ο σύνδεσμος Stripe πρέπει να ξεκινά με https://buy.stripe.com/');
+  optBuild(e); delete e._o;
   e.sizes=e.sizes.filter(z=>z.s); if(!e.sizes.length)e.sizes=[{s:'One size',q:1}];
-  e.sizes.forEach(z=>{if(z.img&&(e.optLabel!=='Χρώμα'||!e.images.includes(z.img)))delete z.img});
+  e.sizes.forEach(z=>{if(z.img&&!e.images.includes(z.img))delete z.img});
   if(!e.sale){e.sale=null;e.saleEnds=''}
   const i=e._i, isNew=e._new; delete e._i; delete e._new;
   if(isNew){let id=slug(e.name),n=2;while(D.products.some(p=>p.id===id))id=slug(e.name)+'-'+(n++);e.id=id;D.products.unshift(e)}else D.products[i]=e;
@@ -783,9 +839,19 @@ function paneDiscounts(){
 }
 
 /* ---------- settings ---------- */
+function bindHero(){const s=D.settings,f=$('#hFile');if(!f)return;
+  f.onchange=async ev=>{const file=ev.target.files[0];if(!file)return;toast('Ετοιμάζεται η φωτογραφία…');
+    try{const url=await shrink(file,1800);const path=`img/p/hero-${Date.now().toString(36)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==s.hero)delete pending[k]});pending[path]=url;s.hero=path;await savePending();save();render();toast('Η φωτογραφία μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast('Η φωτογραφία δεν διαβάστηκε')}};
+  $$('#hPos [data-hp]').forEach(b=>b.onclick=()=>{s.heroPos=b.dataset.hp;save();$$('#hPos button').forEach(x=>x.classList.toggle('on',x===b));$$('.hero-pv img').forEach(i=>i.style.objectPosition=s.heroPos)});
+  if($('#hReset'))$('#hReset').onclick=()=>{delete s.hero;delete s.heroPos;save();render();toast('Επιστρέψαμε στην αρχική φωτογραφία · πατήστε «Δημοσίευση»')};
+}
 function paneSettings(){
   const s=D.settings, pay=s.payments;
   $('#pane').innerHTML=`
+  <div class="box"><h3>Κεντρική φωτογραφία</h3><div class="d">Η μεγάλη φωτογραφία που βλέπει κανείς μόλις μπαίνει στο κατάστημα. Καλύτερα κάθετη και καθαρή. Με τη «Θέση» διαλέγετε ποιο κομμάτι της φωτογραφίας φαίνεται στο κινητό.</div>
+   <div class="hero-pv"><figure><div class="hp-ph"><img src="${esc(s.hero?imgSrc(s.hero):'img/hero-2.webp')}" alt="" style="object-position:${esc(s.heroPos||'50% 50%')}"></div><figcaption>Κινητό</figcaption></figure><figure><div class="hp-dk"><img src="${esc(s.hero?imgSrc(s.hero):'img/hero-2.webp')}" alt="" style="object-position:${esc(s.heroPos||'50% 50%')}"></div><figcaption>Υπολογιστής</figcaption></figure></div>
+   <div class="f"><label>Θέση στο κινητό</label><div class="seg" id="hPos">${[['50% 15%','Πάνω'],['50% 50%','Κέντρο'],['50% 85%','Κάτω']].map(([v,l])=>`<button type="button" data-hp="${v}" class="${(s.heroPos||'50% 50%')===v?'on':''}">${l}</button>`).join('')}</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pill" style="cursor:pointer;display:inline-flex;align-items:center">Αλλαγή φωτογραφίας<input type="file" accept="image/*" id="hFile" hidden></label>${s.hero?'<button class="pill" id="hReset">Επαναφορά αρχικής</button>':''}</div>${s.hero&&pending[s.hero]?'<div class="small" style="margin-top:8px">Νέα φωτογραφία — πατήστε «Δημοσίευση» για να μπει στο κατάστημα.</div>':''}</div>
   <div class="box"><h3>Αποστολή</h3><div class="d">Ο πελάτης διαλέγει τρόπο αποστολής στο καλάθι.</div>
    <div class="f"><label for="s1">Δωρεάν αποστολή από (€)</label><input type="number" inputmode="decimal" id="s1" value="${s.freeShipping??69}"></div>
    ${s.shippingMethods.map((m,k)=>`<div class="shm"><div class="tg" style="padding-top:4px"><div><b>${esc(m.name||'Νέος τρόπος')}</b><span>${eur(m.price)} · ${esc(m.days||'')} εργάσιμες</span></div>${swH('smA'+k,m.active!==false)}</div>
@@ -808,7 +874,7 @@ function paneSettings(){
   <div class="box"><h3>Στοιχεία καταστήματος</h3><div class="f"><label for="s5">Email παραγγελιών & επικοινωνίας</label><input id="s5" type="email" value="${esc(s.email||'')}"></div><div class="f"><label for="s6">Στοιχεία επιχείρησης (για τους όρους)</label><textarea id="s6" placeholder="Επωνυμία, ΑΦΜ, ΔΟΥ, διεύθυνση — τα ζητά ο νόμος για τα e-shop">${esc(s.legal||'')}</textarea></div><div class="f"><label for="s7">ΦΠΑ % (για το αρχείο του λογιστή · 0 αν έχετε απαλλαγή)</label><input id="s7" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(s.vat??24)}"></div></div>
   <div class="box"><h3>Συσκευή</h3><div class="d">Αν κάτι μπερδευτεί, ακυρώστε όσες αλλαγές δεν έχετε δημοσιεύσει.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="reset">Ακύρωση αλλαγών</button>${st.get('mk_gh','')?'<button class="pill" id="unkey">Αποσύνδεση δημοσίευσης</button>':''}<button class="pill" id="logout">Έξοδος</button>${sess()?'<button class="pill" id="newCode">Νέος κωδικός εισόδου</button>':''}</div></div>`;
   const num=(id,fn)=>$('#'+id).oninput=e=>{fn(+e.target.value||0);save()};
-  num('s1',v=>s.freeShipping=v); num('pF',v=>pay.codFee=v);
+  num('s1',v=>s.freeShipping=v); num('pF',v=>pay.codFee=v); bindHero();
   const one=()=>['card','iris','cod'].some(k=>pay[k]);
   $('#pI').onchange=e=>{pay.iris=e.target.checked;if(!one()){pay.iris=true;e.target.checked=true;toast('Χρειάζεται τουλάχιστον ένας τρόπος πληρωμής')}else if(!pay.iris)toast('Προσοχή: ο νόμος ζητά να δέχεστε IRIS');save()};
   $('#pIid').oninput=e=>{pay.irisId=e.target.value.trim();save()}; $('#pIn').oninput=e=>{pay.irisName=e.target.value.trim();save()};
@@ -1030,7 +1096,8 @@ async function publish(){
     const remote=await gh('products.json'); let liveD=null;
     if(remote){try{liveD=JSON.parse(decodeURIComponent(escape(atob(remote.content.replace(/\n/g,'')))))}catch(e){}}
     if(liveD&&base){D.products.forEach(p=>{const bp=(base.products||[]).find(x=>x.id===p.id), lp=(liveD.products||[]).find(x=>x.id===p.id);if(!bp||!lp)return;p.sizes.forEach(z=>{const bz=bp.sizes.find(x=>x.s===z.s), lz=lp.sizes.find(x=>x.s===z.s);if(bz&&lz&&+lz.q<+bz.q){const sold=+bz.q-+lz.q;z.q=Math.max(0,+z.q-sold)}})})}
-    const used=new Set(D.products.flatMap(p=>p.images)); const imgs=Object.entries(pending).filter(([p])=>used.has(p));
+    if(migrateU()){await savePending();save()}
+    const used=new Set([...D.products.flatMap(p=>p.images),(D.settings||{}).hero].filter(Boolean)); const imgs=Object.entries(pending).filter(([p])=>used.has(p));
     for(let k=0;k<imgs.length;k++){const [path,data]=imgs[k];$('#pubT').textContent=`Ανεβαίνουν οι φωτογραφίες ${k+1}/${imgs.length}…`;$('#pubS').textContent='Μην κλείσετε τη σελίδα';await putFile(path,data.split(',')[1],'Νέα φωτογραφία προϊόντος')}
     $('#pubT').textContent='Δημοσίευση…';$('#pubS').textContent='Σχεδόν έτοιμο';
     await putFile('products.json',b64(JSON.stringify(D,null,1)),'Ενημέρωση καταστήματος από τον πίνακα');
@@ -1039,7 +1106,7 @@ async function publish(){
   }catch(err){
     if(err.status===401&&!st.get('mk_gh','')){modal('Η σύνδεση έληξε','Μπείτε ξανά με τον κωδικό σας και πατήστε «Δημοσίευση». Οι αλλαγές σας δεν χάθηκαν.','Εντάξει',null,gate)}
     else if(err.status===401||err.status===403){localStorage.removeItem('mk_gh');modal('Το κλειδί δεν δούλεψε','Ελέγξτε ότι το αντιγράψατε σωστά ή ζητήστε μας νέο. Οι αλλαγές σας δεν χάθηκαν.','Εντάξει')}
-    else modal('Δεν ολοκληρώθηκε','Ελέγξτε τη σύνδεση στο ίντερνετ και πατήστε ξανά «Δημοσίευση». Οι αλλαγές σας δεν χάθηκαν.','Εντάξει');
+    else modal('Δεν ολοκληρώθηκε',(err&&err.status?`${esc(err.message||'')} (κωδ. ${err.status}).<br>`:'Δεν ήρθε απάντηση — ελέγξτε τη σύνδεση στο ίντερνετ.<br>')+'Πατήστε ξανά «Δημοσίευση» — οι αλλαγές σας δεν χάθηκαν. Αν ξανασυμβεί, στείλτε μας μια φωτογραφία αυτού του μηνύματος.','Εντάξει');
   }finally{btn.disabled=false;btn.textContent='Δημοσίευση';$('#pubT').textContent='Έχετε αλλαγές';$('#pubS').textContent='Πατήστε «Δημοσίευση» για να φανούν στο κατάστημα';updPub()}
 }
 addEventListener('beforeunload',e=>{if(D&&dirty()&&Object.keys(pending).length){e.preventDefault();e.returnValue=''}});
