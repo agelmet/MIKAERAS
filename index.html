@@ -778,7 +778,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 
 <main>
 <section class="hero" aria-label="Αρχή">
-  <div class="hero-media"><div class="ph-in" id="heroPh"><img src="img/hero-2.webp" srcset="img/hero-2-m.webp 860w, img/hero-2.webp 1400w" sizes="(min-width:1024px) 50vw, 100vw" alt="MIKAERAS — Fashion is a feeling" fetchpriority="high" decoding="async"></div><span class="hero-edge">Athens · Winter 2026</span></div>
+  <div class="hero-media"><div class="ph-in" id="heroPh"><img src="img/hero-2.webp" srcset="img/hero-2-m.webp 860w, img/hero-2.webp 1400w" sizes="(min-width:1024px) 50vw, 100vw" alt="MIKAERAS — Fashion is a feeling" fetchpriority="high" decoding="async"></div><script>try{var mkH=JSON.parse(localStorage.getItem("mk_hero")||"null"),mkI=document.querySelector("#heroPh img");if(mkH&&mkH.s&&!/[?&]preview=1/.test(location.search)){mkI.removeAttribute("srcset");mkI.src=mkH.s;if(mkH.p)mkI.style.objectPosition=mkH.p}}catch(e){}</script><span class="hero-edge">Athens · Winter 2026</span></div>
   <div class="hero-copy">
     <div class="eyebrow">Νέα συλλογή · Χειμώνας 2026</div>
     <h1><span class="ln"><span>Fashion is</span></span><span class="ln"><span><em>a feeling.</em></span></span></h1>
@@ -837,7 +837,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 <section style="padding:0 var(--pad)">
   <div class="promise rv-tilt">
     <div><svg viewBox="0 0 32 32"><path d="M3 9h17v13H3zM20 13h5l4 4v5h-9"/><circle cx="8" cy="23.5" r="2.5"/><circle cx="24" cy="23.5" r="2.5"/></svg><b>Δωρεάν αποστολή</b><span id="prShip">Για αγορές άνω των 69€, σε όλη την Ελλάδα</span></div>
-    <div><svg viewBox="0 0 32 32"><path d="M6 12a10 10 0 1 1 1.5 9.5"/><path d="M6 5v7h7"/></svg><b>Επιστροφή σε 14 ημέρες</b><span>Αλλάξατε γνώμη; Το επιστρέφετε εύκολα</span></div>
+    <div><svg viewBox="0 0 32 32"><path d="M6 12a10 10 0 1 1 1.5 9.5"/><path d="M6 5v7h7"/></svg><b>Αλλαγή σε 14 ημέρες</b><span>Δεν σας έκανε; Το αλλάζετε εύκολα</span></div>
     <div><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="17" rx="3"/><path d="M4 13h24M9 20h5"/></svg><b>Ασφαλής πληρωμή</b><span>Κάρτα, IRIS, Apple Pay ή Google Pay</span></div>
     <div><svg viewBox="0 0 32 32"><path d="M5 11l11-6 11 6v10l-11 6-11-6z"/><path d="M5 11l11 6 11-6M16 17v10"/></svg><b>Αντικαταβολή</b><span>Πληρώνετε όταν το παραλάβετε</span></div>
   </div>
@@ -1052,7 +1052,7 @@ if(seen||IS_LOCAL_PREVIEW){intro.remove();ready()}else{
 function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open('mk_admin',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>res(null);r.onsuccess=()=>{try{const g=r.result.transaction('kv').objectStore('kv').get(k);g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
 async function load(){
   const prev=IS_LOCAL_PREVIEW&&store.get('mk_preview',null);
-  if(prev){D=prev;const pend=(await idbGet('imgs'))||store.get('mk_admin_imgs',{});D.products.forEach(p=>p.images=(p.images||[]).map(i=>pend[i]||i))}
+  if(prev){D=prev;const pend=(await idbGet('imgs'))||store.get('mk_admin_imgs',{});D.products.forEach(p=>{p.images=(p.images||[]).map(i=>pend[i]||i);(p.sizes||[]).forEach(z=>{if(z.img)z.img=pend[z.img]||z.img})});if(D.settings&&D.settings.hero)D.settings.hero=pend[D.settings.hero]||D.settings.hero}
   else{try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});D=await r.json()}catch(e){D={settings:{},products:[]}}}
   P=(D.products||[]).filter(p=>p.active!==false&&p.images&&p.images.length);
   bag=bag.filter(i=>P.some(p=>p.id===i.id));
@@ -1094,7 +1094,7 @@ function card(p,i){
   const st=stockOf(p), sold=st<=0, u=unitPrice(p);
   const b=[];
   if(!sold){if(p.badge)b.push(`<span class="bdg dark">${esc(p.badge)}</span>`);if(u<p.price)b.push(`<span class="bdg sale">−${Math.round((1-u/p.price)*100)}%</span>`);if(p.isNew&&!p.badge)b.push('<span class="bdg">Νέο</span>');if(st===1)b.push('<span class="bdg dark">Τελευταίο κομμάτι</span>')}
-  const sz=(p.sizes||[]).map(z=>`<i class="${+z.q>0?'':'no'}">${esc(z.s)}</i>`).join('');
+  const sz=(dim2(p)?dZ(p).map(z=>({s:z,q:zQ(p,null,z)})):(p.sizes||[])).map(z=>`<i class="${+z.q>0?'':'no'}">${esc(z.s)}</i>`).join('');
   return `<article class="card${sold?' sold':''}" data-id="${esc(p.id)}" style="transition-delay:${(i%4)*70}ms">
    <div class="ph" data-pd="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"><div class="badges">${b.join('')}</div>
     <img class="a" src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.images[1]?`<img class="b" src="${esc(p.images[1])}" alt="" loading="lazy">`:''}
@@ -1112,8 +1112,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'){const pd=e.target.cl
 
 /* ---------- render ---------- */
 let filt={cat:'Όλα',sort:'rec',sizes:[],avail:false,sale:false};
+function applyHero(){const im=$('#heroPh img');if(!im)return;const s=S(),h=s.hero||'';
+  if(!im.dataset.def){im.dataset.def=im.getAttribute('src');im.dataset.defset=im.getAttribute('srcset')||''}
+  if(h){if(im.getAttribute('src')!==h){im.removeAttribute('srcset');im.src=h}}
+  else if(im.getAttribute('src')!==im.dataset.def){im.src=im.dataset.def;if(im.dataset.defset)im.setAttribute('srcset',im.dataset.defset)}
+  im.style.objectPosition=h&&s.heroPos?s.heroPos:'';
+  if(!IS_LOCAL_PREVIEW)store.set('mk_hero',h?{s:h,p:s.heroPos||''}:null)}
 function renderAll(){
-  renderAnn();
+  renderAnn(); applyHero();
   const s=S();
   $('#prShip').textContent=`Για αγορές άνω των ${eur(s.freeShipping??69)}, σε όλη την Ελλάδα`;
   if(s.email){$('#fMail').href='mailto:'+s.email;$('#fMail').textContent=s.email}
@@ -1136,7 +1142,7 @@ document.addEventListener('click',e=>{
 function syncChips(){$$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.chip===filt.cat));const t=$('#catSelT');if(t)t.textContent=filt.cat==='Όλα'?'Όλα τα κομμάτια':filt.cat}
 function filtered(){
   let L=P.filter(p=>filt.cat==='Όλα'||p.category===filt.cat);
-  if(filt.sizes.length)L=L.filter(p=>(p.sizes||[]).some(z=>filt.sizes.includes(z.s)&&+z.q>0));
+  if(filt.sizes.length)L=L.filter(p=>(p.sizes||[]).some(z=>filt.sizes.includes(z.z||z.s)&&+z.q>0));
   if(filt.avail)L=L.filter(p=>stockOf(p)>0);
   if(filt.sale)L=L.filter(onSale);
   const idx=p=>P.indexOf(p);
@@ -1159,7 +1165,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#clrF')){filt={cat:'�
 let ftmp=null;
 $('#fBtn').onclick=$('#catSel').onclick=()=>{ftmp=JSON.parse(JSON.stringify(filt));drawF();openP('filters')};
 function drawF(){
-  const sizes=[...new Set(P.filter(p=>optL(p)==='Μέγεθος').flatMap(p=>(p.sizes||[]).map(z=>z.s)))];
+  const sizes=[...new Set(P.filter(p=>optL(p)==='Μέγεθος').flatMap(p=>(p.sizes||[]).map(z=>z.z||z.s)))];
   const cats=['Όλα',...new Set(P.map(p=>p.category).filter(Boolean))];
   $('#fBody').innerHTML=`<div class="fgroup"><h4>Κατηγορία</h4><div class="cat-list">${cats.map(c=>`<button class="${ftmp.cat===c?'on':''}" data-fc="${esc(c)}">${esc(c)}<span><small>${c==='Όλα'?P.length:P.filter(p=>p.category===c).length}</small><i></i></span></button>`).join('')}</div></div>
    <div class="fgroup"><h4>Ταξινόμηση</h4><div class="opts">${[['rec','Προτεινόμενα'],['new','Νεότερα'],['lo','Τιμή: χαμηλή → υψηλή'],['hi','Τιμή: υψηλή → χαμηλή']].map(([k,t])=>`<button class="opt${ftmp.sort===k?' on':''}" data-fs="${k}">${t}</button>`).join('')}</div></div>
@@ -1271,12 +1277,17 @@ function renderWish(){
 }
 
 /* ---------- product ---------- */
-let cur=null, curSize=null, curQty=1, gi=0;
+let cur=null, curSize=null, curQty=1, gi=0, curC=null, curZ=null;
+const dim2=p=>!!p&&(p.sizes||[]).length>0&&p.sizes.every(z=>z.c&&z.z);
+const dC=p=>[...new Set(p.sizes.map(z=>z.c))], dZ=p=>[...new Set(p.sizes.map(z=>z.z))], dL=(p,c,z)=>p.sizes.find(x=>x.c===c&&x.z===z);
+const cQ=(p,c)=>p.sizes.filter(x=>x.c===c).reduce((a,x)=>a+(+x.q||0),0);
+const zQ=(p,c,z)=>c?(+((dL(p,c,z)||{}).q)||0):p.sizes.filter(x=>x.z===z).reduce((a,x)=>a+(+x.q||0),0);
 const vImg=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s);return z&&z.img&&p.images.includes(z.img)?z.img:p.images[0]};
 const vGo=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s),i=z&&z.img?p.images.indexOf(z.img):-1;if(i<0)return;const t=$('#galTrack');t.scrollTo({left:t.clientWidth*i,behavior:'smooth'})};
 function openPD(id){
   const p=P.find(x=>x.id===id); if(!p)return; cur=p; gi=0; curQty=1; track('pd'); px('ViewContent',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p),currency:'EUR'});
-  const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1?avail[0].s:null;
+  const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1?avail[0].s:null; curC=curZ=null;
+  if(dim2(p)){const r=dAuto(p,null,null);curC=r.c;curZ=r.z;curSize=r.s}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12); store.set('mk_recent',recent);
   $('#galTrack').innerHTML=p.images.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} — φωτογραφία ${i+1}" data-z="${i}">`).join('');
   $('#galTrack').scrollLeft=0;
@@ -1290,7 +1301,14 @@ function openPD(id){
   if(stack.includes('qa'))closeP('qa');
   openP('pd'); history.replaceState(null,'','#'+encodeURIComponent(id));
 }
-const optL=p=>p&&p.optLabel==='Χρώμα'?'Χρώμα':'Μέγεθος', optW=p=>optL(p)==='Χρώμα'?'χρώμα':'μέγεθος';
+const optL=p=>p&&p.optLabel==='Χρώμα'?'Χρώμα':'Μέγεθος', optW=p=>dim2(p)?(((p===qaP?qaC:null)||(p===cur?curC:null))?'μέγεθος':'χρώμα'):(optL(p)==='Χρώμα'?'χρώμα':'μέγεθος');
+/* products with colours AND sizes: lines carry c + z, s = "c · z" (9 Dec 2026) */
+function dAuto(p,c,z){const ac=dC(p).filter(x=>cQ(p,x)>0);if(!c&&ac.length===1)c=ac[0];if(c&&z&&zQ(p,c,z)<=0)z=null;
+  if(c&&!z){const az=dZ(p).filter(x=>zQ(p,c,x)>0);if(az.length===1)z=az[0]}const l=c&&z&&dL(p,c,z);return {c,z,s:l&&+l.q>0?l.s:null}}
+function d2HTML(p,c,z,a){return `<div class="sz-h"><span>Χρώμα${c?': '+esc(c):''}</span></div><div class="sizes">${dC(p).map(x=>`<button class="size${cQ(p,x)>0?'':' no'}${c===x?' on':''}" data-${a}c="${esc(x)}" aria-label="Χρώμα ${esc(x)}${cQ(p,x)>0?'':' — εξαντλήθηκε'}">${esc(x)}</button>`).join('')}</div>
+   <div class="sz-h" style="margin-top:14px"><span>Μέγεθος${z?': '+esc(z):''}</span>${a==='o'?'<button class="link-u" data-legal="sizes" style="font-size:10px">Οδηγός μεγεθών</button>':''}</div><div class="sizes">${dZ(p).map(x=>`<button class="size${zQ(p,c,x)>0?'':' no'}${z===x?' on':''}" data-${a}z="${esc(x)}" aria-label="Μέγεθος ${esc(x)}${zQ(p,c,x)>0?'':' — εξαντλήθηκε'}">${esc(x)}</button>`).join('')}</div>`}
+function pickHTML(p){return dim2(p)?d2HTML(p,curC,curZ,'o'):`<div class="sz-h"><span>${optL(p)}${curSize?': '+esc(curSize):''}</span>${optL(p)==='Μέγεθος'&&(p.sizes||[]).length>1?'<button class="link-u" data-legal="sizes" style="font-size:10px">Οδηγός μεγεθών</button>':''}</div>
+   <div class="sizes">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${curSize===z.s?' on':''}" data-s="${esc(z.s)}" aria-label="${optL(p)} ${esc(z.s)}${+z.q>0?'':' — εξαντλήθηκε'}">${esc(z.s)}</button>`).join('')}</div>`}
 function drawInfo(){
   const p=cur, st=stockOf(p), u=unitPrice(p), end=saleEndOf(p), qd=S().qtyDiscount;
   const rel=P.filter(x=>x.id!==p.id&&stockOf(x)>0).sort((a,b)=>(b.category===p.category)-(a.category===p.category)).slice(0,6);
@@ -1298,14 +1316,13 @@ function drawInfo(){
    <div class="pd-price"><span class="price">${priceHTML(p)}</span>${u<p.price?`<span class="save-tag">Κερδίζετε ${eur(p.price-u)}</span>`:''}</div>
    ${end?`<div class="timer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Η προσφορά λήγει σε <b data-cd2="${esc(end)}">${fmtLeft(new Date(end)-now())}</b></div>`:''}
    ${qd&&qd.active?`<div class="qtip">Πάρτε <b>${qd.min}+ κομμάτια</b> και έχετε <b>−${qd.percent}%</b> αυτόματα.</div>`:''}
-   <div class="sz-h"><span>${optL(p)}${curSize?': '+esc(curSize):''}</span>${optL(p)==='Μέγεθος'&&(p.sizes||[]).length>1?'<button class="link-u" data-legal="sizes" style="font-size:10px">Οδηγός μεγεθών</button>':''}</div>
-   <div class="sizes">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${curSize===z.s?' on':''}" data-s="${esc(z.s)}" aria-label="${optL(p)} ${esc(z.s)}${+z.q>0?'':' — εξαντλήθηκε'}">${esc(z.s)}</button>`).join('')}</div>
+   <div id="pick">${pickHTML(p)}</div>
    <div class="stock" id="stockNote"></div>
    <div class="notify" id="notify"><input type="email" id="nMail" placeholder="Το email σας" autocomplete="email"><button id="nGo">Ενημερώστε με</button></div>
    <div class="qtyrow" id="qtyRow"><div class="qty"><button data-qd="-1" aria-label="Λιγότερα">−</button><span id="qN">${curQty}</span><button data-qd="1" aria-label="Περισσότερα">+</button></div></div>
    <p class="pd-desc">${esc(p.desc||'')}</p>
    <div class="acc"><details><summary>Αποστολή & παράδοση</summary><p>Αποστολή σε ${shipDays()} εργάσιμες σε όλη την Ελλάδα με ${shipMethods().map(m=>esc(m.name)).join(' ή ')}, από ${eur(minShip())}. Δωρεάν για αγορές άνω των ${eur(S().freeShipping??69)}${S().payments&&S().payments.cod?' · Δυνατότητα αντικαταβολής':''}.</p></details>
-   <details><summary>Επιστροφές & αλλαγές</summary><p>Επιστροφή ή αλλαγή μέσα σε 14 ημέρες από την παραλαβή, αφόρετο και με τις ετικέτες του.</p></details>
+   <details><summary>Αλλαγές & επιστροφές</summary><p>Αλλαγή μεγέθους ή κομματιού μέσα σε 14 ημέρες από την παραλαβή, αφόρετο και με τις ετικέτες του. Όλοι οι όροι στο «Επιστροφές & αλλαγές», κάτω κάτω στη σελίδα.</p></details>
    <details><summary>Φροντίδα</summary><p>Πλύσιμο στο χέρι ή σε πρόγραμμα για ευαίσθητα, σε κρύο νερό. Στέγνωμα σε σκιά.</p></details></div>
    ${rel.length?`<div class="ctl"><h4>Ολοκληρώστε το look</h4><div class="mini-rail">${rel.map(x=>`<button class="mini" data-pd="${esc(x.id)}"><img src="${esc(x.images[0])}" alt="" loading="lazy"><b>${esc(x.name)}</b><span class="price">${priceHTML(x)}</span></button>`).join('')}</div></div>`:''}`;
   updPDState();
@@ -1324,6 +1341,11 @@ function updPDState(){
   buy.hidden=!(p.stripeLink&&/^https:\/\/(buy|checkout)\.stripe\.com\//.test(p.stripeLink));
 }
 $('#pdInfo').addEventListener('click',e=>{
+  const d2=e.target.closest('[data-oc],[data-oz]'); if(d2&&dim2(cur)){let c=curC,z=curZ;const isC=d2.dataset.oc!=null;
+    if(isC){c=d2.dataset.oc;const l=cur.sizes.find(x=>x.c===c&&x.img);if(l)vGo(cur,l.s)}else z=d2.dataset.oz;
+    const out=isC?cQ(cur,c)<=0:zQ(cur,c,z)<=0;
+    if(out){if(isC){curC=c;curZ=null}else curZ=null;curSize=null;$('#pick').innerHTML=pickHTML(cur);updPDState();$('#notify').classList.add('on');$('#stockNote').textContent=`Το ${isC?c:z+(c?' σε '+c:'')} εξαντλήθηκε. Αφήστε το email σας και θα σας ειδοποιήσουμε.`;$('#addBtn').disabled=true;return}
+    const r=dAuto(cur,c,z);curC=r.c;curZ=r.z;curSize=r.s;$('#pick').innerHTML=pickHTML(cur);$('#notify').classList.remove('on');updPDState();return}
   const b=e.target.closest('.size'); if(b){if(b.classList.contains('no')){curSize=null;$$('.size').forEach(x=>x.classList.remove('on'));$('#notify').classList.add('on');$('#stockNote').textContent=`Το ${b.dataset.s} εξαντλήθηκε. Αφήστε το email σας και θα σας ειδοποιήσουμε.`;$('#addBtn').disabled=true;return}
     curSize=b.dataset.s;vGo(cur,curSize);$$('.size').forEach(x=>x.classList.toggle('on',x===b));$('.sz-h span').textContent=optL(cur)+': '+curSize;$('#notify').classList.remove('on');updPDState();return}
   const qd=e.target.closest('[data-qd]'); if(qd){curQty=Math.max(1,curQty+ +qd.dataset.qd);if(curSize){const left=qOf(cur,curSize)-bag.filter(i=>i.id===cur.id&&i.s===curSize).reduce((a,i)=>a+i.q,0);if(curQty>left){curQty=Math.max(1,left);toast('Δεν υπάρχουν άλλα κομμάτια σε αυτό το '+optW(cur))}}$('#qN').textContent=curQty;updPDState();return}
@@ -1343,7 +1365,7 @@ $('#pdHeart').onclick=()=>cur&&toggleWish(cur.id);
 $('#pdShare').onclick=async()=>{const url=location.origin+location.pathname+'#'+encodeURIComponent(cur.id);try{if(navigator.share){await navigator.share({title:cur.name+' — MIKAERAS',url})}else{await navigator.clipboard.writeText(url);toast('Ο σύνδεσμος αντιγράφηκε')}}catch(e){}};
 $('#addBtn').onclick=()=>{
   if(!cur)return;
-  if(!curSize){$('.sizes').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:340});$('#stockNote').innerHTML='<span class="pulse"></span>Διαλέξτε πρώτα '+optW(cur);return}
+  if(!curSize){$$('#pick .sizes')[dim2(cur)&&curC?1:0].animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:340});$('#stockNote').innerHTML='<span class="pulse"></span>Διαλέξτε πρώτα '+optW(cur);return}
   addToBag(cur,curSize,curQty,$('#galTrack img:nth-child('+(gi+1)+')')||$('#galTrack img'));
 };
 $('#buyBtn').onclick=()=>{if(!cur||!cur.stripeLink)return;let u=cur.stripeLink;const sep=u.includes('?')?'&':'?';if(appliedCode&&appliedCode.code)u+=sep+'prefilled_promo_code='+encodeURIComponent(appliedCode.code);location.href=u};
@@ -1356,17 +1378,18 @@ $('#zClose').onclick=closeZoom;$('#zTrack').addEventListener('scroll',zc,{passiv
 $('#zTrack').addEventListener('click',e=>{const zi=e.target.closest('.zi');if(zi&&e.target.tagName==='IMG')zi.classList.toggle('z');else if(!e.target.closest('img'))closeZoom()});
 
 /* quick add */
-let qaP=null,qaS=null;
+let qaP=null,qaS=null,qaC=null,qaZ=null;
 function openQA(id){
-  qaP=P.find(p=>p.id===id); if(!qaP)return; const av=(qaP.sizes||[]).filter(z=>+z.q>0); qaS=av.length===1?av[0].s:null;
+  qaP=P.find(p=>p.id===id); if(!qaP)return; const av=(qaP.sizes||[]).filter(z=>+z.q>0); qaS=av.length===1?av[0].s:null; qaC=qaZ=null;
+  if(dim2(qaP)){const r=dAuto(qaP,null,null);qaC=r.c;qaZ=r.z;qaS=r.s}
   drawQA(); if(stack.includes('wish'))closeP('wish'); openP('qa');
 }
 function drawQA(){
   const p=qaP;
-  $('#qaBody').innerHTML=`<div class="qa-row"><img src="${esc(qaS?vImg(p,qaS):p.images[0])}" alt=""><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div></div><div class="sizes" style="margin:14px 0 6px">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${qaS===z.s?' on':''}" data-qs="${esc(z.s)}" ${+z.q>0?'':'disabled'}>${esc(z.s)}</button>`).join('')}</div><div class="stock">${qaS?(qOf(p,qaS)<=2?'<span class="pulse"></span>Μόνο '+qOf(p,qaS)+' σε αυτό το '+optW(p):'Διαθέσιμο'):'Διαλέξτε '+optW(p)}</div><button class="link-u" style="margin:4px 0 8px;font-size:10px" data-pd="${esc(p.id)}">Όλες οι λεπτομέρειες</button>`;
+  $('#qaBody').innerHTML=`<div class="qa-row"><img src="${esc(qaS?vImg(p,qaS):p.images[0])}" alt=""><div><b>${esc(p.name)}</b><span class="price">${priceHTML(p)}</span></div></div>${dim2(p)?`<div style="margin:14px 0 6px">${d2HTML(p,qaC,qaZ,'q')}</div>`:''}<div class="sizes" style="margin:14px 0 6px${dim2(p)?';display:none':''}">${(p.sizes||[]).map(z=>`<button class="size${+z.q>0?'':' no'}${qaS===z.s?' on':''}" data-qs="${esc(z.s)}" ${+z.q>0?'':'disabled'}>${esc(z.s)}</button>`).join('')}</div><div class="stock">${qaS?(qOf(p,qaS)<=2?'<span class="pulse"></span>Μόνο '+qOf(p,qaS)+' σε αυτό το '+optW(p):'Διαθέσιμο'):'Διαλέξτε '+optW(p)}</div><button class="link-u" style="margin:4px 0 8px;font-size:10px" data-pd="${esc(p.id)}">Όλες οι λεπτομέρειες</button>`;
   $('#qaAdd').disabled=!qaS; $('#qaAdd').textContent=qaS?'Προσθήκη · '+eur(unitPrice(p)):'Διαλέξτε '+optW(p); $('#qaH').textContent=(p.sizes||[]).length>1?'Διαλέξτε '+optW(p):'Γρήγορη προσθήκη';
 }
-$('#qaBody').addEventListener('click',e=>{const b=e.target.closest('[data-qs]');if(b&&!b.disabled){qaS=b.dataset.qs;drawQA()}});
+$('#qaBody').addEventListener('click',e=>{const d=e.target.closest('[data-qc],[data-qz]');if(d&&dim2(qaP)){let c=qaC,z=qaZ;if(d.dataset.qc!=null){if(cQ(qaP,d.dataset.qc)<=0)return;c=d.dataset.qc}else{if(zQ(qaP,c,d.dataset.qz)<=0)return;z=d.dataset.qz}const r=dAuto(qaP,c,z);qaC=r.c;qaZ=r.z;qaS=r.s;drawQA();return}const b=e.target.closest('[data-qs]');if(b&&!b.disabled){qaS=b.dataset.qs;drawQA()}});
 $('#qaAdd').onclick=()=>{if(qaP&&qaS){const img=document.querySelector(`.card[data-id="${CSS.escape(qaP.id)}"] img.a`)||$('#qaBody img');addToBag(qaP,qaS,1,img)}};
 
 /* ---------- add to bag: fly to the bag, then open the cart ---------- */
@@ -1570,7 +1593,7 @@ $('#bagBtn').onclick=openCart; $('#fab').onclick=openCart;
 /* ---------- legal ---------- */
 const LEGAL={
  shipping:['Αποστολές',()=>`<p>Αποστέλλουμε σε όλη την Ελλάδα. Διαλέγετε τον τρόπο αποστολής στο καλάθι:</p><ul>${shipMethods().map(m=>`<li><b>${esc(m.name)}</b> — ${esc(m.note||'')}${m.days?', '+esc(m.days)+' εργάσιμες':''}, ${eur(+m.price||0)}</li>`).join('')}</ul><p>Η αποστολή είναι δωρεάν για αγορές άνω των ${eur(S().freeShipping??69)}${S().payments&&S().payments.cod&&S().payments.codFee?` και η αντικαταβολή επιβαρύνεται με ${eur(S().payments.codFee)}`:''}.</p>`],
- returns:['Επιστροφές & αλλαγές',()=>`<p>Έχετε δικαίωμα υπαναχώρησης μέσα σε 14 ημέρες από την παραλαβή, χωρίς να χρειάζεται αιτιολογία.</p><ul><li>Το προϊόν πρέπει να είναι αφόρετο, στην αρχική του κατάσταση, με τις ετικέτες του.</li><li>Στείλτε μας email στο ${esc(S().email||'mikaerasproject@gmail.com')} με τον αριθμό της παραγγελίας σας.</li><li>Η επιστροφή των χρημάτων γίνεται με τον ίδιο τρόπο πληρωμής, μέσα σε 14 ημέρες από τη στιγμή που θα παραλάβουμε το προϊόν.</li><li>Τα έξοδα επιστροφής βαρύνουν τον πελάτη, εκτός αν το προϊόν είναι ελαττωματικό ή λάθος.</li></ul>`],
+ returns:['Επιστροφές & αλλαγές',()=>`<p>Θέλετε άλλο μέγεθος ή άλλο κομμάτι; Γίνεται εύκολα μέσα σε 14 ημέρες από την παραλαβή.</p><h3>Αλλαγή</h3><ul><li>Το κομμάτι πρέπει να είναι αφόρετο, στην αρχική του κατάσταση, με τις ετικέτες του.</li><li>Στείλτε μας email στο ${esc(S().email||'mikaerasproject@gmail.com')} ή μήνυμα στο Instagram, με τον αριθμό της παραγγελίας σας και τι θέλετε στη θέση του.</li><li>Μόλις το παραλάβουμε, σας στέλνουμε το νέο κομμάτι ή σας δίνουμε πίστωση για την επόμενη αγορά σας.</li><li>Τα έξοδα αποστολής της αλλαγής βαρύνουν τον πελάτη, εκτός αν το προϊόν είναι ελαττωματικό ή λάθος.</li></ul><h3>Δικαίωμα υπαναχώρησης</h3><p>Για τις αγορές από απόσταση ο νόμος σας δίνει δικαίωμα υπαναχώρησης μέσα σε 14 ημέρες από την παραλαβή, χωρίς αιτιολογία. Σε αυτή την περίπτωση, μόλις παραλάβουμε το αφόρετο προϊόν, το ποσό επιστρέφεται με τον ίδιο τρόπο πληρωμής μέσα σε 14 ημέρες. Τα έξοδα επιστροφής βαρύνουν τον πελάτη, εκτός αν το προϊόν είναι ελαττωματικό ή λάθος.</p>`],
  sizes:['Οδηγός μεγεθών',()=>`<p>Ενδεικτικές μετρήσεις σώματος σε εκατοστά.</p><ul><li><b>XS</b> — στήθος 78–82 · μέση 60–64 · περιφέρεια 86–90</li><li><b>S</b> — στήθος 82–86 · μέση 64–68 · περιφέρεια 90–94</li><li><b>M</b> — στήθος 87–91 · μέση 69–73 · περιφέρεια 95–99</li><li><b>L</b> — στήθος 92–96 · μέση 74–78 · περιφέρεια 100–104</li><li><b>XL</b> — στήθος 97–102 · μέση 79–84 · περιφέρεια 105–110</li></ul><p>Δεν είστε σίγουρη; Στείλτε μας μήνυμα στο Instagram και θα σας βοηθήσουμε να διαλέξετε.</p>`],
  terms:['Όροι χρήσης',()=>`<p>Το κατάστημα MIKAERAS λειτουργεί σύμφωνα με την ελληνική και ευρωπαϊκή νομοθεσία για το ηλεκτρονικό εμπόριο και την προστασία του καταναλωτή.</p><h3>Στοιχεία επιχείρησης</h3><p>${esc(S().legal||'MIKAERAS · ' +(S().email||'mikaerasproject@gmail.com'))}</p><h3>Τιμές</h3><p>Όλες οι τιμές είναι σε ευρώ και περιλαμβάνουν ΦΠΑ. Το κόστος αποστολής ή αντικαταβολής εμφανίζεται πριν την ολοκλήρωση της παραγγελίας.</p><h3>Τρόποι πληρωμής</h3><p>${[(S().payments||{}).card?'κάρτα (και Apple Pay / Google Pay)':'',(S().payments||{}).iris?'άμεση πληρωμή IRIS από την εφαρμογή της τράπεζάς σας':'',(S().payments||{}).cod?'αντικαταβολή':''].filter(Boolean).join(', ')}. Με IRIS η παραγγελία κρατιέται 24 ώρες και αποστέλλεται μόλις λάβουμε την πληρωμή.</p><h3>Εκπτώσεις</h3><p>Οι κωδικοί έκπτωσης ισχύουν για το διάστημα και τους όρους που αναφέρονται. Οι προσφορές ισχύουν μέχρι εξαντλήσεως των τεμαχίων.</p><h3>Διαθεσιμότητα</h3><p>Τα κομμάτια μας κυκλοφορούν σε περιορισμένα τεμάχια. Αν ένα προϊόν εξαντληθεί αφού υποβάλετε την παραγγελία, θα επικοινωνήσουμε μαζί σας και θα επιστρέψουμε άμεσα όλο το ποσό.</p>`],
  privacy:['Απόρρητο & cookies',()=>`<p>Σεβόμαστε τα προσωπικά σας δεδομένα σύμφωνα με τον Γενικό Κανονισμό Προστασίας Δεδομένων (GDPR).</p><h3>Τι συλλέγουμε</h3><p>Μόνο όσα χρειάζονται για να σας στείλουμε την παραγγελία: όνομα, τηλέφωνο, email και διεύθυνση.</p><h3>Με ποιους τα μοιραζόμαστε</h3><p>Με τον πάροχο πληρωμών και την τράπεζα (για την ασφαλή πληρωμή), την εταιρεία courier (για την παράδοση) και τον πάροχο φιλοξενίας (hosting) της ιστοσελίδας. Ποτέ για διαφήμιση τρίτων.</p><h3>Cookies</h3><p>Η σελίδα αποθηκεύει στη συσκευή σας μόνο το καλάθι, τα αγαπημένα και όσα είδατε πρόσφατα, ώστε να μη χαθούν. Οι γραμματοσειρές και οι εικόνες φορτώνουν από τον δικό μας χώρο. Ο χάρτης με τις θυρίδες παραλαβής ανοίγει μόνο αν τον ζητήσετε εσείς, και τότε φορτώνει από την εταιρεία των θυρίδων.</p>${pixelId()?`<p><b>Cookies διαφήμισης — μόνο αν πατήσετε «Αποδοχή».</b> Τότε φορτώνει ένα εργαλείο μέτρησης διαφημίσεων κοινωνικών δικτύων, που καταγράφει ποιες σελίδες και προϊόντα είδατε και αν ολοκληρώσατε αγορά, για να δείχνουμε σχετικές διαφημίσεις. Αν πατήσετε «Απόρριψη» δεν φορτώνει τίποτα. Αλλάζετε γνώμη όποτε θέλετε από το «Ρυθμίσεις cookies» στο κάτω μέρος της σελίδας.</p>`:`<p>Δεν χρησιμοποιούμε cookies παρακολούθησης ή διαφήμισης.</p>`}<h3>Στατιστικά επισκέψεων</h3><p>Μετράμε ανώνυμα πόσες επισκέψεις έχει το κατάστημα και πόσες φορές ανοίγει ένα προϊόν — μόνο σύνολα ανά ημέρα, χωρίς cookies και χωρίς στοιχεία που σας ταυτοποιούν.</p><h3>Τα δικαιώματά σας</h3><p>Μπορείτε να ζητήσετε πρόσβαση, διόρθωση ή διαγραφή των δεδομένων σας στο ${esc(S().email||'mikaerasproject@gmail.com')}.</p>`]
