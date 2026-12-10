@@ -96,6 +96,31 @@
    ]
   },
   {
+   "id": "open-back-maxi",
+   "name": "Maxi φόρεμα με έξω πλάτη",
+   "tagline": "A little extra, always.",
+   "category": "Φορέματα",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Μαύρο μακρύ φόρεμα με λαιμόκοψη halter και ανοιχτή πλάτη. Απλό από μπροστά, εντυπωσιακό από πίσω.",
+   "images": [
+    "img/p/open-back-maxi-1.webp",
+    "img/p/open-back-maxi-2.webp",
+    "img/p/open-back-maxi-3.webp"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 3
+    }
+   ]
+  },
+  {
    "id": "panteloni-oversized-2",
    "name": "Παντελόνι oversized ",
    "tagline": "“Currently in my fashion era.”",
@@ -152,23 +177,22 @@
    ]
   },
   {
-   "id": "bodysuit-efarmosto",
-   "name": "Bodysuit εφαρμοστό ",
-   "tagline": "“Wear your era.”",
+   "id": "less-rules-more-style",
+   "name": "Bodysuit διαφάνεια ",
+   "tagline": "“Less rules, more style.”",
    "category": "Μπλούζες",
    "price": 22,
    "sale": null,
    "saleEnds": "",
    "badge": "",
    "stripeLink": "",
-   "isNew": false,
+   "isNew": true,
    "active": true,
-   "desc": "",
+   "desc": "Bodysuit για όλες τις περιστάσεις. Συνδυάζεται τέλεια με καφέ τζιν, αλλά και με σορτς-φούστες.",
    "images": [
-    "img/p/u-mxi6d2c4jqgo.jpg",
-    "img/p/u-mxi6d2ggfd2m.jpg",
-    "img/p/u-mxi6d2ks550r.jpg",
-    "img/p/u-mxi6d2oug1rp.jpg"
+    "img/p/u-mxi68iks80z3.jpg",
+    "img/p/u-mxi68ipc2uds.jpg",
+    "img/p/u-mxi68itr7pz7.jpg"
    ],
    "sizes": [
     {
@@ -199,31 +223,6 @@
     {
      "s": "One size",
      "q": 2
-    }
-   ]
-  },
-  {
-   "id": "less-rules-more-style",
-   "name": "Bodysuit διαφάνεια ",
-   "tagline": "“Less rules, more style.”",
-   "category": "Μπλούζες",
-   "price": 22,
-   "sale": null,
-   "saleEnds": "",
-   "badge": "",
-   "stripeLink": "",
-   "isNew": true,
-   "active": true,
-   "desc": "Bodysuit για όλες τις περιστάσεις. Συνδυάζεται τέλεια με καφέ τζιν, αλλά και με σορτς-φούστες.",
-   "images": [
-    "img/p/u-mxi68iks80z3.jpg",
-    "img/p/u-mxi68ipc2uds.jpg",
-    "img/p/u-mxi68itr7pz7.jpg"
-   ],
-   "sizes": [
-    {
-     "s": "One size",
-     "q": 1
     }
    ]
   },
@@ -280,6 +279,94 @@
    ]
   },
   {
+   "id": "bodysuit-efarmosto",
+   "name": "Bodysuit εφαρμοστό ",
+   "tagline": "“Wear your era.”",
+   "category": "Μπλούζες",
+   "price": 22,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxi6d2c4jqgo.jpg",
+    "img/p/u-mxi6d2ggfd2m.jpg",
+    "img/p/u-mxi6d2ks550r.jpg",
+    "img/p/u-mxi6d2oug1rp.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "blazer",
+   "name": "Σακάκι",
+   "tagline": "Simplicity is never wrong.",
+   "category": "Πανωφόρια",
+   "price": 35.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Oversized σακάκι σε ανθρακί. Φοριέται ανοιχτό πάνω από ένα σύνολο ή δεμένο με ζώνη σαν φόρεμα.",
+   "images": [
+    "img/p/blazer-1.webp",
+    "img/p/blazer-2.webp",
+    "img/p/v-mxi641uyll1z.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 3
+    }
+   ]
+  },
+  {
+   "id": "faux-fur-coat",
+   "name": "Παλτό-γούνα",
+   "tagline": "Elegance never gets cold.",
+   "category": "Πανωφόρια",
+   "price": 69,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Μακρύ παλτό σε απαλή γούνα, σε εκρού και σε μαύρο, με φαρδύ γιακά και ζώνη στη μέση. Μπαίνει πάνω από το πιο απλό σύνολο και το κάνει αμέσως βραδινό.",
+   "images": [
+    "img/p/faux-fur-coat-1.webp",
+    "img/p/faux-fur-coat-2.webp",
+    "img/p/faux-fur-coat-3.webp",
+    "img/p/faux-fur-coat-4.webp",
+    "img/p/faux-fur-coat-5.webp",
+    "img/p/faux-fur-coat-6.webp",
+    "img/p/faux-fur-coat-7.webp",
+    "img/p/v-mxi6721a4b04.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "Εκρού",
+     "q": 3,
+     "img": "img/p/faux-fur-coat-1.webp"
+    },
+    {
+     "s": "Μαύρο",
+     "q": 1,
+     "img": "img/p/faux-fur-coat-4.webp"
+    }
+   ],
+   "optLabel": "Χρώμα"
+  },
+  {
    "id": "white-satin-maxi",
    "name": "Άσπρο σατέν maxi φόρεμα",
    "tagline": "Pure elegance.",
@@ -327,43 +414,6 @@
      "q": 2
     }
    ]
-  },
-  {
-   "id": "faux-fur-coat",
-   "name": "Παλτό-γούνα",
-   "tagline": "Elegance never gets cold.",
-   "category": "Πανωφόρια",
-   "price": 69,
-   "sale": null,
-   "saleEnds": "",
-   "badge": "",
-   "stripeLink": "",
-   "isNew": true,
-   "active": true,
-   "desc": "Μακρύ παλτό σε απαλή γούνα, σε εκρού και σε μαύρο, με φαρδύ γιακά και ζώνη στη μέση. Μπαίνει πάνω από το πιο απλό σύνολο και το κάνει αμέσως βραδινό.",
-   "images": [
-    "img/p/faux-fur-coat-1.webp",
-    "img/p/faux-fur-coat-2.webp",
-    "img/p/faux-fur-coat-3.webp",
-    "img/p/faux-fur-coat-4.webp",
-    "img/p/faux-fur-coat-5.webp",
-    "img/p/faux-fur-coat-6.webp",
-    "img/p/faux-fur-coat-7.webp",
-    "img/p/v-mxi6721a4b04.mp4"
-   ],
-   "sizes": [
-    {
-     "s": "Εκρού",
-     "q": 3,
-     "img": "img/p/faux-fur-coat-1.webp"
-    },
-    {
-     "s": "Μαύρο",
-     "q": 1,
-     "img": "img/p/faux-fur-coat-4.webp"
-    }
-   ],
-   "optLabel": "Χρώμα"
   },
   {
    "id": "sheer-maxi-dress",
@@ -415,31 +465,6 @@
     {
      "s": "One size",
      "q": 0
-    }
-   ]
-  },
-  {
-   "id": "open-back-maxi",
-   "name": "Maxi φόρεμα με έξω πλάτη",
-   "tagline": "A little extra, always.",
-   "category": "Φορέματα",
-   "price": 39.9,
-   "sale": null,
-   "saleEnds": "",
-   "badge": "",
-   "stripeLink": "",
-   "isNew": true,
-   "active": true,
-   "desc": "Μαύρο μακρύ φόρεμα με λαιμόκοψη halter και ανοιχτή πλάτη. Απλό από μπροστά, εντυπωσιακό από πίσω.",
-   "images": [
-    "img/p/open-back-maxi-1.webp",
-    "img/p/open-back-maxi-2.webp",
-    "img/p/open-back-maxi-3.webp"
-   ],
-   "sizes": [
-    {
-     "s": "One size",
-     "q": 3
     }
    ]
   },
@@ -544,31 +569,6 @@
     "img/p/jean-dress-2.webp",
     "img/p/jean-dress-3.webp",
     "img/p/v-mxi64lufs91u.mp4"
-   ],
-   "sizes": [
-    {
-     "s": "One size",
-     "q": 3
-    }
-   ]
-  },
-  {
-   "id": "blazer",
-   "name": "Σακάκι",
-   "tagline": "Simplicity is never wrong.",
-   "category": "Πανωφόρια",
-   "price": 35.9,
-   "sale": null,
-   "saleEnds": "",
-   "badge": "",
-   "stripeLink": "",
-   "isNew": false,
-   "active": true,
-   "desc": "Oversized σακάκι σε ανθρακί. Φοριέται ανοιχτό πάνω από ένα σύνολο ή δεμένο με ζώνη σαν φόρεμα.",
-   "images": [
-    "img/p/blazer-1.webp",
-    "img/p/blazer-2.webp",
-    "img/p/v-mxi641uyll1z.mp4"
    ],
    "sizes": [
     {
