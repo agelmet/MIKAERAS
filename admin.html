@@ -1231,7 +1231,7 @@ async function drawSpx(){const box=$('#spx');if(!box)return;const S=await spxLoa
 }
 
 /* ---------- always the newest panel ---------- */
-const BUILD='2026-12-10v';let hiddenAt=0;
+const BUILD='2026-12-10w';let hiddenAt=0;
 async function checkUpdate(){try{const t=await fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD){const busy=document.querySelector('.sheet.on,.modal.on,#modal.on')||($('#pubGo')&&$('#pubGo').disabled);if(!busy)location.reload();else setTimeout(checkUpdate,60000)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(Date.now()-hiddenAt>30000)checkUpdate()});
@@ -1244,7 +1244,7 @@ async function gh(path,method='GET',body){
 async function putFile(path,content,msg){if(sess()){if(content.length<=4500000)return api('file-put',{path,content,msg});
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10),n=Math.ceil(content.length/4000000);
   for(let i=0;i<n;i++){let ok=false;for(let a=0;a<3&&!ok;a++){try{await api('file-chunk',{id,i,data:content.slice(i*4000000,(i+1)*4000000)});ok=true}catch(e){if(a===2)throw e}}}
-  return api('file-put',{path,up:id,n,msg})}for(let a=0;a<3;a++){const cur=await gh(path);try{return await gh(path,'PUT',{message:msg,content,branch:REPO.branch,sha:cur?cur.sha:undefined})}catch(e){if(e.status!==409&&e.status!==422)throw e}}throw new Error('conflict')}
+  try{return await api('file-put',{path,up:id,n,msg})}catch(e){if(e.status===400||e.status===413)throw e;await new Promise(r=>setTimeout(r,3000));return api('file-put',{path,up:id,n,msg})}}for(let a=0;a<3;a++){const cur=await gh(path);try{return await gh(path,'PUT',{message:msg,content,branch:REPO.branch,sha:cur?cur.sha:undefined})}catch(e){if(e.status!==409&&e.status!==422)throw e}}throw new Error('conflict')}
 $('#pubGo').onclick=()=>{
   if(!sess()&&!st.get('mk_gh','')){
     $('#modalIn').innerHTML=`<h3>Σύνδεση δημοσίευσης</h3><p>Γίνεται μία φορά σε κάθε συσκευή. Το κλειδί σας το δίνουμε εμείς.</p><div class="f" style="margin-top:14px"><input id="tok" placeholder="Κλειδί σύνδεσης" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="acts"><button class="no" id="mNo">Άκυρο</button><button class="yes" id="mYes">Σύνδεση</button></div>`;
