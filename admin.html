@@ -498,29 +498,55 @@ const isV=s=>/\.(mp4|webm)$/i.test(String(s));
 const pst=s=>isV(s)?String(s).replace(/\.(mp4|webm)$/i,'.jpg'):s;
 const thumbSrc=s=>imgSrc(pst(s));
 /* a phone video becomes a small silent clip (≤720px, ≤20 s, ~1.4 Mb/s) + a poster photo, entirely on the device — the upload stays under 4 MB */
+const clog=(what,msg)=>{try{if(sess())api('clog',{what,msg:String(msg||'').slice(0,300),ua:navigator.userAgent}).catch(()=>{})}catch(e){}};
+const readURL=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('read'));fr.readAsDataURL(blob)});
+/* a hidden, in-page video element: an iPhone will not decode frames for a video that is not in the page */
+function vidEl(url){const hold=document.createElement('div');hold.style.cssText='position:fixed;right:0;bottom:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1';
+  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('webkit-playsinline','');v.preload='auto';
+  const c=document.createElement('canvas');hold.append(v,c);document.body.append(hold);v.src=url;try{v.load()}catch(e){}return {v,c,hold}}
+const vWait=(v,ev,ms)=>new Promise((res,rej)=>{if(ev==='loadedmetadata'&&v.readyState>=1)return res();if(ev==='loadeddata'&&v.readyState>=2)return res();
+  const t=setTimeout(()=>rej(new Error(ev+' timeout')),ms);v.addEventListener(ev,()=>{clearTimeout(t);res()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);rej(new Error('decode'))},{once:true})});
+const vSeek=(v,t)=>new Promise(r=>{const to=setTimeout(r,3000);v.addEventListener('seeked',()=>{clearTimeout(to);r()},{once:true});try{v.currentTime=t}catch(e){clearTimeout(to);r()}});
+/* a phone video becomes a small silent clip (≤720px, ≤20 s) + a poster photo, on the device; every step has a time limit */
 async function makeVideo(file,{max=720,secs=20,kbps=1400}={},onP){
-  const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+  const url=URL.createObjectURL(file),{v,c,hold}=vidEl(url);
   try{
-    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error('Το βίντεο δεν διαβάστηκε — δοκιμάστε άλλο αρχείο'))});
+    await vWait(v,'loadedmetadata',15000);await vWait(v,'loadeddata',8000).catch(()=>{});
     const types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
-    const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
-    const c=document.createElement('canvas');if(!mime||!c.captureStream)throw new Error('Αυτή η συσκευή δεν μπορεί να ετοιμάσει βίντεο — δοκιμάστε από άλλο κινητό ή υπολογιστή');
+    const mime=window.MediaRecorder&&MediaRecorder.isTypeSupported&&types.find(t=>MediaRecorder.isTypeSupported(t));
+    if(!mime||!c.captureStream)throw new Error('no recorder');
     let w=v.videoWidth||720,h=v.videoHeight||1280;const k=Math.min(1,max/Math.max(w,h));w=Math.max(2,Math.round(w*k/2)*2);h=Math.max(2,Math.round(h*k/2)*2);c.width=w;c.height=h;const g=c.getContext('2d');
-    const seek=t=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
-    await seek(Math.min(.4,(v.duration||1)/2));g.drawImage(v,0,0,w,h);const poster=c.toDataURL('image/jpeg',.84);await seek(0);
+    await vSeek(v,Math.min(.4,(v.duration||1)/2));g.drawImage(v,0,0,w,h);const poster=c.toDataURL('image/jpeg',.84);await vSeek(v,0);
     const dur=Math.min(secs,isFinite(v.duration)&&v.duration>0?v.duration:secs);
     const rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:kbps*1000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    const stopped=new Promise(r=>rec.onstop=r);rec.start(500);await v.play();
-    await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};v.onended=fin;const step=()=>{if(done)return;g.drawImage(v,0,0,w,h);onP&&onP(Math.min(1,v.currentTime/dur));if(v.currentTime>=dur)return fin();v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(step)};step();setTimeout(fin,(dur+4)*1000)});
-    v.pause();rec.stop();await stopped;
+    const stopped=new Promise(r=>rec.onstop=r);rec.start(500);
+    try{await v.play()}catch(e){try{rec.stop()}catch(x){}throw new Error('play: '+(e&&e.name||e))}
+    let stall=null;
+    await new Promise((res,rej)=>{let done=false,lastT=-1,lastMove=Date.now();const fin=err=>{if(!done){done=true;clearInterval(stall);err?rej(err):res()}};v.onended=()=>fin();
+      stall=setInterval(()=>{if(v.currentTime!==lastT){lastT=v.currentTime;lastMove=Date.now()}else if(Date.now()-lastMove>5000)fin(v.currentTime>dur*.8?null:new Error('stalled at '+v.currentTime.toFixed(1)))},500);
+      const step=()=>{if(done)return;g.drawImage(v,0,0,w,h);onP&&onP(Math.min(1,v.currentTime/dur));if(v.currentTime>=dur)return fin();v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(step)};step();
+      setTimeout(()=>fin(v.currentTime>dur*.8?null:new Error('too slow')),(dur*2+6)*1000)});
+    v.pause();rec.stop();await Promise.race([stopped,new Promise(r=>setTimeout(r,4000))]);
     const blob=new Blob(chunks,{type:mime.split(';')[0]});
-    const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
-    return {data,ext:mime.includes('mp4')?'mp4':'webm',poster,bytes:blob.size};
-  }finally{URL.revokeObjectURL(url)}}
+    if(blob.size<15000)throw new Error('empty recording '+blob.size);
+    return {data:await readURL(blob),ext:mime.includes('mp4')?'mp4':'webm',poster,bytes:blob.size};
+  }finally{URL.revokeObjectURL(url);v.removeAttribute('src');try{v.load()}catch(e){}hold.remove()}}
+/* a poster photo for a clip that is kept as it is: first frame if the phone can show it, else a plain card in the shop's colours */
+async function posterOf(file){
+  const url=URL.createObjectURL(file),{v,c,hold}=vidEl(url);
+  try{await vWait(v,'loadedmetadata',10000);await vWait(v,'loadeddata',6000).catch(()=>{});await vSeek(v,Math.min(.3,(v.duration||1)/3));
+    let w=v.videoWidth,h=v.videoHeight;if(!w||!h)throw 0;const k=Math.min(1,1080/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84)}
+  catch(e){c.width=720;c.height=960;const g=c.getContext('2d');g.fillStyle='#e9e1d6';g.fillRect(0,0,720,960);g.fillStyle='rgba(58,48,41,.55)';g.beginPath();g.arc(360,480,60,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(340,445);g.lineTo(340,515);g.lineTo(395,480);g.fill();return c.toDataURL('image/jpeg',.84)}
+  finally{URL.revokeObjectURL(url);hold.remove()}}
 async function addVideo(file,base,opt){let last=-1;const prog=p=>{const n=Math.round(p*100);if(n>=last+10){last=n;toast('Ετοιμάζεται το βίντεο… '+n+'%')}};
-  let r=await makeVideo(file,opt,prog);
-  if(r.data.length>5400000)r=await makeVideo(file,{...opt,kbps:Math.round((opt.kbps||1400)*0.45)},prog);
-  if(r.data.length>5400000)throw new Error('Το βίντεο βγήκε πολύ μεγάλο — διαλέξτε πιο σύντομο');
+  let r=null;
+  try{r=await makeVideo(file,opt,prog);if(r.data.length>5400000)r=await makeVideo(file,{...opt,kbps:Math.round((opt.kbps||1400)*0.45)},prog);if(r.data.length>5400000)r=null}
+  catch(e){r=null;clog('video-shrink',(e&&e.message||e)+' · '+file.type+' · '+Math.round(file.size/1024)+'KB')}
+  if(!r){ /* the phone could not shrink it: keep the clip exactly as it is */
+    const maxMB=opt.maxMB||25;if(file.size>maxMB*1024*1024){clog('video-too-big',file.type+' '+Math.round(file.size/1048576)+'MB');throw new Error('Το βίντεο είναι πολύ μεγάλο ('+Math.round(file.size/1048576)+' MB). Κόψε το στο κινητό σε 10–15 δευτερόλεπτα και ξαναδοκίμασε.')}
+    toast('Ετοιμάζεται το βίντεο…');
+    const data=(await readURL(file)).replace(/^data:[^;,]*/,'data:video/mp4');
+    r={data,ext:'mp4',poster:await posterOf(file)}}
   const path=`${base}.${r.ext}`;pending[path]=r.data;pending[pst(path)]=r.poster;return path}
 const onSale=p=>p.sale&&p.sale<p.price&&live(p.saleEnds);
 
@@ -751,9 +777,11 @@ function drawEd(){
   $('#e_act').onchange=ev=>e.active=ev.target.checked; $('#e_new').onchange=ev=>e.isNew=ev.target.checked;
   $('#optBox').innerHTML=optHTML(e);bindOpt();
   b.querySelectorAll('[data-x]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();e.images.splice(+x.dataset.x,1);drawEd()});
-  $('#file').onchange=async ev=>{const files=[...ev.target.files];if(!files.length)return;toast('Ετοιμάζονται οι φωτογραφίες…');
-    for(const f of files){if(/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){try{e.images.push(await addVideo(f,`img/p/v-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,{max:720,secs:20,kbps:1400}));toast('Το βίντεο προστέθηκε')}catch(err){toast(err.message)}continue}try{const url=await shrink(f);const path=`img/p/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path)}catch(err){toast('Μια φωτογραφία δεν διαβάστηκε')}}
-    await savePending();ev.target.value='';drawEd();toast('Οι φωτογραφίες προστέθηκαν')};
+  $('#file').onchange=async ev=>{const files=[...ev.target.files];if(!files.length)return;toast('Ετοιμάζονται…');let nv=0,np=0;const bad=[];
+    for(const f of files){if(/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name)){try{e.images.push(await addVideo(f,`img/p/v-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,{max:720,secs:20,kbps:1400}));nv++}catch(err){bad.push(err.message);clog('video-fail',err.message)}continue}try{const url=await shrink(f);const path=`img/p/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path);np++}catch(err){bad.push('Μια φωτογραφία δεν διαβάστηκε — δοκίμασε ξανά ή διάλεξε άλλη.');clog('photo-fail',String(err&&err.message||err))}}
+    await savePending();ev.target.value='';drawEd();
+    if(nv||np)toast((nv?(nv===1?'Το βίντεο μπήκε':nv+' βίντεο μπήκαν'):'')+(nv&&np?' · ':'')+(np?(np===1?'Η φωτογραφία μπήκε':np+' φωτογραφίες μπήκαν'):'')+' · πάτα «Αποθήκευση»');
+    if(bad.length)modal('Κάτι δεν μπήκε',bad.map(esc).join('<br><br>'),'Εντάξει')};
   dragPhotos(); $('#shBody').scrollTop=y;
 }
 function dragPhotos(){
@@ -907,7 +935,7 @@ async function pushHint(){const h=$('#pushHint');if(!h)return;if(st.get('mk_push
   if($('#pushGo'))$('#pushGo').onclick=()=>{tab='settings';render();setTimeout(()=>{const b=$('#pushBox');if(b)b.closest('.box').scrollIntoView({behavior:'smooth',block:'center'})},60)}}
 function bindHero(){const s=D.settings,f=$('#hFile');if(!f)return;
   f.onchange=async ev=>{const file=ev.target.files[0];if(!file)return;
-    if(/^video\//.test(file.type)||/\.(mov|mp4|m4v|webm)$/i.test(file.name)){try{const vp=await addVideo(file,`img/p/hero-v-${Date.now().toString(36)}`,{max:1080,secs:15,kbps:1800});Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==vp&&k!==pst(vp))delete pending[k]});s.heroVideo=vp;s.hero=pst(vp);await savePending();save();render();toast('Το βίντεο μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast(e.message)}return}
+    if(/^video\//.test(file.type)||/\.(mov|mp4|m4v|webm)$/i.test(file.name)){try{const vp=await addVideo(file,`img/p/hero-v-${Date.now().toString(36)}`,{max:1080,secs:15,kbps:1800,maxMB:12});Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==vp&&k!==pst(vp))delete pending[k]});s.heroVideo=vp;s.hero=pst(vp);await savePending();save();render();toast('Το βίντεο μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast(e.message)}return}
     toast('Ετοιμάζεται η φωτογραφία…');
     try{const url=await shrink(file,1800);const path=`img/p/hero-${Date.now().toString(36)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==s.hero)delete pending[k]});pending[path]=url;s.hero=path;delete s.heroVideo;await savePending();save();render();toast('Η φωτογραφία μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast('Η φωτογραφία δεν διαβάστηκε')}};
   $$('#hPos [data-hp]').forEach(b=>b.onclick=()=>{s.heroPos=b.dataset.hp;save();$$('#hPos button').forEach(x=>x.classList.toggle('on',x===b));$$('.hero-pv img').forEach(i=>i.style.objectPosition=s.heroPos)});
@@ -1202,12 +1230,21 @@ async function drawSpx(){const box=$('#spx');if(!box)return;const S=await spxLoa
   $$('#spx [data-pp]').forEach(b=>b.onclick=()=>{st.set('mk_spxp',+b.dataset.pp);drawSpx()});
 }
 
+/* ---------- always the newest panel ---------- */
+const BUILD='2026-12-10v';let hiddenAt=0;
+async function checkUpdate(){try{const t=await fetch('admin.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/const BUILD='([^']+)'/);
+  if(m&&m[1]!==BUILD){const busy=document.querySelector('.sheet.on,.modal.on,#modal.on')||($('#pubGo')&&$('#pubGo').disabled);if(!busy)location.reload();else setTimeout(checkUpdate,60000)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(Date.now()-hiddenAt>30000)checkUpdate()});
+setInterval(()=>{if(!document.hidden)checkUpdate()},30*60000);
 /* ---------- publish ---------- */
 function b64(str){return btoa(unescape(encodeURIComponent(str)))}
 async function gh(path,method='GET',body){
   if(sess()){if(method==='GET'){const j=await api('file-get',{path});return j.content?{content:j.content,sha:j.sha}:null}return api('file-put',{path,content:body.content,msg:body.message})}
   const tok=st.get('mk_gh','');const r=await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}${method==='GET'?'?ref='+REPO.branch+'&t='+Date.now():''}`,{method,headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined});if(r.status===404&&method==='GET')return null;if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r.json()}
-async function putFile(path,content,msg){if(sess())return api('file-put',{path,content,msg});for(let a=0;a<3;a++){const cur=await gh(path);try{return await gh(path,'PUT',{message:msg,content,branch:REPO.branch,sha:cur?cur.sha:undefined})}catch(e){if(e.status!==409&&e.status!==422)throw e}}throw new Error('conflict')}
+async function putFile(path,content,msg){if(sess()){if(content.length<=4500000)return api('file-put',{path,content,msg});
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10),n=Math.ceil(content.length/4000000);
+  for(let i=0;i<n;i++){let ok=false;for(let a=0;a<3&&!ok;a++){try{await api('file-chunk',{id,i,data:content.slice(i*4000000,(i+1)*4000000)});ok=true}catch(e){if(a===2)throw e}}}
+  return api('file-put',{path,up:id,n,msg})}for(let a=0;a<3;a++){const cur=await gh(path);try{return await gh(path,'PUT',{message:msg,content,branch:REPO.branch,sha:cur?cur.sha:undefined})}catch(e){if(e.status!==409&&e.status!==422)throw e}}throw new Error('conflict')}
 $('#pubGo').onclick=()=>{
   if(!sess()&&!st.get('mk_gh','')){
     $('#modalIn').innerHTML=`<h3>Σύνδεση δημοσίευσης</h3><p>Γίνεται μία φορά σε κάθε συσκευή. Το κλειδί σας το δίνουμε εμείς.</p><div class="f" style="margin-top:14px"><input id="tok" placeholder="Κλειδί σύνδεσης" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="acts"><button class="no" id="mNo">Άκυρο</button><button class="yes" id="mYes">Σύνδεση</button></div>`;
