@@ -66,6 +66,168 @@
  },
  "products": [
   {
+   "id": "jean-panteloni-me-anoigma",
+   "name": "Jean παντελόνι με άνοιγμα",
+   "tagline": "“Too glam to give a damn.”",
+   "category": "Φορέματα",
+   "price": 45.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxi6k9nsjtn9.jpg",
+    "img/p/u-mxi6k9rvt7ie.jpg",
+    "img/p/u-mxi6k9w7riek.jpg",
+    "img/p/v-mxi6k9w8zskk.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "panteloni-oversized-2",
+   "name": "Παντελόνι oversized ",
+   "tagline": "“Currently in my fashion era.”",
+   "category": "Φορέματα",
+   "price": 29.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxi6ieqkkg3n.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "S/M",
+     "q": 1
+    },
+    {
+     "s": "M/L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "panteloni-oversized",
+   "name": "Παντελόνι oversized ",
+   "tagline": "“A mood, not a trend.”",
+   "category": "Παντελόνια",
+   "price": 29.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxi6g8e7s9lr.jpg",
+    "img/p/u-mxi6g8i97cug.jpg",
+    "img/p/u-mxi6g8mjv0a5.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "S/M",
+     "q": 1
+    },
+    {
+     "s": "M/L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "bodysuit-efarmosto",
+   "name": "Bodysuit εφαρμοστό ",
+   "tagline": "“Wear your era.”",
+   "category": "Μπλούζες",
+   "price": 22,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxi6d2c4jqgo.jpg",
+    "img/p/u-mxi6d2ggfd2m.jpg",
+    "img/p/u-mxi6d2ks550r.jpg",
+    "img/p/u-mxi6d2oug1rp.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "outfit-first-plans-later",
+   "name": "Bodysuit με διαφάνεια στο άνω μέρος ",
+   "tagline": "“Outfit first, plans later.”",
+   "category": "Μπλούζες",
+   "price": 22,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxi6bdk42mqb.jpg",
+    "img/p/u-mxi6bdo63k91.jpg",
+    "img/p/u-mxi6bdslv27d.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 2
+    }
+   ]
+  },
+  {
+   "id": "less-rules-more-style",
+   "name": "“Less rules, more style.”",
+   "tagline": "",
+   "category": "Μπλούζες",
+   "price": 22,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Bodysuit για όλες τις περιστάσεις. Συνδυάζεται τέλεια με καφέ τζιν, αλλά και με σορτς-φούστες.",
+   "images": [
+    "img/p/u-mxi68iks80z3.jpg",
+    "img/p/u-mxi68ipc2uds.jpg",
+    "img/p/u-mxi68itr7pz7.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "fur-cuff-coat",
    "name": "Μπεζ κοντό παλτό με γούνα στα μανίκια",
    "tagline": "Soft touch, chic look.",
@@ -86,7 +248,7 @@
    "sizes": [
     {
      "s": "One size",
-     "q": 1
+     "q": 0
     }
    ]
   },
@@ -107,7 +269,8 @@
     "img/p/sequin-mini-dress-1.webp",
     "img/p/sequin-mini-dress-2.webp",
     "img/p/sequin-mini-dress-3.webp",
-    "img/p/sequin-mini-dress-4.webp"
+    "img/p/sequin-mini-dress-4.webp",
+    "img/p/v-mxi67vo8cksu.mp4"
    ],
    "sizes": [
     {
@@ -185,7 +348,8 @@
     "img/p/faux-fur-coat-4.webp",
     "img/p/faux-fur-coat-5.webp",
     "img/p/faux-fur-coat-6.webp",
-    "img/p/faux-fur-coat-7.webp"
+    "img/p/faux-fur-coat-7.webp",
+    "img/p/v-mxi6721a4b04.mp4"
    ],
    "sizes": [
     {
@@ -218,12 +382,13 @@
     "img/p/sheer-maxi-dress-1.webp",
     "img/p/sheer-maxi-dress-2.webp",
     "img/p/sheer-maxi-dress-3.webp",
-    "img/p/sheer-maxi-dress-4.webp"
+    "img/p/sheer-maxi-dress-4.webp",
+    "img/p/v-mxi65t6xibim.mp4"
    ],
    "sizes": [
     {
      "s": "One size",
-     "q": 3
+     "q": 1
     }
    ]
   },
@@ -294,7 +459,8 @@
    "images": [
     "img/p/olive-leather-set-1.webp",
     "img/p/olive-leather-set-2.webp",
-    "img/p/olive-leather-set-3.webp"
+    "img/p/olive-leather-set-3.webp",
+    "img/p/v-mxi656k4tfxc.mp4"
    ],
    "sizes": [
     {
@@ -345,7 +511,8 @@
     "img/p/brown-set-1.webp",
     "img/p/brown-set-2.webp",
     "img/p/brown-set-3.webp",
-    "img/p/brown-set-4.webp"
+    "img/p/brown-set-4.webp",
+    "img/p/v-mxi64ea68fl5.mp4"
    ],
    "sizes": [
     {
@@ -375,7 +542,8 @@
    "images": [
     "img/p/jean-dress-1.webp",
     "img/p/jean-dress-2.webp",
-    "img/p/jean-dress-3.webp"
+    "img/p/jean-dress-3.webp",
+    "img/p/v-mxi64lufs91u.mp4"
    ],
    "sizes": [
     {
@@ -399,7 +567,8 @@
    "desc": "Oversized σακάκι σε ανθρακί. Φοριέται ανοιχτό πάνω από ένα σύνολο ή δεμένο με ζώνη σαν φόρεμα.",
    "images": [
     "img/p/blazer-1.webp",
-    "img/p/blazer-2.webp"
+    "img/p/blazer-2.webp",
+    "img/p/v-mxi641uyll1z.mp4"
    ],
    "sizes": [
     {
@@ -422,7 +591,8 @@
    "active": true,
    "desc": "Μαύρο ψηλόμεσο παντελόνι κουστουμιού με φαρδύ, ίσιο μπατζάκι. Ταιριάζει με όλα: από ένα απλό top μέχρι ένα σακάκι.",
    "images": [
-    "img/p/suit-trousers-1b.webp"
+    "img/p/suit-trousers-1b.webp",
+    "img/p/v-mxi639yfgp6y.mp4"
    ],
    "sizes": [
     {
@@ -448,7 +618,8 @@
     "img/p/midi-skirt-1.webp",
     "img/p/midi-skirt-2.webp",
     "img/p/midi-skirt-3.webp",
-    "img/p/midi-skirt-4.webp"
+    "img/p/midi-skirt-4.webp",
+    "img/p/v-mxi62zzwvnsz.mp4"
    ],
    "sizes": [
     {
