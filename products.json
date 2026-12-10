@@ -7,7 +7,7 @@
   "instagram": "https://www.instagram.com/mikaeras_/",
   "tiktok": "https://www.tiktok.com/@mikaeras8",
   "announcements": [
-   "Δωρεάν αποστολή για αγορές άνω των 69€ · BOX NOW ή FedEx 2,99€",
+   "Δωρεάν αποστολή για αγορές άνω των 69€ · BOX NOW ή Speedex 2,99€",
    "Νέα κομμάτια κάθε εβδομάδα — περιορισμένα τεμάχια",
    "Πληρωμή με κάρτα, IRIS ή αντικαταβολή"
   ],
@@ -54,8 +54,8 @@
     "active": true
    },
    {
-    "id": "fedex",
-    "name": "FedEx",
+    "id": "speedex",
+    "name": "Speedex",
     "note": "Παράδοση στην πόρτα σας",
     "price": 2.99,
     "days": "2–5",

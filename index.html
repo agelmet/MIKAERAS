@@ -974,7 +974,7 @@ const qOf=(p,s)=>+((p.sizes||[]).find(z=>z.s===s)||{}).q||0;
 function priceHTML(p){const u=unitPrice(p);return u<p.price?`<s>${eur(p.price)}</s><span class="now">${eur(u)}</span>`:eur(p.price)}
 async function sha(t){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(t),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode('mikaeras-codes-v1'),iterations:150000,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function lines(){return bag.map(i=>({...i,p:P.find(p=>p.id===i.id)})).filter(l=>l.p&&qOf(l.p,l.s)>0)}
-const DEF_SHIP=[{id:'boxnow',name:'BOX NOW',note:'Παραλαβή από αυτόματη θυρίδα, όποτε σας βολεύει',price:2.99,days:'2–5',active:true},{id:'fedex',name:'FedEx',note:'Παράδοση στην πόρτα σας',price:2.99,days:'2–5',active:true}];
+const DEF_SHIP=[{id:'boxnow',name:'BOX NOW',note:'Παραλαβή από αυτόματη θυρίδα, όποτε σας βολεύει',price:2.99,days:'2–5',active:true},{id:'speedex',name:'Speedex',note:'Παράδοση στην πόρτα σας',price:2.99,days:'2–5',active:true}];
 const shipMethods=()=>{const m=(S().shippingMethods||DEF_SHIP).filter(x=>x.active!==false);return m.length?m:DEF_SHIP};
 let shipId=store.get('mk_ship','');
 const curShip=()=>{const m=shipMethods();return m.find(x=>x.id===shipId)||m[0]};

@@ -467,7 +467,7 @@ function normalize(d){
   d.settings=d.settings||{}; const s=d.settings;
   s.payments=s.payments||{mode:'checkout',card:true,cod:true,codFee:2};
   if(s.payments.iris===undefined){s.payments.iris=true;s.payments.irisId=s.payments.irisId||'';s.payments.irisName=s.payments.irisName||''}
-  if(!Array.isArray(s.shippingMethods)||!s.shippingMethods.length)s.shippingMethods=[{id:'boxnow',name:'BOX NOW',note:'Παραλαβή από αυτόματη θυρίδα, όποτε σας βολεύει',price:2.99,days:'2–5',active:true},{id:'fedex',name:'FedEx',note:'Παράδοση στην πόρτα σας',price:2.99,days:'2–5',active:true}];
+  if(!Array.isArray(s.shippingMethods)||!s.shippingMethods.length)s.shippingMethods=[{id:'boxnow',name:'BOX NOW',note:'Παραλαβή από αυτόματη θυρίδα, όποτε σας βολεύει',price:2.99,days:'2–5',active:true},{id:'speedex',name:'Speedex',note:'Παράδοση στην πόρτα σας',price:2.99,days:'2–5',active:true}];
   s.sitewide=s.sitewide||{active:false,percent:20,ends:'',label:'Προσφορά'};
   s.qtyDiscount=s.qtyDiscount||{active:false,min:2,percent:10};
   s.codes=s.codes||[]; s.announcements=s.announcements||[];
