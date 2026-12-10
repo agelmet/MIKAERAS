@@ -137,7 +137,7 @@
    "sizes": [
     {
      "s": "S",
-     "q": 1
+     "q": 0
     }
    ]
   },
@@ -458,6 +458,30 @@
    ]
   },
   {
+   "id": "skirt-shorts",
+   "name": "Φούστα-σορτς",
+   "tagline": "A new mood, a new look.",
+   "category": "Φούστες",
+   "price": 24.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": false,
+   "active": true,
+   "desc": "Φούστα-σορτς σε καφέ, με ζώνη στη μέση: μοιάζει με φούστα, φοριέται άνετα σαν σορτς. Δένει υπέροχα με πουκάμισο και ψηλά τακούνια.",
+   "images": [
+    "img/p/skirt-shorts-1.webp",
+    "img/p/skirt-shorts-2.webp"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 0
+    }
+   ]
+  },
+  {
    "id": "knit-top",
    "name": "Πλεκτή αμάνικη μπλούζα",
    "tagline": "Simple. Soft. Perfect.",
@@ -491,30 +515,6 @@
     }
    ],
    "optLabel": "Χρώμα"
-  },
-  {
-   "id": "skirt-shorts",
-   "name": "Φούστα-σορτς",
-   "tagline": "A new mood, a new look.",
-   "category": "Φούστες",
-   "price": 24.9,
-   "sale": null,
-   "saleEnds": "",
-   "badge": "",
-   "stripeLink": "",
-   "isNew": false,
-   "active": true,
-   "desc": "Φούστα-σορτς σε καφέ, με ζώνη στη μέση: μοιάζει με φούστα, φοριέται άνετα σαν σορτς. Δένει υπέροχα με πουκάμισο και ψηλά τακούνια.",
-   "images": [
-    "img/p/skirt-shorts-1.webp",
-    "img/p/skirt-shorts-2.webp"
-   ],
-   "sizes": [
-    {
-     "s": "One size",
-     "q": 0
-    }
-   ]
   }
  ]
 }
