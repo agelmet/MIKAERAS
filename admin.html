@@ -131,12 +131,16 @@ details.adv summary::-webkit-details-marker{display:none}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;pointer-events:none}
 .ph .x{position:absolute;top:4px;right:4px;width:38px;height:38px;border-radius:50%;background:rgba(255,253,250,.94);display:grid;place-items:center}
 .ph .x svg{width:12px;height:12px;stroke:var(--ink);stroke-width:2}
+.ph .vtag{position:absolute;left:6px;top:6px;font-size:10px;font-weight:600;background:rgba(23,19,16,.78);color:#f4efe8;padding:3px 7px;border-radius:999px}
 .ph .first{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:600;background:var(--ink);color:var(--cream);padding:3px 7px;border-radius:999px}
 .ph.drag{outline:2px solid var(--ink);z-index:3}
 .upl{aspect-ratio:3/4;border-radius:12px;border:1.5px dashed rgba(58,48,41,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--mocha);text-align:center;padding:6px;cursor:pointer;position:relative}
 .upl svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.4}
 .upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .szimg{width:44px;height:58px;border-radius:10px;border:1px dashed rgba(58,48,41,.3);background:#fff center/cover no-repeat;font-size:9.5px;line-height:1.15;color:#6b5b4c;font-weight:700;padding:2px}.szimg.on{border:2px solid #171310}
+.pushhint{display:block;width:100%;text-align:left;margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#171310;color:#f4efe8}
+.pushhint b{display:block;font-size:14.5px;font-weight:600}.pushhint span{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
+.psteps{margin:4px 0 8px;padding-left:20px}.psteps li{margin:6px 0;font-size:14px;line-height:1.45}
 .oh{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--taupe);margin:18px 0 6px;font-weight:700}
 .ov{display:grid;grid-template-columns:44px 1fr 40px;gap:10px;align-items:center;padding:6px 0}
 .ov input{border:1px solid rgba(58,48,41,.16);border-radius:10px;padding:10px 11px;font-weight:600;width:100%;font-size:16px;background:#fff}
@@ -390,6 +394,7 @@ body.arr-dragging,body.arr-dragging *{cursor:grabbing!important}
   .sheet.wide .sh-f.arrf .save{width:200px}
   .arr-open{padding:16px 18px}.arr-open b{font-size:15.5px}.arr-open span{font-size:13.5px}
 }
+.spxb .save{width:100%;height:50px;border-radius:14px;background:var(--ink);color:var(--cream);font-weight:600;font-size:14.5px;margin-top:6px}.spxb .save:disabled{opacity:.65}#spx .line{flex-wrap:wrap}#spx .line button{width:auto;height:40px;font-size:12.5px;padding:0 14px;border-radius:999px;color:var(--ink)}#spx .line input{min-width:0;flex:1 1 140px}
 </style>
 </head>
 <body>
@@ -489,6 +494,34 @@ function save(){st.set('mk_preview',D);updPub()}
 function updPub(){$('#pub').classList.toggle('on',dirty())}
 const stock=p=>(p.sizes||[]).reduce((a,s)=>a+(+s.q||0),0);
 const imgSrc=src=>pending[src]||src;
+const isV=s=>/\.(mp4|webm)$/i.test(String(s));
+const pst=s=>isV(s)?String(s).replace(/\.(mp4|webm)$/i,'.jpg'):s;
+const thumbSrc=s=>imgSrc(pst(s));
+/* a phone video becomes a small silent clip (≤720px, ≤20 s, ~1.4 Mb/s) + a poster photo, entirely on the device — the upload stays under 4 MB */
+async function makeVideo(file,{max=720,secs=20,kbps=1400}={},onP){
+  const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;
+  try{
+    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error('Το βίντεο δεν διαβάστηκε — δοκιμάστε άλλο αρχείο'))});
+    const types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+    const mime=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));
+    const c=document.createElement('canvas');if(!mime||!c.captureStream)throw new Error('Αυτή η συσκευή δεν μπορεί να ετοιμάσει βίντεο — δοκιμάστε από άλλο κινητό ή υπολογιστή');
+    let w=v.videoWidth||720,h=v.videoHeight||1280;const k=Math.min(1,max/Math.max(w,h));w=Math.max(2,Math.round(w*k/2)*2);h=Math.max(2,Math.round(h*k/2)*2);c.width=w;c.height=h;const g=c.getContext('2d');
+    const seek=t=>new Promise(r=>{v.onseeked=()=>r();v.currentTime=t});
+    await seek(Math.min(.4,(v.duration||1)/2));g.drawImage(v,0,0,w,h);const poster=c.toDataURL('image/jpeg',.84);await seek(0);
+    const dur=Math.min(secs,isFinite(v.duration)&&v.duration>0?v.duration:secs);
+    const rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:kbps*1000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(r=>rec.onstop=r);rec.start(500);await v.play();
+    await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};v.onended=fin;const step=()=>{if(done)return;g.drawImage(v,0,0,w,h);onP&&onP(Math.min(1,v.currentTime/dur));if(v.currentTime>=dur)return fin();v.requestVideoFrameCallback?v.requestVideoFrameCallback(step):requestAnimationFrame(step)};step();setTimeout(fin,(dur+4)*1000)});
+    v.pause();rec.stop();await stopped;
+    const blob=new Blob(chunks,{type:mime.split(';')[0]});
+    const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});
+    return {data,ext:mime.includes('mp4')?'mp4':'webm',poster,bytes:blob.size};
+  }finally{URL.revokeObjectURL(url)}}
+async function addVideo(file,base,opt){let last=-1;const prog=p=>{const n=Math.round(p*100);if(n>=last+10){last=n;toast('Ετοιμάζεται το βίντεο… '+n+'%')}};
+  let r=await makeVideo(file,opt,prog);
+  if(r.data.length>5400000)r=await makeVideo(file,{...opt,kbps:Math.round((opt.kbps||1400)*0.45)},prog);
+  if(r.data.length>5400000)throw new Error('Το βίντεο βγήκε πολύ μεγάλο — διαλέξτε πιο σύντομο');
+  const path=`${base}.${r.ext}`;pending[path]=r.data;pending[pst(path)]=r.poster;return path}
 const onSale=p=>p.sale&&p.sale<p.price&&live(p.saleEnds);
 
 /* ---------- shell ---------- */
@@ -691,8 +724,8 @@ function openEd(i,copy){
 function drawEd(){
   const e=editing, cats=CATS(), y=$('#shBody').scrollTop;
   $('#shBody').innerHTML=`
-  <div class="box"><h3>Φωτογραφίες</h3><div class="d">Η πρώτη είναι η κύρια. Σύρετε από τις τελείες για να αλλάξετε σειρά.</div><div class="photos" id="photos">${e.images.map((src,k)=>`<div class="ph" data-k="${k}"><img src="${esc(imgSrc(src))}" alt="">${k===0?'<span class="first">Κύρια</span>':''}<button class="x" data-x="${k}" aria-label="Αφαίρεση"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>${e.images.length>1?'<span class="grip" aria-label="Μετακίνηση"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>':''}</div>`).join('')}
-   <label class="upl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 9"/></svg>Προσθήκη<br>φωτογραφιών<input type="file" accept="image/*" multiple id="file"></label></div></div>
+  <div class="box"><h3>Φωτογραφίες</h3><div class="d">Η πρώτη είναι η κύρια. Σύρετε από τις τελείες για να αλλάξετε σειρά.</div><div class="photos" id="photos">${e.images.map((src,k)=>`<div class="ph" data-k="${k}"><img src="${esc(thumbSrc(src))}" alt="">${isV(src)?'<span class="vtag">Βίντεο</span>':''}${k===0?'<span class="first">Κύρια</span>':''}<button class="x" data-x="${k}" aria-label="Αφαίρεση"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>${e.images.length>1?'<span class="grip" aria-label="Μετακίνηση"><svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>':''}</div>`).join('')}
+   <label class="upl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 9"/></svg>Φωτογραφίες<br>ή βίντεο<input type="file" accept="image/*,video/*" multiple id="file"></label></div></div>
   <div class="box"><h3>Στοιχεία</h3>
    <div class="f"><label for="e_name">Όνομα προϊόντος</label><input id="e_name" value="${esc(e.name)}" placeholder="π.χ. Σατέν maxi φόρεμα"></div>
    <div class="f"><label for="e_tag">Μικρή φράση (προαιρετικό)</label><input id="e_tag" value="${esc(e.tagline||'')}" placeholder="π.χ. A maxi dress, a whole mood."></div>
@@ -719,7 +752,7 @@ function drawEd(){
   $('#optBox').innerHTML=optHTML(e);bindOpt();
   b.querySelectorAll('[data-x]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();e.images.splice(+x.dataset.x,1);drawEd()});
   $('#file').onchange=async ev=>{const files=[...ev.target.files];if(!files.length)return;toast('Ετοιμάζονται οι φωτογραφίες…');
-    for(const f of files){try{const url=await shrink(f);const path=`img/p/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path)}catch(err){toast('Μια φωτογραφία δεν διαβάστηκε')}}
+    for(const f of files){if(/^video\//.test(f.type)||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){try{e.images.push(await addVideo(f,`img/p/v-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`,{max:720,secs:20,kbps:1400}));toast('Το βίντεο προστέθηκε')}catch(err){toast(err.message)}continue}try{const url=await shrink(f);const path=`img/p/u-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;pending[path]=url;e.images.push(path)}catch(err){toast('Μια φωτογραφία δεν διαβάστηκε')}}
     await savePending();ev.target.value='';drawEd();toast('Οι φωτογραφίες προστέθηκαν')};
   dragPhotos(); $('#shBody').scrollTop=y;
 }
@@ -751,7 +784,7 @@ function optBuild(e){const o=e._o;if(!o)return;const {C,Z,cOn,zOn}=optDims(o),ou
     if(l.s&&!seen.has(l.s)){seen.add(l.s);out.push(l)}}));
   e.sizes=out.length?out:[{s:'One size',q:1}];if(cOn&&!zOn)e.optLabel='Χρώμα';else delete e.optLabel}
 function optHTML(e){optInit(e);const o=e._o,{C,Z,cOn,zOn}=optDims(o),hasImg=c=>c.img&&e.images.includes(c.img);
-  const cols=o.cols.map((c,k)=>`<div class="ov"><button type="button" class="szimg${hasImg(c)?' on':''}" data-ci="${k}" aria-label="Φωτογραφία χρώματος"${hasImg(c)?` style="background-image:url('${esc(imgSrc(c.img))}')"`:''}>${hasImg(c)?'':'Φωτο­γραφία'}</button><input data-cn="${k}" value="${esc(c.n)}" placeholder="π.χ. Μαύρο" aria-label="Χρώμα"><button type="button" class="rmz" data-cr="${k}" aria-label="Αφαίρεση χρώματος">×</button></div>`).join('');
+  const cols=o.cols.map((c,k)=>`<div class="ov"><button type="button" class="szimg${hasImg(c)?' on':''}" data-ci="${k}" aria-label="Φωτογραφία χρώματος"${hasImg(c)?` style="background-image:url('${esc(thumbSrc(c.img))}')"`:''}>${hasImg(c)?'':'Φωτο­γραφία'}</button><input data-cn="${k}" value="${esc(c.n)}" placeholder="π.χ. Μαύρο" aria-label="Χρώμα"><button type="button" class="rmz" data-cr="${k}" aria-label="Αφαίρεση χρώματος">×</button></div>`).join('');
   const szs=o.szs.map((z,k)=>`<span class="zchip"><input data-zn2="${k}" value="${esc(z.n)}" placeholder="π.χ. M" aria-label="Μέγεθος"><button type="button" data-zr2="${k}" aria-label="Αφαίρεση μεγέθους">×</button></span>`).join('');
   const quick=['XS','S','M','L','XL',...(cOn?[]:['One size'])].filter(n=>!o.szs.some(z=>z.n===n));
   const row=(c,z)=>{const k=c.id+'|'+z.id;const lab=cOn&&zOn?`<span data-lz="${z.id}">${esc(z.n||'—')}</span>`:cOn?`<span data-lc="${c.id}">${esc(c.n||'—')}</span>`:zOn?`<span data-lz="${z.id}">${esc(z.n||'—')}</span>`:'<span>One size</span>';
@@ -784,6 +817,7 @@ function saveEd(){
   if(!String(e.name).trim())return toast('Γράψτε όνομα προϊόντος');
   if(!(e.price>0))return toast('Βάλτε τιμή');
   if(!e.images.length)return toast('Προσθέστε τουλάχιστον μία φωτογραφία');
+  if(isV(e.images[0]))return toast('Η κύρια (πρώτη) πρέπει να είναι φωτογραφία — σύρετε μια φωτογραφία στην πρώτη θέση');
   if(e.sale&&e.sale>=e.price)return toast('Η τιμή προσφοράς πρέπει να είναι μικρότερη από την κανονική');
   if(!e.category)return toast('Διαλέξτε κατηγορία');
   if(e.stripeLink&&!/^https:\/\/(buy|checkout)\.stripe\.com\//.test(e.stripeLink))return toast('Ο σύνδεσμος Stripe πρέπει να ξεκινά με https://buy.stripe.com/');
@@ -839,19 +873,54 @@ function paneDiscounts(){
 }
 
 /* ---------- settings ---------- */
+/* ---------- order notifications on this phone (web push; the service sends one for every new order) ---------- */
+const PUSH={ok:()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
+  ios:/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  inApp:/Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|TikTok|musical_ly/i.test(navigator.userAgent),
+  home:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true, key:''};
+const u8=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+async function pushSub(){if(!PUSH.ok())return null;try{const r=await navigator.serviceWorker.register('sw.js',{scope:'./'});await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()}catch(e){return null}}
+async function pushState(){if(!sess())return 'login';if(PUSH.inApp)return 'inapp';if(PUSH.ios&&!PUSH.home())return 'home';if(!PUSH.ok())return 'no';if(Notification.permission==='denied')return 'denied';return (await pushSub())?'on':'off'}
+async function drawPush(){const box=$('#pushBox');if(!box)return;const s=await pushState();if(!$('#pushBox'))return;
+  const H={login:'<div class="small">Μπείτε με τον κωδικό σας για να ενεργοποιήσετε τις ειδοποιήσεις.</div>',
+   inapp:'<div class="small">Τώρα ο πίνακας είναι ανοιχτός μέσα από το Instagram, που δεν δείχνει ειδοποιήσεις. Πατήστε τις τρεις τελείες πάνω δεξιά → «Άνοιγμα στο Safari» (ή στο Chrome) και συνεχίστε από εκεί.</div>',
+   home:'<ol class="psteps"><li>Ανοίξτε αυτή τη σελίδα στο <b>Safari</b>.</li><li>Πατήστε το κουμπί <b>Κοινοποίηση</b> (τετράγωνο με βελάκι) → <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>.</li><li>Ανοίξτε το <b>MIKAERAS</b> από το νέο εικονίδιο, μπείτε με τον κωδικό σας και πατήστε εδώ «Ενεργοποίηση».</li></ol><div class="small">Το iPhone στέλνει ειδοποιήσεις μόνο όταν ο πίνακας ανοίγει από το εικονίδιο στην οθόνη Αφετηρίας (iOS 16.4 ή νεότερο).</div>',
+   no:'<div class="small">Αυτό το πρόγραμμα περιήγησης δεν δέχεται ειδοποιήσεις. Στο iPhone ενημερώστε το iOS (16.4 ή νεότερο)· στο Android ανοίξτε τον πίνακα στο Chrome.</div>',
+   denied:'<div class="small">Οι ειδοποιήσεις έχουν απορριφθεί σε αυτή τη συσκευή. iPhone: Ρυθμίσεις → Γνωστοποιήσεις → MIKAERAS → Να επιτρέπονται. Android: πατήστε το λουκέτο δίπλα στη διεύθυνση → Ειδοποιήσεις → Επιτρέπεται. Μετά ανοίξτε ξανά τον πίνακα.</div>',
+   off:'<button class="add" id="pushOn" style="width:100%;justify-content:center;margin-top:4px">Ενεργοποίηση ειδοποιήσεων</button>',
+   on:'<div class="tg" style="padding-top:0"><div><b>Ενεργές σε αυτή τη συσκευή</b><span>Θα σας έρχεται ειδοποίηση για κάθε νέα παραγγελία</span></div><span class="b paid">ON</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="pill" id="pushTest">Δοκιμή</button><button class="pill" id="pushOff">Απενεργοποίηση</button></div>'};
+  box.innerHTML=H[s]||'';
+  if(s==='off'||s==='on')api('push-key').then(j=>PUSH.key=j.key).catch(()=>{});
+  if($('#pushOn'))$('#pushOn').onclick=async()=>{const b=$('#pushOn');
+    let perm;try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
+    if(perm!=='granted'){drawPush();return toast('Χρειάζεται «Να επιτρέπεται» για να έρχονται ειδοποιήσεις')}
+    b.disabled=true;b.innerHTML='<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>';
+    try{if(!PUSH.key)PUSH.key=(await api('push-key')).key;const r=await navigator.serviceWorker.register('sw.js',{scope:'./'});await navigator.serviceWorker.ready;
+      const sub=(await r.pushManager.getSubscription())||(await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUSH.key)}));
+      await api('push-sub',{sub:sub.toJSON(),ua:navigator.userAgent});toast('Έτοιμο · σας στέλνουμε μια δοκιμή');api('push-test').catch(()=>{});pushHint()}
+    catch(e){toast(e.message||'Δεν ενεργοποιήθηκαν — δοκιμάστε ξανά')}drawPush()};
+  if($('#pushTest'))$('#pushTest').onclick=async()=>{try{const j=await api('push-test');toast(j.sent?'Η δοκιμή στάλθηκε — θα τη δείτε σε λίγα δευτερόλεπτα':'Δεν στάλθηκε — πατήστε «Απενεργοποίηση» και ενεργοποιήστε ξανά')}catch(e){toast(e.message)}};
+  if($('#pushOff'))$('#pushOff').onclick=async()=>{try{const sub=await pushSub();if(sub){await api('push-off',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}toast('Οι ειδοποιήσεις σταμάτησαν σε αυτή τη συσκευή')}catch(e){toast(e.message)}drawPush()};
+}
+async function pushHint(){const h=$('#pushHint');if(!h)return;if(st.get('mk_push_hint_off',false)){h.innerHTML='';return}const s=await pushState();if(!$('#pushHint'))return;
+  h.innerHTML=s==='on'||s==='login'?'':`<button class="pushhint" id="pushGo"><b>Ειδοποίηση στο κινητό για κάθε παραγγελία</b><span>Πατήστε για να την ενεργοποιήσετε ›</span></button>`;
+  if($('#pushGo'))$('#pushGo').onclick=()=>{tab='settings';render();setTimeout(()=>{const b=$('#pushBox');if(b)b.closest('.box').scrollIntoView({behavior:'smooth',block:'center'})},60)}}
 function bindHero(){const s=D.settings,f=$('#hFile');if(!f)return;
-  f.onchange=async ev=>{const file=ev.target.files[0];if(!file)return;toast('Ετοιμάζεται η φωτογραφία…');
-    try{const url=await shrink(file,1800);const path=`img/p/hero-${Date.now().toString(36)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==s.hero)delete pending[k]});pending[path]=url;s.hero=path;await savePending();save();render();toast('Η φωτογραφία μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast('Η φωτογραφία δεν διαβάστηκε')}};
+  f.onchange=async ev=>{const file=ev.target.files[0];if(!file)return;
+    if(/^video\//.test(file.type)||/\.(mov|mp4|m4v|webm)$/i.test(file.name)){try{const vp=await addVideo(file,`img/p/hero-v-${Date.now().toString(36)}`,{max:1080,secs:15,kbps:1800});Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==vp&&k!==pst(vp))delete pending[k]});s.heroVideo=vp;s.hero=pst(vp);await savePending();save();render();toast('Το βίντεο μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast(e.message)}return}
+    toast('Ετοιμάζεται η φωτογραφία…');
+    try{const url=await shrink(file,1800);const path=`img/p/hero-${Date.now().toString(36)}.${url.startsWith('data:image/webp')?'webp':'jpg'}`;Object.keys(pending).forEach(k=>{if(/^img\/p\/hero-/.test(k)&&k!==s.hero)delete pending[k]});pending[path]=url;s.hero=path;delete s.heroVideo;await savePending();save();render();toast('Η φωτογραφία μπήκε · πατήστε «Δημοσίευση»')}catch(e){toast('Η φωτογραφία δεν διαβάστηκε')}};
   $$('#hPos [data-hp]').forEach(b=>b.onclick=()=>{s.heroPos=b.dataset.hp;save();$$('#hPos button').forEach(x=>x.classList.toggle('on',x===b));$$('.hero-pv img').forEach(i=>i.style.objectPosition=s.heroPos)});
-  if($('#hReset'))$('#hReset').onclick=()=>{delete s.hero;delete s.heroPos;save();render();toast('Επιστρέψαμε στην αρχική φωτογραφία · πατήστε «Δημοσίευση»')};
+  if($('#hReset'))$('#hReset').onclick=()=>{delete s.hero;delete s.heroPos;delete s.heroVideo;save();render();toast('Επιστρέψαμε στην αρχική φωτογραφία · πατήστε «Δημοσίευση»')};
 }
 function paneSettings(){
   const s=D.settings, pay=s.payments;
   $('#pane').innerHTML=`
+  <div class="box" id="pushCard"><h3>Ειδοποιήσεις παραγγελιών</h3><div class="d">Κάθε νέα παραγγελία έρχεται ως ειδοποίηση στο κινητό σας (εκτός από το email). Ενεργοποιείται μία φορά σε κάθε συσκευή.</div><div id="pushBox"><span class="spin"></span></div></div>
   <div class="box"><h3>Κεντρική φωτογραφία</h3><div class="d">Η μεγάλη φωτογραφία που βλέπει κανείς μόλις μπαίνει στο κατάστημα. Καλύτερα κάθετη και καθαρή. Με τη «Θέση» διαλέγετε ποιο κομμάτι της φωτογραφίας φαίνεται στο κινητό.</div>
-   <div class="hero-pv"><figure><div class="hp-ph"><img src="${esc(s.hero?imgSrc(s.hero):'img/hero-2.webp')}" alt="" style="object-position:${esc(s.heroPos||'50% 50%')}"></div><figcaption>Κινητό</figcaption></figure><figure><div class="hp-dk"><img src="${esc(s.hero?imgSrc(s.hero):'img/hero-2.webp')}" alt="" style="object-position:${esc(s.heroPos||'50% 50%')}"></div><figcaption>Υπολογιστής</figcaption></figure></div>
+   ${s.heroVideo?'<div class="small" style="margin:-2px 0 8px"><b>Βίντεο</b> — παίζει αθόρυβα σε επανάληψη· εδώ βλέπετε το πρώτο του καρέ.</div>':''}<div class="hero-pv"><figure><div class="hp-ph"><img src="${esc(s.hero?imgSrc(s.hero):'img/hero-2.webp')}" alt="" style="object-position:${esc(s.heroPos||'50% 50%')}"></div><figcaption>Κινητό</figcaption></figure><figure><div class="hp-dk"><img src="${esc(s.hero?imgSrc(s.hero):'img/hero-2.webp')}" alt="" style="object-position:${esc(s.heroPos||'50% 50%')}"></div><figcaption>Υπολογιστής</figcaption></figure></div>
    <div class="f"><label>Θέση στο κινητό</label><div class="seg" id="hPos">${[['50% 15%','Πάνω'],['50% 50%','Κέντρο'],['50% 85%','Κάτω']].map(([v,l])=>`<button type="button" data-hp="${v}" class="${(s.heroPos||'50% 50%')===v?'on':''}">${l}</button>`).join('')}</div></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pill" style="cursor:pointer;display:inline-flex;align-items:center">Αλλαγή φωτογραφίας<input type="file" accept="image/*" id="hFile" hidden></label>${s.hero?'<button class="pill" id="hReset">Επαναφορά αρχικής</button>':''}</div>${s.hero&&pending[s.hero]?'<div class="small" style="margin-top:8px">Νέα φωτογραφία — πατήστε «Δημοσίευση» για να μπει στο κατάστημα.</div>':''}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="pill" style="cursor:pointer;display:inline-flex;align-items:center">Αλλαγή φωτογραφίας ή βίντεο<input type="file" accept="image/*,video/*" id="hFile" hidden></label>${s.hero?'<button class="pill" id="hReset">Επαναφορά αρχικής</button>':''}</div>${s.hero&&pending[s.hero]?'<div class="small" style="margin-top:8px">Νέα φωτογραφία — πατήστε «Δημοσίευση» για να μπει στο κατάστημα.</div>':''}</div>
   <div class="box"><h3>Αποστολή</h3><div class="d">Ο πελάτης διαλέγει τρόπο αποστολής στο καλάθι.</div>
    <div class="f"><label for="s1">Δωρεάν αποστολή από (€)</label><input type="number" inputmode="decimal" id="s1" value="${s.freeShipping??69}"></div>
    ${s.shippingMethods.map((m,k)=>`<div class="shm"><div class="tg" style="padding-top:4px"><div><b>${esc(m.name||'Νέος τρόπος')}</b><span>${eur(m.price)} · ${esc(m.days||'')} εργάσιμες</span></div>${swH('smA'+k,m.active!==false)}</div>
@@ -867,14 +936,14 @@ function paneSettings(){
    <div class="tg"><div><b>Αντικαταβολή</b><span>Ο πελάτης πληρώνει τον courier</span></div>${swH('pD',pay.cod)}</div>
    <div class="f" style="margin-top:6px"><label for="pF">Επιβάρυνση αντικαταβολής (€)</label><input id="pF" type="number" inputmode="decimal" value="${pay.codFee??0}"></div>
    <div class="f"><label>Πώς πληρώνει ο πελάτης με κάρτα</label><div class="seg" id="pM"><button data-m="checkout" class="${pay.mode!=='links'?'on':''}">Όλο το καλάθι μαζί</button><button data-m="links" class="${pay.mode==='links'?'on':''}">Stripe link ανά προϊόν</button></div><div class="small">«Όλο το καλάθι μαζί» = προτείνεται: ο πελάτης πληρώνει όλα τα κομμάτια με μία πληρωμή, με τις εκπτώσεις και την αποστολή υπολογισμένες. «Stripe link ανά προϊόν» = χρησιμοποιεί τα links που βάζετε σε κάθε προϊόν.</div></div>
-   <details class="adv"><summary>Σύνδεση πληρωμών (για την Advon) ›</summary><div class="f" style="margin-top:8px"><label for="pA">Διεύθυνση υπηρεσίας πληρωμών</label><input id="pA" type="url" value="${esc(s.api||'')}" placeholder="https://mikaeras-pay.netlify.app"><div class="small">Όσο είναι κενό, το καλάθι λειτουργεί δοκιμαστικά.</div></div>${sess()?'<div id="keys" style="margin-top:6px"><span class="spin"></span></div>':''}</details></div>
+   <details class="adv"><summary>Σύνδεση πληρωμών (για την Advon) ›</summary><div class="f" style="margin-top:8px"><label for="pA">Διεύθυνση υπηρεσίας πληρωμών</label><input id="pA" type="url" value="${esc(s.api||'')}" placeholder="https://mikaeras-pay.netlify.app"><div class="small">Όσο είναι κενό, το καλάθι λειτουργεί δοκιμαστικά.</div></div>${sess()?'<div id="keys" style="margin-top:6px"><span class="spin"></span></div><div id="spx"></div>':''}</details></div>
   <div class="box"><h3>Μηνύματα στην κορυφή</h3><div class="d">Εναλλάσσονται πάνω πάνω στο κατάστημα.</div><div id="anns">${s.announcements.map((a,k)=>`<div class="line"><input data-an="${k}" value="${esc(a)}"><button data-ar="${k}" aria-label="Αφαίρεση">×</button></div>`).join('')}</div><button class="link-btn" id="anAdd">+ Προσθήκη μηνύματος</button></div>
   <div class="box"><h3>Διαφημίσεις</h3>
    <div class="f"><label for="s8">Meta Pixel ID (για διαφημίσεις σε Instagram / Facebook)</label><input id="s8" inputmode="numeric" autocomplete="off" placeholder="π.χ. 1234567890123456" value="${esc(s.pixelId||'')}"><div class="small" style="margin-top:6px">Το βρίσκετε στο Meta Events Manager. Όσο είναι κενό, το κατάστημα δεν δείχνει μήνυμα για cookies. Μόλις το βάλετε, οι επισκέπτες βλέπουν «Αποδοχή / Απόρριψη» και το pixel δουλεύει μόνο σε όσες πατήσουν «Αποδοχή».</div></div></div>
   <div class="box"><h3>Στοιχεία καταστήματος</h3><div class="f"><label for="s5">Email παραγγελιών & επικοινωνίας</label><input id="s5" type="email" value="${esc(s.email||'')}"></div><div class="f"><label for="s6">Στοιχεία επιχείρησης (για τους όρους)</label><textarea id="s6" placeholder="Επωνυμία, ΑΦΜ, ΔΟΥ, διεύθυνση — τα ζητά ο νόμος για τα e-shop">${esc(s.legal||'')}</textarea></div><div class="f"><label for="s7">ΦΠΑ % (για το αρχείο του λογιστή · 0 αν έχετε απαλλαγή)</label><input id="s7" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="${esc(s.vat??24)}"></div></div>
   <div class="box"><h3>Συσκευή</h3><div class="d">Αν κάτι μπερδευτεί, ακυρώστε όσες αλλαγές δεν έχετε δημοσιεύσει.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" id="reset">Ακύρωση αλλαγών</button>${st.get('mk_gh','')?'<button class="pill" id="unkey">Αποσύνδεση δημοσίευσης</button>':''}<button class="pill" id="logout">Έξοδος</button>${sess()?'<button class="pill" id="newCode">Νέος κωδικός εισόδου</button>':''}</div></div>`;
   const num=(id,fn)=>$('#'+id).oninput=e=>{fn(+e.target.value||0);save()};
-  num('s1',v=>s.freeShipping=v); num('pF',v=>pay.codFee=v); bindHero();
+  num('s1',v=>s.freeShipping=v); num('pF',v=>pay.codFee=v); bindHero(); drawPush();
   const one=()=>['card','iris','cod'].some(k=>pay[k]);
   $('#pI').onchange=e=>{pay.iris=e.target.checked;if(!one()){pay.iris=true;e.target.checked=true;toast('Χρειάζεται τουλάχιστον ένας τρόπος πληρωμής')}else if(!pay.iris)toast('Προσοχή: ο νόμος ζητά να δέχεστε IRIS');save()};
   $('#pIid').oninput=e=>{pay.irisId=e.target.value.trim();save()}; $('#pIn').oninput=e=>{pay.irisName=e.target.value.trim();save()};
@@ -887,6 +956,7 @@ function paneSettings(){
   $$('#pM button').forEach(b=>b.onclick=()=>{pay.mode=b.dataset.m;$$('#pM button').forEach(x=>x.classList.toggle('on',x===b));save()});
   $('#pA').oninput=e=>{s.api=e.target.value.trim();save()};
   if($('#keys'))drawKeys();
+  if($('#spx'))drawSpx();
   $$('[data-an]').forEach(i=>i.oninput=e=>{s.announcements[+i.dataset.an]=e.target.value;save()});
   $$('[data-ar]').forEach(b=>b.onclick=()=>{s.announcements.splice(+b.dataset.ar,1);save();render()});
   $('#anAdd').onclick=()=>{s.announcements.push('');save();render();const L=$$('[data-an]');L[L.length-1].focus()};
@@ -931,7 +1001,8 @@ function paneOrders(){
   const groups=[];rows.forEach(o=>{const k=dayKey(o.at);let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,list:[]});g.list.push(o)});
   const chip=(id,label,n)=>`<button data-of="${id}" class="${OR.filter===id?'on':''}">${label}${n!=null?`<i>${n}</i>`:''}</button>`;
   const cnt=f=>L.filter(F[f]).length;
-  pane.innerHTML=`<div class="ostats"><div class="stat ${S.todayCount?'hot':''}"><b>${eur2(S.todaySum)}</b><span>σήμερα · ${S.todayCount} ${S.todayCount===1?'παραγγελία':'παραγγελίες'}</span></div><div class="stat"><b>${eur2(S.monthSum)}</b><span>αυτόν τον μήνα · ${S.monthCount}</span></div><div class="stat"><b>${S.toShip}</b><span>προς αποστολή</span></div><div class="stat"><b>${S.awaiting}</b><span>αναμονή IRIS</span></div></div>
+  setTimeout(pushHint,0);
+  pane.innerHTML=`<div id="pushHint"></div><div class="ostats"><div class="stat ${S.todayCount?'hot':''}"><b>${eur2(S.todaySum)}</b><span>σήμερα · ${S.todayCount} ${S.todayCount===1?'παραγγελία':'παραγγελίες'}</span></div><div class="stat"><b>${eur2(S.monthSum)}</b><span>αυτόν τον μήνα · ${S.monthCount}</span></div><div class="stat"><b>${S.toShip}</b><span>προς αποστολή</span></div><div class="stat"><b>${S.awaiting}</b><span>αναμονή IRIS</span></div></div>
   <div class="chips">${chip('todo','Προς αποστολή',cnt('todo'))}${chip('iris','Αναμονή IRIS',cnt('iris'))}${chip('all','Όλες',L.length)}${chip('sent','Απεσταλμένες',cnt('sent'))}${chip('cancelled','Ακυρωμένες',cnt('cancelled'))}</div>
   ${L.length>6?`<div class="bar"><input class="search" id="oq" type="search" placeholder="Αναζήτηση: όνομα, πόλη ή αριθμός" value="${esc(OR.q)}"></div>`:''}
   <div class="olist">${groups.length?groups.map(g=>`<div class="oday"><span>${esc(dayLabel(g.k))}</span><span>${eur2(g.list.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+o.total,0))}</span></div>${g.list.map(o=>`<button class="ord${OR.fresh.has(o.n)?' fresh':''}" data-on="${o.n}">${o.thumb?`<img src="${esc(o.thumb)}" alt="" loading="lazy">`:'<div class="ph0"></div>'}<div style="min-width:0"><div class="ot"><b>${esc(o.number)}</b><span>${hm(o.at)}</span>${o.n>OR.max?'<span class="dot" title="νέα"></span>':''}</div><div class="onm">${esc(o.name)}${o.city?` · ${esc(o.city)}`:''}</div><div class="tags"><span class="b ${o.payStatus}">${PAYL[o.payStatus]||''}</span><span class="b ${o.status}">${STL[o.status]||''}</span></div></div><div class="oa">${eur2(o.total)}<small>${o.qty} ${o.qty===1?'κομμάτι':'κομμάτια'}</small></div></button>`).join('')}`).join('')
@@ -999,7 +1070,7 @@ function orderDoc(o){
 let CUR=null;
 async function openOrder(n){
   $('#shTitle').textContent='Παραγγελία';$('#shBody').innerHTML='<div class="empty"><span class="spin"></span></div>';$('#shFoot').innerHTML='';openSheet();
-  try{const j=await api('order',{n});CUR=j.order;OR.fresh.delete(n);drawOrder()}catch(e){$('#shBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+  try{const [j]=await Promise.all([api('order',{n}),spxLoad()]);CUR=j.order;OR.fresh.delete(n);drawOrder()}catch(e){$('#shBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
 const ICON={tel:'<svg viewBox="0 0 24 24"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',viber:'<svg viewBox="0 0 24 24"><path d="M12 3c5 0 8 2.5 8 7.5S17 18 12 18l-4 3v-3.6C5.5 16.3 4 14 4 10.5 4 5.5 7 3 12 3z"/><path d="M9.5 8.5c.5 2.5 2.5 4.5 5 5"/></svg>',mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',map:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'};
 function drawOrder(){
@@ -1016,6 +1087,7 @@ function drawOrder(){
    <div class="kv"><small>Αποστολή</small>${esc(o.ship.name)}${c.locker?`<br>Θυρίδα: ${esc(c.locker)}`:''}${o.tracking&&o.tracking.code?`<br>Αρ. αποστολής: <b>${esc(o.tracking.code)}</b>`:''}</div>
    ${c.note?`<div class="note-c">«${esc(c.note)}»</div>`:''}
    <button class="linkx" id="cpy">${ICON.copy.replace('<svg','<svg width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:1.6"')}Αντιγραφή στοιχείων για το voucher</button><br><button class="linkx" id="odoc"><svg width="16" height="16" viewBox="0 0 24 24" style="stroke:currentColor;fill:none;stroke-width:1.6"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>Στοιχεία για απόδειξη (PDF / εκτύπωση)</button></div>
+  ${spxBox(o)}
   <div class="box"><h3>Πληρωμή</h3><div class="kv" style="margin-top:6px">${esc(METHOD[o.pay.method])} · ${esc({paid:'πληρώθηκε',pending:'αναμένεται η πληρωμή',on_delivery:'πληρωμή στον courier',refunded:'επιστράφηκαν τα χρήματα'}[o.pay.status])}</div>
    ${o.pay.method==='iris'?`<div class="kv"><small>Αιτιολογία που βλέπετε στην τράπεζα</small>MIKAERAS ${esc(o.number.slice(1))}</div>`:''}
    ${o.pay.method==='cod'&&o.status!=='cancelled'?`<div class="kv"><small>Εισπράττει ο courier</small>${eur2(o.total)}</div>`:''}
@@ -1029,6 +1101,7 @@ function drawOrder(){
   foot.innerHTML=A?`<button class="act ${A[2]}" id="oact">${A[0]}</button>`:`<button class="sec" style="flex:1" id="oclose">Κλείσιμο</button>`;
   if(A)$('#oact').onclick=()=>({ship:shipFlow,paid:()=>askUpdate('Ήρθε η πληρωμή;',`Βλέπετε <b>${eur2(o.total)}</b> στον λογαριασμό σας με αιτιολογία <b>MIKAERAS ${esc(o.number.slice(1))}</b>; Η παραγγελία περνά στις «Προς αποστολή».`,{payStatus:'paid'},'Ναι, ήρθε',true,'Email στην πελάτισσα ότι λάβατε την πληρωμή'),delivered:()=>askUpdate('Παραδόθηκε;','Η παραγγελία κλείνει ως παραδομένη.',Object.assign({status:'delivered'},o.pay.method==='cod'?{payStatus:'paid'}:{}),'Ναι, παραδόθηκε',false,'Email «καλή απόλαυση» στην πελάτισσα'),reopen:()=>askUpdate('Επαναφορά;','Η παραγγελία ξαναγίνεται «Προς αποστολή» και τα τεμάχια αφαιρούνται ξανά από το απόθεμα.',{status:'open'},'Επαναφορά',false,null)})[A[1]]();
   if($('#oclose'))$('#oclose').onclick=closeSheet;
+  spxBind(o);
   if($('#odoc'))$('#odoc').onclick=()=>orderDoc(o);
   if($('#odel'))$('#odel').onclick=()=>modal(`Διαγραφή ${esc(o.number)};`,'Για δοκιμαστικές ή λάθος παραγγελίες. Η παραγγελία σβήνεται οριστικά και δεν ξαναγυρίζει. Αν ήταν η τελευταία, ο αριθμός της ξαναχρησιμοποιείται.','Διαγραφή','Πίσω',async()=>{try{const j=await api('remove',{n:o.n});OR.list=j.list;OR.stats=j.stats;OR.at=j.list.reduce((m,x)=>Math.max(m,x.n),0);OR.badge=j.stats.toShip+j.stats.awaiting;closeSheet();toast('Η παραγγελία διαγράφηκε');render()}catch(e){toast(e.message)}});
   $('#cpy').onclick=async()=>{const t=[c.name,c.phone,c.addr,`${c.zip} ${c.city}`,c.locker?'Θυρίδα: '+c.locker:'',o.pay.method==='cod'?'Αντικαταβολή: '+eur2(o.total):''].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);toast('Αντιγράφηκαν')}catch(e){toast('Δεν αντιγράφηκε')}};
@@ -1076,6 +1149,59 @@ async function drawKeys(){const box=$('#keys');if(!box)return;let K={};try{K=(aw
   $$('#keys [data-k]').forEach(b=>b.onclick=async()=>{const n=b.dataset.k,i=$('#k_'+n),v=i.value.trim();if(!v)return i.focus();b.innerHTML='<span class="spin"></span>';try{await api('key',{name:n,value:v});i.value='';toast('Συνδέθηκε');drawKeys()}catch(e){b.textContent='Σύνδεση';toast(e.message)}});
 }
 
+/* ---------- Speedex: voucher + label straight from the order (login kept by the service, never on the phone) ---------- */
+let SPX=null;
+const spxTrack=v=>'https://www.speedex.gr/isapohi.asp?voucher_code='+encodeURIComponent(v);
+async function spxLoad(force){if(SPX&&!force)return SPX;try{SPX=(await api('speedex-info')).speedex||{set:false}}catch(e){SPX={set:false}}return SPX}
+const kg=n=>String(n).replace('.',',');
+function spxBox(o){
+  if(!SPX||!SPX.set)return '';
+  const s=o.speedex,live=s&&!s.cancelled,demo=(live?s.env:SPX.env)==='demo';
+  const tg=demo?'<span class="b pending" style="margin-left:6px;letter-spacing:0;text-transform:none">δοκιμαστικό</span>':'';
+  if(live)return `<div class="box spxb"><h3>Speedex${tg}</h3><div class="kv" style="margin-top:6px"><small>Voucher</small><b style="font-size:18px;letter-spacing:.05em">${esc(s.voucher)}</b><br>${s.items} ${s.items===1?'δέμα':'δέματα'} · ${kg(s.weight)} kg${s.cod?` · ο courier εισπράττει ${eur2(s.cod)}`:''}</div>
+   <button class="save" id="spxPrint">Εκτύπωση ετικέτας</button>
+   <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><a class="linkx" href="${esc(spxTrack(s.voucher))}" target="_blank" rel="noopener">Πού είναι το δέμα ›</a>${o.status==='open'?'<button class="del" id="spxCancel">Ακύρωση voucher</button>':''}</div></div>`;
+  if(o.status!=='open')return s?`<div class="box"><h3>Speedex</h3><div class="d" style="margin:4px 0 0">Το voucher ${esc(s.voucher)} ακυρώθηκε.</div></div>`:'';
+  const cod=o.pay.method==='cod'&&o.pay.status==='on_delivery';
+  return `<div class="box spxb"><h3>Speedex${tg}</h3><div class="d">Φτιάξε το voucher από εδώ. Η Speedex παραλαμβάνει από τη διεύθυνση της σύμβασής σου.${o.customer.locker?' <b>Προσοχή:</b> η πελάτισσα διάλεξε θυρίδα — το voucher Speedex πάει στη διεύθυνσή της.':''}</div>
+   <div class="line" style="align-items:flex-end"><div class="f" style="flex:1;margin:0"><label for="spxN">Δέματα</label><input id="spxN" type="number" inputmode="numeric" min="1" max="20" value="1"></div><div class="f" style="flex:1;margin:0"><label for="spxW">Βάρος (kg)</label><input id="spxW" type="text" inputmode="decimal" value="${esc(kg(st.get('mk_spxw',1)))}"></div></div>
+   ${cod?`<div class="small" style="margin:2px 0 8px">Αντικαταβολή: ο courier εισπράττει <b>${eur2(o.total)}</b>.</div>`:''}
+   ${s&&s.cancelled?`<div class="small" style="margin:2px 0 8px">Το προηγούμενο voucher ${esc(s.voucher)} ακυρώθηκε.</div>`:''}
+   <button class="save" id="spxGo">Δημιουργία voucher Speedex</button></div>`;
+}
+function spxBind(o){
+  if($('#spxGo'))$('#spxGo').onclick=async()=>{const b=$('#spxGo'),items=Math.max(1,parseInt($('#spxN').value)||1),weight=parseFloat(String($('#spxW').value).replace(',','.'))||1;st.set('mk_spxw',weight);
+    b.disabled=true;b.innerHTML='<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>';
+    try{const j=await api('speedex-create',{n:o.n,items,weight});CUR=j.order;drawOrder();toast('Έγινε το voucher · τύπωσε την ετικέτα');loadOrders(true)}
+    catch(e){b.disabled=false;b.textContent='Δημιουργία voucher Speedex';toast(e.message)}};
+  if($('#spxPrint'))$('#spxPrint').onclick=()=>spxPrint(o);
+  if($('#spxCancel'))$('#spxCancel').onclick=()=>modal('Ακύρωση voucher;',`Το voucher <b>${esc(o.speedex.voucher)}</b> ακυρώνεται στη Speedex. Η παραγγελία μένει όπως είναι και μπορείς να φτιάξεις καινούριο.`,'Ακύρωση voucher','Πίσω',async()=>{try{const j=await api('speedex-cancel',{n:o.n});CUR=j.order;drawOrder();toast('Το voucher ακυρώθηκε');loadOrders(true)}catch(e){toast(e.message)}});
+}
+async function spxPrint(o){
+  const w=window.open('','_blank');               // opened at the tap, so the phone does not block it
+  if(w)try{w.document.write('<p style="font:16px system-ui;padding:24px;color:#3a3029">Η ετικέτα έρχεται…</p>')}catch(e){}
+  const b=$('#spxPrint');if(b){b.disabled=true;b.innerHTML='<span class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></span>'}
+  try{const j=await api('speedex-pdf',{n:o.n,paper:st.get('mk_spxp',4)});const bin=atob(j.pdf),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
+    if(w&&!w.closed)w.location.href=url;else{const a=document.createElement('a');a.href=url;a.download=`speedex-${j.voucher}.pdf`;document.body.appendChild(a);a.click();a.remove()}}
+  catch(e){if(w)w.close();toast(e.message)}
+  if(b){b.disabled=false;b.textContent='Εκτύπωση ετικέτας'}
+}
+async function drawSpx(){const box=$('#spx');if(!box)return;const S=await spxLoad(true),pp=st.get('mk_spxp',4);
+  box.innerHTML=`<div class="f" style="margin:14px 0 4px"><label>Speedex — voucher από κάθε παραγγελία ${S.set?`<span class="b paid" style="margin-left:6px">συνδεδεμένο${S.env==='demo'?' · δοκιμαστικό':' · '+esc(S.customer)+'-'+esc(S.agreement)}</span>`:'<span class="b open" style="margin-left:6px">δεν έχει συνδεθεί</span>'}</label></div>
+   ${S.set?`<div class="small" style="margin-bottom:6px">Χρήστης ${esc(S.user)} · από ${new Date(S.at).toLocaleDateString('el-GR')} · <button class="linkx" id="spxOff" style="padding:0;color:var(--warn)">Αποσύνδεση</button></div>`:''}
+   <div class="line"><input id="spxU" placeholder="Username" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="spxP" type="text" style="-webkit-text-security:disc" placeholder="Password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+   <div class="line"><input id="spxC" placeholder="CustomerId" autocomplete="off" autocapitalize="characters" spellcheck="false"><input id="spxA" placeholder="AgreementId" autocomplete="off" inputmode="numeric"></div>
+   <div class="line"><button class="pill" id="spxSave" style="width:auto;color:var(--ink)">Σύνδεση Speedex</button><button class="pill" id="spxDemo" style="width:auto">Δοκιμαστική σύνδεση</button></div>
+   <div class="line"><span class="small" style="flex:none">Ετικέτα</span><button class="pill" data-pp="4" style="width:auto;${pp==4?'background:var(--ink);color:#fff':''}">A6 · εκτυπωτής ετικετών</button><button class="pill" data-pp="1" style="width:auto;${pp==1?'background:var(--ink);color:#fff':''}">A4</button></div>
+   <div class="small">Τα στοιχεία είναι στο e-mail της Speedex («production environment»). Ελέγχονται με τη Speedex και δεν ξαναφαίνονται. «Δοκιμαστική» = ο δημόσιος λογαριασμός δοκιμών της Speedex, για να δεις πώς δουλεύει χωρίς αληθινά voucher.</div>`;
+  const go=async(body,btn)=>{const t=btn.textContent;btn.innerHTML='<span class="spin"></span>';try{SPX=(await api('speedex-set',body)).speedex;toast('Η Speedex συνδέθηκε');drawSpx()}catch(e){btn.textContent=t;toast(e.message)}};
+  $('#spxSave').onclick=()=>{const b={user:$('#spxU').value.trim(),pass:$('#spxP').value.trim(),customer:$('#spxC').value.trim(),agreement:$('#spxA').value.trim()};if(!b.user||!b.pass||!b.customer||!b.agreement)return toast('Συμπλήρωσε και τα 4 πεδία');go(b,$('#spxSave'))};
+  $('#spxDemo').onclick=()=>go({env:'demo'},$('#spxDemo'));
+  if($('#spxOff'))$('#spxOff').onclick=()=>modal('Αποσύνδεση Speedex;','Τα voucher που υπάρχουν μένουν. Νέα voucher δεν θα φτιάχνονται μέχρι να συνδεθεί ξανά.','Αποσύνδεση','Πίσω',async()=>{try{SPX=(await api('speedex-off')).speedex;drawSpx()}catch(e){toast(e.message)}});
+  $$('#spx [data-pp]').forEach(b=>b.onclick=()=>{st.set('mk_spxp',+b.dataset.pp);drawSpx()});
+}
+
 /* ---------- publish ---------- */
 function b64(str){return btoa(unescape(encodeURIComponent(str)))}
 async function gh(path,method='GET',body){
@@ -1097,8 +1223,8 @@ async function publish(){
     if(remote){try{liveD=JSON.parse(decodeURIComponent(escape(atob(remote.content.replace(/\n/g,'')))))}catch(e){}}
     if(liveD&&base){D.products.forEach(p=>{const bp=(base.products||[]).find(x=>x.id===p.id), lp=(liveD.products||[]).find(x=>x.id===p.id);if(!bp||!lp)return;p.sizes.forEach(z=>{const bz=bp.sizes.find(x=>x.s===z.s), lz=lp.sizes.find(x=>x.s===z.s);if(bz&&lz&&+lz.q<+bz.q){const sold=+bz.q-+lz.q;z.q=Math.max(0,+z.q-sold)}})})}
     if(migrateU()){await savePending();save()}
-    const used=new Set([...D.products.flatMap(p=>p.images),(D.settings||{}).hero].filter(Boolean)); const imgs=Object.entries(pending).filter(([p])=>used.has(p));
-    for(let k=0;k<imgs.length;k++){const [path,data]=imgs[k];$('#pubT').textContent=`Ανεβαίνουν οι φωτογραφίες ${k+1}/${imgs.length}…`;$('#pubS').textContent='Μην κλείσετε τη σελίδα';await putFile(path,data.split(',')[1],'Νέα φωτογραφία προϊόντος')}
+    const used=new Set([...D.products.flatMap(p=>p.images.flatMap(x=>isV(x)?[x,pst(x)]:[x])),(D.settings||{}).hero,(D.settings||{}).heroVideo].filter(Boolean)); const imgs=Object.entries(pending).filter(([p])=>used.has(p));
+    for(let k=0;k<imgs.length;k++){const [path,data]=imgs[k];$('#pubT').textContent=`Ανεβαίνουν ${isV(path)?'τα βίντεο':'οι φωτογραφίες'} ${k+1}/${imgs.length}…`;$('#pubS').textContent='Μην κλείσετε τη σελίδα';await putFile(path,data.split(',')[1],'Νέα φωτογραφία προϊόντος')}
     $('#pubT').textContent='Δημοσίευση…';$('#pubS').textContent='Σχεδόν έτοιμο';
     await putFile('products.json',b64(JSON.stringify(D,null,1)),'Ενημέρωση καταστήματος από τον πίνακα');
     base=JSON.parse(JSON.stringify(D)); pending={}; await savePending(); localStorage.removeItem('mk_preview');

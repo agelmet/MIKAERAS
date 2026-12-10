@@ -369,7 +369,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 .gal{position:relative;background:var(--sand)}
 .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .gal-track::-webkit-scrollbar{display:none}
-.gal-track img{flex:0 0 100%;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;scroll-snap-align:center;cursor:zoom-in}
+.gal-track img,.gal-track video{flex:0 0 100%;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 25%;scroll-snap-align:center;cursor:zoom-in;background:var(--sand)}
 .gdots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:20px;background:rgba(23,19,16,.42);box-shadow:0 4px 14px -6px rgba(0,0,0,.35);pointer-events:none;z-index:4}
 .gdots:empty{display:none}
 .gdots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.5);transition:.4s var(--ease)}
@@ -442,8 +442,10 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 .zoom .zt{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .zoom .zt::-webkit-scrollbar{display:none}
 .zoom .zi{flex:0 0 100%;scroll-snap-align:center;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom}
-.zoom .zi img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .35s var(--ease);cursor:zoom-in}
-.zoom .zi.z img{transform:scale(2.2);cursor:zoom-out}
+.zoom .zi img,.zoom .zi video{max-width:100%;max-height:100%;object-fit:contain;margin:auto;flex:0 0 auto;cursor:zoom-in}
+.zoom .zi video{cursor:auto}
+.zoom .zi.z{align-items:flex-start;justify-content:flex-start}
+.zoom .zi.z img{max-width:none;max-height:none;cursor:zoom-out}
 .zoom .round{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2}
 .zoom .zc{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12px;letter-spacing:.2em}
 
@@ -602,6 +604,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 /* hero — shop-the-photo glass card + edge label */
 .hero-media .ph-in{position:absolute;inset:0 0 -12% 0;will-change:transform}
 .hero-media .ph-in img{position:absolute;inset:0}
+.hero-media .ph-in video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-tag{position:absolute;z-index:3;right:12px;bottom:12px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);padding:8px 16px 8px 8px;border-radius:18px;background:rgba(251,248,243,.74);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 20px 40px -18px rgba(23,19,16,.45);text-align:left;opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease) 1.2s,transform 1s var(--ease) 1.2s}
 .ready .hero-tag{opacity:1;transform:none}
 .ready .hero-tag.switch{transition:opacity .7s var(--ease),transform .7s var(--ease)}
@@ -666,7 +669,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 
 /* custom cursor (desktop, mouse only) */
 .cur{position:fixed;left:0;top:0;z-index:300;pointer-events:none;display:none}
-@media (hover:hover) and (pointer:fine){.cur{display:block}}
+
 .cur .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ink);transition:opacity .3s}
 .cur .ring{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid rgba(23,19,16,.35);display:grid;place-items:center;transition:width .45s var(--ease),height .45s var(--ease),margin .45s var(--ease),background .45s,border-color .45s}
 .cur .ring span{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--cream);opacity:0;transition:opacity .3s}
@@ -714,7 +717,7 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
   .gal{height:100%;display:flex;flex-direction:column}
   .gal-track{flex:1;min-height:0}
   .gal{min-height:0;overflow:hidden}
-  .gal-track img{aspect-ratio:auto;height:100%}
+  .gal-track img,.gal-track video{aspect-ratio:auto;height:100%}
   .gthumbs{display:flex;gap:6px;padding:8px;background:var(--paper)}
   .gthumbs img{width:56px;height:72px;object-fit:cover;object-position:50% 25%;border-radius:4px;opacity:.5;cursor:pointer;transition:opacity .3s}
   .gthumbs img.on{opacity:1;box-shadow:0 0 0 1.5px var(--ink)}
@@ -1052,7 +1055,7 @@ if(seen||IS_LOCAL_PREVIEW){intro.remove();ready()}else{
 function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open('mk_admin',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>res(null);r.onsuccess=()=>{try{const g=r.result.transaction('kv').objectStore('kv').get(k);g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
 async function load(){
   const prev=IS_LOCAL_PREVIEW&&store.get('mk_preview',null);
-  if(prev){D=prev;const pend=(await idbGet('imgs'))||store.get('mk_admin_imgs',{});D.products.forEach(p=>{p.images=(p.images||[]).map(i=>pend[i]||i);(p.sizes||[]).forEach(z=>{if(z.img)z.img=pend[z.img]||z.img})});if(D.settings&&D.settings.hero)D.settings.hero=pend[D.settings.hero]||D.settings.hero}
+  if(prev){D=prev;const pend=(await idbGet('imgs'))||store.get('mk_admin_imgs',{});window.__pv={};Object.keys(pend).forEach(k=>{if(/\.(mp4|webm)$/i.test(k)){const q=k.replace(/\.(mp4|webm)$/i,'.jpg');if(pend[q])__pv[pend[k]]=pend[q]}});D.products.forEach(p=>{p.images=(p.images||[]).map(i=>pend[i]||i);(p.sizes||[]).forEach(z=>{if(z.img)z.img=pend[z.img]||z.img})});if(D.settings&&D.settings.hero)D.settings.hero=pend[D.settings.hero]||D.settings.hero;if(D.settings&&D.settings.heroVideo)D.settings.heroVideo=pend[D.settings.heroVideo]||D.settings.heroVideo}
   else{try{const r=await fetch('products.json?v='+Date.now(),{cache:'no-store'});D=await r.json()}catch(e){D={settings:{},products:[]}}}
   P=(D.products||[]).filter(p=>p.active!==false&&p.images&&p.images.length);
   bag=bag.filter(i=>P.some(p=>p.id===i.id));
@@ -1097,7 +1100,7 @@ function card(p,i){
   const sz=(dim2(p)?dZ(p).map(z=>({s:z,q:zQ(p,null,z)})):(p.sizes||[])).map(z=>`<i class="${+z.q>0?'':'no'}">${esc(z.s)}</i>`).join('');
   return `<article class="card${sold?' sold':''}" data-id="${esc(p.id)}" style="transition-delay:${(i%4)*70}ms">
    <div class="ph" data-pd="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)}"><div class="badges">${b.join('')}</div>
-    <img class="a" src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.images[1]?`<img class="b" src="${esc(p.images[1])}" alt="" loading="lazy">`:''}
+    <img class="a" src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.images[1]?`<img class="b" src="${esc(pst(p.images[1]))}" alt="" loading="lazy">`:''}
     ${sold?'':`<button class="qa" data-qa="${esc(p.id)}" aria-label="Γρήγορη προσθήκη: ${esc(p.name)}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Γρήγορη προσθήκη</span></button>`}</div>
    <button class="heart${wish.includes(p.id)?' on':''}" data-wish="${esc(p.id)}" aria-label="Αγαπημένα">${heartSVG}</button>
    <div class="meta" data-pd="${esc(p.id)}"><span class="nm">${esc(p.name)}</span><span class="tg">${esc(p.tagline||'')}</span><span class="price">${priceHTML(p)}</span><div class="dots-sz">${sz}</div></div>
@@ -1117,6 +1120,9 @@ function applyHero(){const im=$('#heroPh img');if(!im)return;const s=S(),h=s.her
   if(h){if(im.getAttribute('src')!==h){im.removeAttribute('srcset');im.src=h}}
   else if(im.getAttribute('src')!==im.dataset.def){im.src=im.dataset.def;if(im.dataset.defset)im.setAttribute('srcset',im.dataset.defset)}
   im.style.objectPosition=h&&s.heroPos?s.heroPos:'';
+  const hv=h&&s.heroVideo&&!matchMedia('(prefers-reduced-motion: reduce)').matches?s.heroVideo:'';let v=$('#heroPh video');
+  if(hv){if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-hidden','true');$('#heroPh').appendChild(v)}
+    if(v.getAttribute('src')!==hv){v.poster=h;v.src=hv;v.play&&v.play().catch(()=>{})}v.style.objectPosition=s.heroPos||''}else if(v)v.remove();
   if(!IS_LOCAL_PREVIEW)store.set('mk_hero',h?{s:h,p:s.heroPos||''}:null)}
 function renderAll(){
   renderAnn(); applyHero();
@@ -1282,19 +1288,21 @@ const dim2=p=>!!p&&(p.sizes||[]).length>0&&p.sizes.every(z=>z.c&&z.z);
 const dC=p=>[...new Set(p.sizes.map(z=>z.c))], dZ=p=>[...new Set(p.sizes.map(z=>z.z))], dL=(p,c,z)=>p.sizes.find(x=>x.c===c&&x.z===z);
 const cQ=(p,c)=>p.sizes.filter(x=>x.c===c).reduce((a,x)=>a+(+x.q||0),0);
 const zQ=(p,c,z)=>c?(+((dL(p,c,z)||{}).q)||0):p.sizes.filter(x=>x.z===z).reduce((a,x)=>a+(+x.q||0),0);
-const vImg=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s);return z&&z.img&&p.images.includes(z.img)?z.img:p.images[0]};
+const isV=s=>/\.(mp4|webm)(\?|$)/i.test(String(s))||/^data:video\//.test(String(s));
+const pst=s=>isV(s)?((window.__pv&&__pv[s])||String(s).replace(/\.(mp4|webm)$/i,'.jpg')):s;
+const vImg=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s);return pst(z&&z.img&&p.images.includes(z.img)?z.img:p.images[0])};
 const vGo=(p,s)=>{const z=(p.sizes||[]).find(x=>x.s===s),i=z&&z.img?p.images.indexOf(z.img):-1;if(i<0)return;const t=$('#galTrack');t.scrollTo({left:t.clientWidth*i,behavior:'smooth'})};
 function openPD(id){
   const p=P.find(x=>x.id===id); if(!p)return; cur=p; gi=0; curQty=1; track('pd'); px('ViewContent',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p),currency:'EUR'});
   const avail=(p.sizes||[]).filter(z=>+z.q>0); curSize=avail.length===1?avail[0].s:null; curC=curZ=null;
   if(dim2(p)){const r=dAuto(p,null,null);curC=r.c;curZ=r.z;curSize=r.s}
   recent=[id,...recent.filter(x=>x!==id)].slice(0,12); store.set('mk_recent',recent);
-  $('#galTrack').innerHTML=p.images.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} — φωτογραφία ${i+1}" data-z="${i}">`).join('');
+  $('#galTrack').innerHTML=p.images.map((s,i)=>isV(s)?`<video src="${esc(s)}" poster="${esc(pst(s))}" muted loop playsinline autoplay preload="metadata" data-z="${i}" aria-label="${esc(p.name)} — βίντεο"></video>`:`<img src="${esc(s)}" alt="${esc(p.name)} — φωτογραφία ${i+1}" data-z="${i}">`).join('');
   $('#galTrack').scrollLeft=0;
   $('#gDots').innerHTML=p.images.length>1?p.images.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
   $('.gal').classList.toggle('one',p.images.length<2); gArrows();
   if(p.images.length>1&&(window._gh=(window._gh||0)+1)<=3&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t=$('#galTrack');clearTimeout(window._ght);window._ght=setTimeout(()=>{if(t.scrollLeft>2)return;t.style.scrollSnapType='none';t.scrollTo({left:Math.min(84,t.clientWidth*.22),behavior:'smooth'});window._ght=setTimeout(()=>{t.scrollTo({left:0,behavior:'smooth'});window._ght=setTimeout(()=>t.style.scrollSnapType='',600)},650)},700)}
-  $('#gThumbs').innerHTML=p.images.length>1?p.images.map((s,i)=>`<img src="${esc(s)}" alt="" data-gt="${i}" class="${i?'':'on'}">`).join(''):'';
+  $('#gThumbs').innerHTML=p.images.length>1?p.images.map((s,i)=>`<img src="${esc(pst(s))}" alt="" data-gt="${i}" class="${i?'':'on'}">`).join(''):'';
   $('#pdHeart').classList.toggle('on',wish.includes(id));
   drawInfo();
   const sc=$('#pdBody');sc.scrollTop=0;$('#pdInfo').scrollTop=0;
@@ -1360,7 +1368,7 @@ function gArrows(){const t=$('#galTrack'),n=t.children.length,i=Math.round(t.scr
 $('#gPrev').onclick=()=>gt.scrollBy({left:-gt.clientWidth,behavior:'smooth'});
 $('#gNext').onclick=()=>gt.scrollBy({left:gt.clientWidth,behavior:'smooth'});
 $('#gThumbs').addEventListener('click',e=>{const t=e.target.closest('[data-gt]');if(t)gt.scrollTo({left:gt.clientWidth*+t.dataset.gt,behavior:'smooth'})});
-gt.addEventListener('click',e=>{const im=e.target.closest('[data-z]');if(im)openZoom(+im.dataset.z)});
+gt.addEventListener('click',e=>{const im=e.target.closest('#galTrack [data-z]');if(im)openZoom(+im.dataset.z)});
 $('#pdHeart').onclick=()=>cur&&toggleWish(cur.id);
 $('#pdShare').onclick=async()=>{const url=location.origin+location.pathname+'#'+encodeURIComponent(cur.id);try{if(navigator.share){await navigator.share({title:cur.name+' — MIKAERAS',url})}else{await navigator.clipboard.writeText(url);toast('Ο σύνδεσμος αντιγράφηκε')}}catch(e){}};
 $('#addBtn').onclick=()=>{
@@ -1371,11 +1379,16 @@ $('#addBtn').onclick=()=>{
 $('#buyBtn').onclick=()=>{if(!cur||!cur.stripeLink)return;let u=cur.stripeLink;const sep=u.includes('?')?'&':'?';if(appliedCode&&appliedCode.code)u+=sep+'prefilled_promo_code='+encodeURIComponent(appliedCode.code);location.href=u};
 
 /* zoom */
-function openZoom(i){const z=$('#zoom');$('#zTrack').innerHTML=cur.images.map(s=>`<div class="zi"><img src="${esc(s)}" alt=""></div>`).join('');z.classList.add('on');const t=$('#zTrack');requestAnimationFrame(()=>{t.scrollLeft=t.clientWidth*i;zc()});}
+function openZoom(i){const z=$('#zoom');$('#zTrack').innerHTML=cur.images.map(s=>`<div class="zi">${isV(s)?`<video src="${esc(s)}" poster="${esc(pst(s))}" controls playsinline muted loop autoplay preload="metadata"></video>`:`<img src="${esc(s)}" alt="">`}</div>`).join('');z.classList.add('on');const t=$('#zTrack');requestAnimationFrame(()=>{t.scrollLeft=t.clientWidth*i;zc()});}
 function zc(){const t=$('#zTrack');$('#zCount').textContent=(Math.round(t.scrollLeft/t.clientWidth)+1)+' / '+cur.images.length}
 function closeZoom(){$('#zoom').classList.remove('on')}
 $('#zClose').onclick=closeZoom;$('#zTrack').addEventListener('scroll',zc,{passive:true});
-$('#zTrack').addEventListener('click',e=>{const zi=e.target.closest('.zi');if(zi&&e.target.tagName==='IMG')zi.classList.toggle('z');else if(!e.target.closest('img'))closeZoom()});
+function zoomAt(zi,img,e){const k=2.4;if(!zi.classList.contains('z')){const r=img.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;zi.classList.add('z');img.style.width=r.width*k+'px';img.style.height=r.height*k+'px';
+  const b=zi.getBoundingClientRect();zi.scrollLeft=Math.max(0,fx*img.offsetWidth-(e.clientX-b.left));zi.scrollTop=Math.max(0,fy*img.offsetHeight-(e.clientY-b.top))}
+  else{zi.classList.remove('z');img.style.width=img.style.height='';zi.scrollLeft=zi.scrollTop=0}}
+$('#zTrack').addEventListener('click',e=>{const zi=e.target.closest('.zi');if(zi&&e.target.tagName==='IMG')zoomAt(zi,e.target,e);else if(!e.target.closest('img,video'))closeZoom()});
+$('#zTrack').addEventListener('mousemove',e=>{const zi=e.target.closest('.zi.z');if(!zi||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;const b=zi.getBoundingClientRect();
+  zi.scrollLeft=(e.clientX-b.left)/b.width*(zi.scrollWidth-zi.clientWidth);zi.scrollTop=(e.clientY-b.top)/b.height*(zi.scrollHeight-zi.clientHeight)});
 
 /* quick add */
 let qaP=null,qaS=null,qaC=null,qaZ=null;
@@ -1579,7 +1592,7 @@ $('#bagBtn').onclick=openCart; $('#fab').onclick=openCart;
 
 /* ---------- cursor ---------- */
 (function(){
-  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  return; /* round cursor removed at the client's request (10 Dec 2026) — the normal arrow is used */
   const c=$('#cur'),dot=c.querySelector('.dot'),ring=c.querySelector('.ring'),lab=$('#curT');let mx=-100,my=-100,rx=-100,ry=-100;
   addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`;
     const el=e.target;const img=el.closest&&el.closest('.card .ph,.hp:not(.txt):not(.wall),.cat,.mini,.ig-strip a');const lk=el.closest&&el.closest('a,button,input,select,textarea,label');
