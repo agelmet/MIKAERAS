@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /shopify/
+
+Sitemap: https://mikaeras.gr/sitemap.xml
