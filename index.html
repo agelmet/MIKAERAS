@@ -1516,7 +1516,7 @@ addEventListener('message',e=>{
 function saveCust(){const g=id=>{const e=$('#'+id);return e?e.value.trim():undefined};const v={name:g('c1'),phone:g('c2'),email:g('c3'),addr:g('c4'),city:g('c5'),zip:g('c6'),locker:g('c7')};Object.keys(v).forEach(k=>{if(v[k]!==undefined)cust[k]=v[k]});const n=$('#noteIn');if(n)cust.note=n.value;store.set('mk_cust',cust)}
 const API=()=>String(S().api||'').replace(/\/$/,'');
 let svc=null; /* what the shop service can do right now: {card, mail, stock} */
-function svcCheck(){if(svc||!API())return;svc={card:true,pending:1};fetch(API()+'/.netlify/functions/status',{cache:'no-store'}).then(r=>r.json()).then(j=>{svc=j;if(coStep===1)renderCart();flushTrack()}).catch(()=>{svc={card:false}})}
+function svcCheck(n=0){if((svc&&!n)||!API())return;svc={card:true,pending:1};fetch(API()+'/.netlify/functions/status',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{svc=j;if(coStep===1)renderCart();flushTrack()}).catch(()=>{if(n<2)setTimeout(()=>svcCheck(n+1),1500*(n+1));else{svc={card:false};if(coStep===1)renderCart()}})}
 /* ---------- visits (anonymous: no cookies, nothing about the person) · ad pixel (only after «Αποδοχή») ---------- */
 const TRK={q:{},t:null};
 const NOBOT=!/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
