@@ -66,6 +66,162 @@
  },
  "products": [
   {
+   "id": "jean-animal-print",
+   "name": "Jean animal print ",
+   "tagline": "“Not your basic denim.”",
+   "category": "Παντελόνια",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxkq97fuoh4q.jpg",
+    "img/p/u-mxkq97hd6fc3.jpg",
+    "img/p/u-mxkq97iw4he5.jpg",
+    "img/p/u-mxkq97kei7lh.jpg",
+    "img/p/u-mxkq97lxo81e.jpg",
+    "img/p/u-mxkq97nasy09.jpg",
+    "img/p/u-mxkq97oslh54.jpg",
+    "img/p/u-mxkq97q2tjbj.jpg",
+    "img/p/v-mxkq97q2w48w.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "S/M",
+     "q": 1
+    },
+    {
+     "s": "M/L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "mpoyfan-me-goynaki",
+   "name": "Μπουφάν με γουνάκι ",
+   "tagline": "“A touch of fluffy luxury.”",
+   "category": "Πανωφόρια",
+   "price": 49.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "Limited ",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxkq49younw1.jpg",
+    "img/p/u-mxkq4a05om54.jpg",
+    "img/p/u-mxkq4a1n9vas.jpg",
+    "img/p/u-mxkq4a365vvm.jpg",
+    "img/p/v-mxkq4a3623ja.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "forema-me-krosia",
+   "name": "Φόρεμα με κρόσια ",
+   "tagline": "“Born to move.”",
+   "category": "Φορέματα",
+   "price": 45.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxkpzx7qcjyr.jpg",
+    "img/p/u-mxkpzx9f1tic.jpg",
+    "img/p/u-mxkpzxb2lodh.jpg",
+    "img/p/u-mxkpzxcfieus.jpg",
+    "img/p/u-mxkpzxdyzj9p.jpg",
+    "img/p/v-mxkpzxdzer6s.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "S/M",
+     "q": 1
+    },
+    {
+     "s": "M/L",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "saten-maxi-forema",
+   "name": "Σατέν maxi φόρεμα ",
+   "tagline": "“Full length, full attitude.”",
+   "category": "Φορέματα",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxkpw9cg2seg.jpg",
+    "img/p/u-mxkpw9dzaicr.jpg",
+    "img/p/u-mxkpw9fhncpa.jpg",
+    "img/p/u-mxkpw9gzdce0.jpg",
+    "img/p/u-mxkpw9ih7vve.jpg",
+    "img/p/v-mxkpwvfs0ioq.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "set-koystoymioy",
+   "name": "Σετ κουστουμιού ",
+   "tagline": "“A little boss energy.”",
+   "category": "Σετ",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxkpruj2yctf.jpg",
+    "img/p/u-mxkprukq4tg6.jpg",
+    "img/p/u-mxkprumes2l0.jpg",
+    "img/p/u-mxkpruo9olya.jpg",
+    "img/p/v-mxkpruo9axw8.mp4",
+    "img/p/u-mxkpsmx6fre7.jpg",
+    "img/p/u-mxkpsmywi4kf.jpg",
+    "img/p/u-mxkpsn0lr87b.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 2
+    }
+   ]
+  },
+  {
    "id": "jean-panteloni-me-anoigma",
    "name": "Jean παντελόνι με άνοιγμα",
    "tagline": "“Too glam to give a damn.”",
