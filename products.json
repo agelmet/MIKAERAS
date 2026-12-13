@@ -66,6 +66,37 @@
  },
  "products": [
   {
+   "id": "forema-me-enan-omo",
+   "name": "Φόρεμα με έναν ώμο ",
+   "tagline": " “One shoulder, all the attention.”",
+   "category": "Φορέματα",
+   "price": 42.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxljvqpp62sv.jpg",
+    "img/p/u-mxljvqr8u9zp.jpg",
+    "img/p/u-mxljvqsty1b8.jpg",
+    "img/p/u-mxljvqub0q2m.jpg",
+    "img/p/u-mxljvqvsxsso.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "jean-animal-print",
    "name": "Jean animal print ",
    "tagline": "“Not your basic denim.”",
@@ -299,7 +330,7 @@
     },
     {
      "s": "M/L",
-     "q": 1
+     "q": 2
     }
    ]
   },
@@ -324,11 +355,11 @@
    "sizes": [
     {
      "s": "S/M",
-     "q": 1
+     "q": 0
     },
     {
      "s": "M/L",
-     "q": 1
+     "q": 2
     }
    ]
   },
@@ -430,7 +461,7 @@
    "sizes": [
     {
      "s": "One size",
-     "q": 2
+     "q": 1
     }
    ]
   },
@@ -646,7 +677,7 @@
    "sizes": [
     {
      "s": "One size",
-     "q": 2
+     "q": 0
     }
    ]
   },
@@ -780,7 +811,7 @@
    "sizes": [
     {
      "s": "One size",
-     "q": 3
+     "q": 1
     }
    ]
   },
