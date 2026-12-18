@@ -66,6 +66,55 @@
  },
  "products": [
   {
+   "id": "palto-kafe-me-goynaki",
+   "name": "Παλτό καφέ με γουνάκι ",
+   "tagline": "Too glam to be cold.",
+   "category": "Πανωφόρια",
+   "price": 42.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxsueufid8us.jpg",
+    "img/p/u-mxsueuhb1sfr.jpg",
+    "img/p/u-mxsueuixcbcq.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "poylover-rige",
+   "name": "Πουλόβερ ριγέ ",
+   "tagline": "Your daily dose of cozy.",
+   "category": "Μπλούζες",
+   "price": 25.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxsuaj4orvoh.jpg",
+    "img/p/u-mxsuaj7acyia.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 2
+    }
+   ]
+  },
+  {
    "id": "forema-maxi-leopar",
    "name": "Φόρεμα μαξι λεοπάρ ",
    "tagline": "Animal print is sexy ",
