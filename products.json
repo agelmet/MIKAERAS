@@ -66,6 +66,39 @@
  },
  "products": [
   {
+   "id": "forema-maxi-leopar",
+   "name": "Φόρεμα μαξι λεοπάρ ",
+   "tagline": "Animal print is sexy ",
+   "category": "Φορέματα",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxsu7q9ymau6.jpg",
+    "img/p/u-mxsu7qc9k6vj.jpg",
+    "img/p/u-mxsu7qel3v3q.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "S",
+     "q": 1
+    },
+    {
+     "s": "M",
+     "q": 1
+    },
+    {
+     "s": "L",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "forema-me-enan-omo",
    "name": "Φόρεμα με έναν ώμο ",
    "tagline": " “One shoulder, all the attention.”",
