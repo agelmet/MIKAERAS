@@ -66,6 +66,32 @@
  },
  "products": [
   {
+   "id": "maxi-mayro-forema",
+   "name": "Maxi μαύρο φόρεμα ",
+   "tagline": "“Maxi dress never ends.”",
+   "category": "Φορέματα",
+   "price": 42.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxszd2gu6gzz.jpg",
+    "img/p/u-mxszd2kohcz2.jpg",
+    "img/p/u-mxszd2om0krq.jpg",
+    "img/p/u-mxszd2u06p89.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 2
+    }
+   ]
+  },
+  {
    "id": "palto-kafe-me-goynaki",
    "name": "Παλτό καφέ με γουνάκι ",
    "tagline": "Too glam to be cold.",
