@@ -529,6 +529,8 @@ footer .shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180
 .iris-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;background:#0b3d91;color:#fff;border-radius:5px;padding:2px 6px;margin-right:6px;vertical-align:1px}
 .locker{display:none;margin-top:8px}
 .locker.on{display:block}
+/* 19 Dec 2026: no COD with BOX NOW */
+.cod-off{font-size:12.5px;line-height:1.5;color:var(--cocoa);background:rgba(107,91,76,.07);border-radius:12px;padding:10px 14px;margin-top:8px}
 /* 2 Dec 2026: BOX NOW locker map — opens only when the customer asks for it */
 .lk-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:8px 14px;border-radius:14px;background:var(--ink);color:var(--cream);font-weight:600;font-size:13.5px;margin-bottom:8px}
 .lk-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
@@ -988,6 +990,8 @@ const DEF_SHIP=[{id:'boxnow',name:'BOX NOW',note:'Παραλαβή από αυτ
 const shipMethods=()=>{const m=(S().shippingMethods||DEF_SHIP).filter(x=>x.active!==false);return m.length?m:DEF_SHIP};
 let shipId=store.get('mk_ship','');
 const curShip=()=>{const m=shipMethods();return m.find(x=>x.id===shipId)||m[0]};
+/* 19 Dec 2026: BOX NOW lockers can't take cash on delivery — COD only with door delivery (Speedex) */
+const isBoxNow=m=>!!m&&(m.id==='boxnow'||/box ?now/i.test(m.name||''));
 const minShip=()=>Math.min(...shipMethods().map(x=>+x.price||0));
 const shipDays=()=>{const d=[...new Set(shipMethods().map(x=>x.days).filter(Boolean))];return d.length===1?d[0]:'2–5'};
 function totals(pay){
@@ -1008,7 +1012,7 @@ function totals(pay){
   const after=Math.max(0,sub-auto-codeAmt);
   const free=s.freeShipping??69;
   const sm=curShip(); const shipFree=after>=free||freeShipCode; const ship=items===0||shipFree?0:(+sm.price||0);
-  const cod=pay==='cod'?((s.payments&&s.payments.codFee)??0):0;
+  const cod=pay==='cod'&&!isBoxNow(sm)?((s.payments&&s.payments.codFee)??0):0;
   return{items,full,sub,auto,autoLabel,codeAmt,codeLabel,codeErr,freeShipCode,after,ship,shipFree,shipName:sm.name,cod,free,total:after+ship+cod,saved:full-sub+auto+codeAmt};
 }
 
@@ -1451,6 +1455,7 @@ function renderCart(){
   const pay=livePay(s);
   if(coStep===3){$('#cartTitle').textContent=demoDone?'Δοκιμή':'Ευχαριστούμε';body.innerHTML=`<div class="done"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" stroke-opacity=".25"/><path d="M20 33l8 8 16-17"/></svg><div class="serif" style="font-size:32px">${demoDone?'Δοκιμαστική παραγγελία':'Η παραγγελία σας καταχωρήθηκε'}</div>${!demoDone&&lastOrder&&lastOrder.id?`<div class="ordno">Αριθμός παραγγελίας <b>${esc(lastOrder.id)}</b></div>`:''}<p style="color:var(--mocha);margin:10px auto 0;max-width:34ch">${demoDone?'Αυτή ήταν δοκιμή: δεν στάλθηκε παραγγελία και δεν έγινε καμία χρέωση. Οι παραγγελίες ανοίγουν μόλις συνδεθούν οι πληρωμές του καταστήματος.':(lastOrder&&lastOrder.pay==='iris'?'Ολοκληρώστε την πληρωμή με IRIS και θα ετοιμάσουμε αμέσως το δέμα σας.':(lastOrder&&lastOrder.email===''?'Θα επικοινωνήσουμε μαζί σας στο τηλέφωνο για την αποστολή. Ευχαριστούμε που διαλέξατε τη MIKAERAS.':'Σας στείλαμε email επιβεβαίωσης με όλες τις λεπτομέρειες. Ευχαριστούμε που διαλέξατε τη MIKAERAS.'))}</p>${lastOrder&&lastOrder.pay==='iris'?irisBox(lastOrder):''}</div>`;foot.innerHTML=`<button class="btn btn-dark w" data-close>Συνέχεια αγορών</button>`;return}
   if(!L.length){$('#cartTitle').textContent='Το καλάθι σας';body.innerHTML=`<div class="cempty"><span class="serif">Άδειο, προς το παρόν.</span>Τα αγαπημένα σας κομμάτια σας περιμένουν.<br><br><a href="#shop" class="btn btn-dark">Στη συλλογή</a></div>`+upsellHTML([]);foot.innerHTML='';return}
+  if(payMode==='cod'&&isBoxNow(curShip())){const o=['card','iris'].filter(k=>pay[k]);if(o.length)payMode=o[0]}
   const T=totals(payMode);
   if(coStep===0){
     $('#cartTitle').textContent=`Το καλάθι σας (${T.items})`;
@@ -1463,20 +1468,21 @@ function renderCart(){
     justAdded=null;
   } else if(coStep===1){
     $('#cartTitle').textContent='Στοιχεία αποστολής';
-    const opts=['card','iris','cod'].filter(k=>pay[k]); if(!opts.includes(payMode))payMode=opts[0]||'cod';
-    const sm=curShip();
+    const sm=curShip(), bn=isBoxNow(sm);
+    const opts=['card','iris','cod'].filter(k=>pay[k]&&!(k==='cod'&&bn)); if(!opts.includes(payMode))payMode=opts[0]||'cod';
     body.innerHTML=`<div class="co"><button class="back" id="coBack">← Καλάθι</button><div class="steps"><b>Καλάθι</b> › <b>Στοιχεία</b> › Πληρωμή</div>
      <div class="fld"><label for="c1">Ονοματεπώνυμο</label><input id="c1" autocomplete="name" value="${esc(cust.name||'')}"></div>
      <div class="two"><div class="fld"><label for="c2">Κινητό</label><input id="c2" type="tel" autocomplete="tel" inputmode="tel" value="${esc(cust.phone||'')}"></div><div class="fld"><label for="c3">Email</label><input id="c3" type="email" autocomplete="email" value="${esc(cust.email||'')}"></div></div>
      <div class="fld"><label for="c4">Διεύθυνση</label><input id="c4" autocomplete="street-address" value="${esc(cust.addr||'')}"></div>
      <div class="two"><div class="fld"><label for="c5">Πόλη</label><input id="c5" autocomplete="address-level2" value="${esc(cust.city||'')}"></div><div class="fld"><label for="c6">Τ.Κ.</label><input id="c6" inputmode="numeric" autocomplete="postal-code" value="${esc(cust.zip||'')}"></div></div>
      <div class="fld"><label>Τρόπος αποστολής</label>
-     ${shipMethods().map(m=>`<label class="pay-opt"><input type="radio" name="ship" value="${esc(m.id)}" ${sm.id===m.id?'checked':''}><div><b>${esc(m.name)}</b><span>${esc(m.note||'')}${m.days?' · '+esc(m.days)+' εργάσιμες':''}</span></div><span class="pr">${T.shipFree?(+m.price?`<s>${eur(m.price)}</s>`:'')+'Δωρεάν':eur(+m.price||0)}</span></label>`).join('')}
+     ${shipMethods().map(m=>`<label class="pay-opt"><input type="radio" name="ship" value="${esc(m.id)}" ${sm.id===m.id?'checked':''}><div><b>${esc(m.name)}</b><span>${esc(m.note||'')}${m.days?' · '+esc(m.days)+' εργάσιμες':''}${pay.cod&&isBoxNow(m)?' · χωρίς αντικαταβολή':''}</span></div><span class="pr">${T.shipFree?(+m.price?`<s>${eur(m.price)}</s>`:'')+'Δωρεάν':eur(+m.price||0)}</span></label>`).join('')}
      <div class="fld locker${/box ?now/i.test(sm.name)||sm.id==='boxnow'?' on':''}"><label for="c7">Θυρίδα BOX NOW</label><button type="button" class="lk-btn" id="lkOpen"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg><span id="lkT">${cust.locker?'Αλλαγή θυρίδας στον χάρτη':'Διαλέξτε θυρίδα στον χάρτη'}</span></button><input id="c7" placeholder="ή γράψτε την περιοχή / τη θυρίδα που σας βολεύει" value="${esc(cust.locker||'')}"><div style="font-size:11.5px;color:var(--mocha);margin-top:6px">Αν το αφήσετε κενό, στέλνουμε στην πιο κοντινή θυρίδα στη διεύθυνσή σας. Θα λάβετε SMS με τον κωδικό παραλαβής.</div><input id="hpw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"></div></div>
      <div class="fld"><label>Τρόπος πληρωμής</label>
      ${pay.card?`<label class="pay-opt"><input type="radio" name="pay" value="card" ${payMode==='card'?'checked':''}><div><b>Κάρτα · Apple Pay · Google Pay</b><span>Ασφαλής πληρωμή μέσω τράπεζας</span></div></label>`:''}
      ${pay.iris?`<label class="pay-opt"><input type="radio" name="pay" value="iris" ${payMode==='iris'?'checked':''}><div><b><span class="iris-tag">IRIS</span>Από την εφαρμογή της τράπεζάς σας</b><span>Άμεση πληρωμή χωρίς χρεώσεις. Τα στοιχεία εμφανίζονται μόλις ολοκληρώσετε.</span></div></label>`:''}
-     ${pay.cod?`<label class="pay-opt"><input type="radio" name="pay" value="cod" ${payMode==='cod'?'checked':''}><div><b>Αντικαταβολή</b><span>Πληρώνετε στον courier${pay.codFee?' · +'+eur(pay.codFee):''}</span></div></label>`:''}</div>
+     ${pay.cod&&bn?`<div class="cod-off">Η αντικαταβολή γίνεται μόνο με <b>Speedex</b> (παράδοση στην πόρτα σας). Στις θυρίδες BOX NOW η πληρωμή γίνεται πριν την αποστολή.</div>`:''}
+     ${pay.cod&&!bn?`<label class="pay-opt"><input type="radio" name="pay" value="cod" ${payMode==='cod'?'checked':''}><div><b>Αντικαταβολή</b><span>Πληρώνετε στον courier${pay.codFee?' · +'+eur(pay.codFee):''}</span></div></label>`:''}</div>
      ${isDraft()?'<div class="demo"><b>Δοκιμαστική έκδοση:</b> η πληρωμή με κάρτα ενεργοποιείται μόλις συνδεθεί ο λογαριασμός πληρωμών του καταστήματος. Μπορείτε να δοκιμάσετε όλη τη διαδρομή.</div>':''}</div>`;
     foot.innerHTML=sums(T)+`<button class="btn btn-dark w" id="payGo" style="margin-top:12px;height:56px">${payMode==='card'?'Πληρωμή':'Ολοκλήρωση παραγγελίας'} · ${eur(T.total)}</button><div class="secure"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Ασφαλής πληρωμή · κρυπτογραφημένη σύνδεση</div>`;
     $$('[name=pay]').forEach(r=>r.onchange=()=>{payMode=r.value;saveCust();renderCart()});
@@ -1566,6 +1572,7 @@ async function checkout(){
   const bad=req.filter(id=>!$('#'+id).value.trim()); const em=$('#c3').value.trim();
   if(em&&!/^\S+@\S+\.\S+$/.test(em))bad.push('c3'); if(payMode==='card'&&!em)bad.push('c3');
   if(bad.length){bad.forEach(id=>$('#'+id).classList.add('bad'));$('#'+bad[0]).focus();toast('Συμπληρώστε τα στοιχεία που λείπουν');return}
+  if(payMode==='cod'&&isBoxNow(curShip())){toast('Η αντικαταβολή γίνεται μόνο με Speedex');renderCart();return}
   const btn=$('#payGo'); btn.disabled=true; const old=btn.textContent; btn.textContent='Παρακαλώ περιμένετε…';
   const T=totals(payMode), L=lines(), s=S(), pay=livePay(s);
   const order={items:L.map(l=>({id:l.id,s:l.s,q:l.q})),code:appliedCode&&appliedCode.code||'',customer:cust,pay:payMode,ship:curShip().id,returnUrl:location.origin+location.pathname,website:($('#hpw')||{}).value||''};
