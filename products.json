@@ -66,6 +66,61 @@
  },
  "products": [
   {
+   "id": "maxi-forema-mpornto",
+   "name": "Maxi φόρεμα μπορντό ",
+   "tagline": "Dressed in desire.",
+   "category": "Φορέματα",
+   "price": 39.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxwfh2bxcwhy.jpg",
+    "img/p/u-mxwfh2diuuyf.jpg",
+    "img/p/u-mxwfh2f40u1r.jpg",
+    "img/p/u-mxwfh2gomdjm.jpg",
+    "img/p/u-mxwfh2i3ebd1.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "mini-saten-forema-mpornto",
+   "name": "Mini σατέν φόρεμα μπορντό ",
+   "tagline": "Red wine energy.",
+   "category": "Φορέματα",
+   "price": 35.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-mxwfbso7xwpi.jpg",
+    "img/p/u-mxwfbspr543t.jpg",
+    "img/p/u-mxwfbsr4qys8.jpg",
+    "img/p/u-mxwfbssndhf0.jpg",
+    "img/p/u-mxwfbsu1i6fk.jpg",
+    "img/p/u-mxwfbsvj98zt.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "maxi-mayro-forema",
    "name": "Maxi μαύρο φόρεμα ",
    "tagline": "“Maxi dress never ends.”",
