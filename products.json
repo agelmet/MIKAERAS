@@ -66,6 +66,59 @@
  },
  "products": [
   {
+   "id": "plekto-leopar",
+   "name": "Πλεκτό λεοπάρ ",
+   "tagline": "Soft touch, wild soul.",
+   "category": "Μπλούζες",
+   "price": 34.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-my02mnwborda.jpg",
+    "img/p/u-my02mnz3offr.jpg",
+    "img/p/u-my02mo1r1lqm.jpg",
+    "img/p/u-my02mo40zp47.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
+   "id": "casual-but-not-casual",
+   "name": "Baby pink σετ φόρμας ",
+   "tagline": "‘Casual but not casual’",
+   "category": "Σετ",
+   "price": 37.2,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-my02lcke13ry.jpg",
+    "img/p/u-my02lcmta0k8.jpg",
+    "img/p/u-my02lcpayd67.jpg",
+    "img/p/u-my02lcrhpf51.jpg",
+    "img/p/u-my02lctln3lo.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "maxi-forema-mpornto",
    "name": "Maxi φόρεμα μπορντό ",
    "tagline": "Dressed in desire.",
