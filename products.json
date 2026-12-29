@@ -66,6 +66,32 @@
  },
  "products": [
   {
+   "id": "kazaka-me-goynaki",
+   "name": "Καζακα με γουνάκι ",
+   "tagline": "«A little love affair with Venice.»",
+   "category": "Μπλούζες",
+   "price": 32.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "Γούνινη καζακα με ζιβάγκο one size. Έρχεται με ζώνη. Ταιριάζει τέλεια με όλα τα σωματότυπα. ",
+   "images": [
+    "img/p/u-my8e9apax4mc.jpg",
+    "img/p/u-my8e9asfkxjf.jpg",
+    "img/p/u-my8e9avbgic8.jpg",
+    "img/p/v-my8e9avb8bv9.mp4"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "goyna-mpez-me-koykoyla",
    "name": "Γούνα μπεζ με κουκούλα ",
    "tagline": "«My kind of winter mood.»",
@@ -298,7 +324,7 @@
     },
     {
      "s": "M",
-     "q": 1
+     "q": 0
     },
     {
      "s": "L",
