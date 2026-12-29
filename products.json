@@ -66,6 +66,31 @@
  },
  "products": [
   {
+   "id": "goyna-mpez-me-koykoyla",
+   "name": "Γούνα μπεζ με κουκούλα ",
+   "tagline": "«My kind of winter mood.»",
+   "category": "Πανωφόρια",
+   "price": 49.9,
+   "sale": null,
+   "saleEnds": "",
+   "badge": "",
+   "stripeLink": "",
+   "isNew": true,
+   "active": true,
+   "desc": "",
+   "images": [
+    "img/p/u-my8e55lutmhi.jpg",
+    "img/p/u-my8e55orytig.jpg",
+    "img/p/u-my8e55r8e5sp.jpg"
+   ],
+   "sizes": [
+    {
+     "s": "One size",
+     "q": 1
+    }
+   ]
+  },
+  {
    "id": "plekto-leopar",
    "name": "Πλεκτό λεοπάρ ",
    "tagline": "Soft touch, wild soul.",
